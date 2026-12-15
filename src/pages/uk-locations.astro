@@ -1,0 +1,22 @@
+---
+import { SITE_INFO } from '../data/site';
+
+const targetUrl = `${SITE_INFO.domain}/locations/`;
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Redirecting to Nando&apos;s UK Locations...</title>
+    <link rel="canonical" href={targetUrl} />
+    <meta http-equiv="refresh" content="0;url=/locations/" />
+    <meta name="robots" content="noindex" />
+    <script is:inline>
+      window.location.replace('/locations/');
+    </script>
+  </head>
+  <body style="font-family: 'Poppins', system-ui, sans-serif; padding: 32px; color: var(--ink-primary);">
+    <p>Redirecting to <a href="/locations/">/locations/</a>...</p>
+  </body>
+</html>

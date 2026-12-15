@@ -1,0 +1,292 @@
+---
+import { MENU_ITEMS } from '../data/menu';
+---
+
+<dialog id="quick-search-dialog" class="qs-modal no-print" aria-label="Search dishes and guides">
+  <div class="qs-card">
+    <div class="qs-head">
+      <input
+        type="search"
+        id="qs-input"
+        placeholder="Search any dish, price (£), protein, vegan, chicken, or side..."
+        aria-label="Search Nando's UK dishes"
+        autocomplete="off"
+      />
+      <button type="button" class="qs-close" id="qs-close-btn" aria-label="Close search">Esc</button>
+    </div>
+
+    <div class="qs-pills" role="group" aria-label="Quick search presets">
+      <button type="button" class="qs-pill is-active" data-qs-mode="all">Popular</button>
+      <button type="button" class="qs-pill" data-qs-mode="protein">High Protein</button>
+      <button type="button" class="qs-pill" data-qs-mode="under7">Under £7</button>
+      <button type="button" class="qs-pill" data-qs-mode="under450">Under 450 kcal</button>
+      <button type="button" class="qs-pill" data-qs-mode="vegan">Vegan</button>
+      <button type="button" class="qs-pill" data-qs-mode="gf">Gluten-Free*</button>
+    </div>
+
+    <div class="qs-results" id="qs-results" aria-live="polite">
+      <div class="qs-loading">Type to search all {MENU_ITEMS.length} dishes...</div>
+    </div>
+
+    <div class="qs-shortcuts">
+      <span>Quick jump:</span>
+      <a href="/nutrition-calculator/">Nutrition Calculator</a>
+      <a href="/allergen-menu/">Allergen Matrix</a>
+      <a href="/is-nandos-halal/">Is Nando's Halal?</a>
+      <a href="/locations/">UK Locations</a>
+    </div>
+  </div>
+</dialog>
+
+<button type="button" id="back-to-top-btn" class="btt-btn no-print" aria-label="Scroll back to top" hidden>
+  &uarr; Top
+</button>
+
+<style is:global>
+  .qs-modal {
+    border: none;
+    padding: 0;
+    background: transparent;
+    width: min(640px, calc(100% - 24px));
+    margin: 72px auto auto;
+  }
+
+  .qs-modal::backdrop {
+    background: rgba(17, 17, 17, 0.72);
+    backdrop-filter: blur(4px);
+  }
+
+  .qs-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-modal);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: min(78vh, 620px);
+  }
+
+  .qs-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-canvas);
+  }
+
+  .qs-head input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-primary);
+    outline: none;
+  }
+
+  .qs-head input::placeholder {
+    color: var(--ink-muted);
+  }
+
+  .qs-close {
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .qs-close:hover {
+    border-color: var(--ink-primary);
+    color: var(--ink-primary);
+  }
+
+  .qs-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .qs-pill {
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface-warm);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .qs-pill:hover {
+    border-color: var(--ink-primary);
+    color: var(--ink-primary);
+  }
+
+  .qs-pill.is-active {
+    background: var(--brand-peri);
+    border-color: var(--brand-peri);
+    color: #FFFFFF;
+  }
+
+  .qs-results {
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 180px;
+  }
+
+  .qs-loading {
+    padding: 28px 16px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+
+  .qs-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    transition: background-color 0.14s ease;
+  }
+
+  .qs-row:hover,
+  .qs-row:focus-visible {
+    background: var(--bg-surface-warm);
+  }
+
+  .qs-row img {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: var(--bg-surface-warm);
+  }
+
+  .qs-row__info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .qs-row__info strong {
+    display: block;
+    font-size: 14.5px;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .qs-row__info span {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .qs-row__meta {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .qs-row__meta strong {
+    display: block;
+    font-size: 14px;
+    color: var(--ink-primary);
+  }
+
+  .qs-row__meta span {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .qs-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-canvas);
+    font-size: 12px;
+  }
+
+  .qs-shortcuts span {
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .qs-shortcuts a {
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--ink-primary);
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .qs-shortcuts a:hover {
+    border-color: var(--ink-primary);
+    background: var(--brand-peri-soft);
+    color: var(--ink-primary);
+  }
+
+  .btt-btn {
+    position: fixed;
+    right: 20px;
+    bottom: 80px; /* sits above the Menu Buddy button */
+    z-index: 45;
+    padding: 9px 15px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(17, 17, 17, 0.9);
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: var(--shadow-lift);
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: transform 0.16s ease, background-color 0.16s ease;
+  }
+
+  .btt-btn[hidden] {
+    display: none;
+  }
+
+  .btt-btn:hover {
+    background: var(--brand-peri);
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 980px) {
+    .btt-btn {
+      right: 14px;
+      bottom: 84px;
+      padding: 8px 13px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .qs-modal {
+      margin-top: 16px;
+    }
+  }
+</style>

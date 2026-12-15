@@ -1,0 +1,282 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GuideHero from '../components/GuideHero.astro';
+import CategoryGuide from '../components/CategoryGuide.astro';
+import RevealScript from '../components/RevealScript.astro';
+import { MENU_CATEGORIES, MENU_ITEMS, getItemRoute, getItemById, type MenuItem } from '../data/menu';
+import { getItemAllergenEntry } from '../data/guides';
+import { GLUTEN_FREE_COPY } from '../data/guide-copy/glutenFree';
+
+// Dishes tagged gluten free in menu.ts whose "contains" list has no gluten cereal.
+// Snack dishes were not on the checked menu, so they are left out.
+const hasGluten = (s: string) => /gluten|wheat|barley|spelt|rye/i.test(s);
+const gfItems = MENU_ITEMS.filter(
+  (i) => i.dietary?.includes('gf') && i.categoryId !== 'snack' && !hasGluten(getItemAllergenEntry(i.id).contains)
+);
+const tables = MENU_CATEGORIES.filter((c) => c.id !== 'drinks')
+  .map((cat) => ({
+    cat,
+    rows: gfItems
+      .filter((i) => i.categoryId === cat.id)
+      .map((i) => ({ item: i, info: getItemAllergenEntry(i.id) })),
+  }))
+  .filter((t) => t.rows.length);
+const gfDrinks = gfItems.filter((i) => i.categoryId === 'drinks');
+const cheapestMain = Math.min(...gfItems.filter((i) => i.categoryId === 'chicken').map((i) => i.priceNum));
+
+const heroDishes = ['half-chicken', 'chicken-butterfly', 'spicy-rice', 'peri-salted-chips', 'macho-peas']
+  .map((id) => getItemById(id))
+  .filter((i): i is MenuItem => Boolean(i));
+---
+
+<BaseLayout
+  title="Nando's Gluten Free Menu UK 2026 and Coeliac Guide"
+  description="See which Nando's dishes have no gluten ingredients with UK prices and calories for each. Read our shared fryer notes and coeliac advice before you order."
+  canonicalPath="/nandos-gluten-free-menu/"
+>
+  <RevealScript />
+  <GuideHero
+    crumb="Gluten Free Menu"
+    kicker="Coeliac and gluten free guide"
+    title="Nando's Gluten Free Menu UK"
+    accent="With Prices 2026"
+    intro={GLUTEN_FREE_COPY.intro}
+    actions={[
+      { href: '#gf-tables', label: 'See gluten free dishes' },
+      { href: '/allergen-menu/', label: 'Full allergen menu' },
+    ]}
+    facts={[
+      { n: String(gfItems.length), label: 'dishes with no gluten ingredients' },
+      { n: `£${cheapestMain.toFixed(2)}`, label: 'cheapest chicken' },
+      { n: String(tables.length + (gfDrinks.length ? 1 : 0)), label: 'menu sections covered' },
+    ]}
+    ticketTitle="Gluten free picks"
+    ticketNote="Prices are each dish on its own at a branch outside London. Shared grills and fryers mean traces are possible."
+    dishes={heroDishes}
+    watermark="GLUTEN FREE"
+    tone="blue"
+  />
+
+  <section class="page-section gf-wrap" id="gf-tables">
+    <div class="container gf-stack">
+      <aside class="gf-alert" data-reveal>
+        <span class="gf-alert__icon" aria-hidden="true">!</span>
+        <div>
+          <h2>Coeliac Disease? Speak to the Team First</h2>
+          <p>
+            Nando&apos;s kitchens share grills, fryers and tools, so no dish can be promised free from every gluten trace.
+            Tell the team about your allergy before you order and ask to see the allergen guide for your branch.
+          </p>
+        </div>
+      </aside>
+
+      <header class="gf-head" data-reveal>
+        <h2>Gluten Free Dishes with Prices and Calories</h2>
+        <p>
+          Every dish below is tagged gluten free in our menu data and lists no gluten ingredients. The last column shows
+          the traces each dish may carry from the kitchen.
+        </p>
+      </header>
+
+      {tables.map(({ cat, rows }) => (
+        <section class="gf-block" data-reveal aria-labelledby={`gf-${cat.slug}`}>
+          <h3 id={`gf-${cat.slug}`}>
+            <a href={cat.route}>{cat.title}</a>
+            <span class="mono-num">{rows.length}</span>
+          </h3>
+          <div class="data-table-wrap">
+            <table class="data-table gf-table">
+              <thead>
+                <tr>
+                  <th>Dish</th>
+                  <th>Price</th>
+                  <th>Calories</th>
+                  <th>Contains</th>
+                  <th>May contain</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(({ item, info }) => (
+                  <tr>
+                    <td><a href={getItemRoute(item)}>{item.name}</a></td>
+                    <td class="mono-num gf-price">{item.price}</td>
+                    <td class="mono-num">{item.caloriesLabel}</td>
+                    <td>{info.contains}</td>
+                    <td class="gf-may">{info.mayContain}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
+
+      <section class="gf-block gf-drinks" data-reveal aria-labelledby="gf-drinks-title">
+        <h3 id="gf-drinks-title">
+          <a href="/drinks-menu/">Gluten Free Drinks</a>
+          <span class="mono-num">{gfDrinks.length}</span>
+        </h3>
+        <ul>
+          {gfDrinks.map((d) => (
+            <li><a href={getItemRoute(d)}>{d.name} <b class="mono-num">{d.price}</b></a></li>
+          ))}
+        </ul>
+        <p>Beers such as Sagres and Freedom Pils contain barley, so they are not on this list.</p>
+      </section>
+    </div>
+  </section>
+
+  <CategoryGuide
+    copy={GLUTEN_FREE_COPY}
+    items={MENU_ITEMS}
+    allItems={MENU_ITEMS}
+    kicker="Gluten free guide"
+    faqTitle="Nando's Gluten Free Menu FAQs"
+    actions={[
+      { href: '#gf-tables', label: 'Gluten free tables' },
+      { href: '/allergen-menu/', label: 'Check all allergens' },
+    ]}
+  />
+</BaseLayout>
+
+<style>
+  .gf-stack {
+    display: grid;
+    gap: 28px;
+  }
+  .gf-alert {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 20px 22px;
+    border: 2px solid var(--nandos-black);
+    border-left: 8px solid var(--diet-gf);
+    border-radius: 18px;
+    background: var(--diet-gf-bg);
+  }
+  .gf-alert__icon {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--diet-gf);
+    color: var(--ink-on-dark);
+    font-weight: 900;
+    font-size: 22px;
+  }
+  .gf-alert h2 {
+    margin: 0 0 6px;
+    font-size: 20px;
+  }
+  .gf-alert p {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.7;
+    color: var(--ink-secondary);
+  }
+  .gf-head {
+    max-width: 780px;
+    margin: 12px auto 0;
+    text-align: center;
+  }
+  .gf-head h2 {
+    margin: 0 0 10px;
+    font-size: clamp(26px, 3.4vw, 36px);
+  }
+  .gf-head p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--ink-secondary);
+  }
+  .gf-block h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 12px;
+    font-size: 21px;
+  }
+  .gf-block h3 a {
+    color: var(--nandos-black);
+    text-decoration: none;
+  }
+  .gf-block h3 a:hover {
+    color: var(--diet-gf);
+  }
+  .gf-block h3 span {
+    display: inline-grid;
+    place-items: center;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: var(--radius-pill);
+    background: var(--diet-gf);
+    color: var(--ink-on-dark);
+    font-size: 13px;
+  }
+  .gf-table td a {
+    color: var(--nandos-black);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 3px;
+  }
+  .gf-table td a:hover {
+    text-decoration-color: var(--diet-gf);
+  }
+  .gf-price {
+    font-weight: 800;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+  .gf-may {
+    font-size: 13.5px;
+    color: var(--ink-muted);
+  }
+  .gf-drinks {
+    padding: 22px;
+    border: 2px solid var(--nandos-black);
+    border-radius: 20px;
+    background: var(--bg-surface);
+  }
+  .gf-drinks ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gf-drinks li a {
+    display: inline-flex;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--diet-gf-bg);
+    color: var(--diet-gf);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .gf-drinks li a:hover {
+    background: var(--diet-gf);
+    color: var(--ink-on-dark);
+  }
+  .gf-drinks li b {
+    color: inherit;
+  }
+  .gf-drinks p {
+    margin: 14px 0 0;
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+  @media (max-width: 599px) {
+    .gf-alert {
+      flex-direction: column;
+    }
+  }
+</style>

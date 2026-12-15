@@ -1,0 +1,20 @@
+{
+  "name": "nandos-menu-uk-astro",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check": "node scripts/linkcheck.mjs && node scripts/seo.mjs && node scripts/claims.mjs && node scripts/schema-check.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^5.17.1"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
+  }
+}

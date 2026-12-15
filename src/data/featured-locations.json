@@ -1,0 +1,1772 @@
+{
+  "aberdeen-belmont-street": {
+    "src": "/images/featured/locations/aberdeen-belmont-street.webp",
+    "alt": "Nando's Aberdeen Belmont Street (AB10 1LB) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "aberdeen-union-square": {
+    "src": "/images/featured/locations/aberdeen-union-square.webp",
+    "alt": "Nando's Aberdeen Union Square (AB11 5RG) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "addlestone": {
+    "src": "/images/featured/locations/addlestone.webp",
+    "alt": "Nando's Addlestone (KT15 2GN) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "aintree": {
+    "src": "/images/featured/locations/aintree.webp",
+    "alt": "Nando's Aintree (L9 5AN) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "aldershot": {
+    "src": "/images/featured/locations/aldershot.webp",
+    "alt": "Nando's Aldershot (GU11 1NX) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "altrincham": {
+    "src": "/images/featured/locations/altrincham.webp",
+    "alt": "Nando's Altrincham (WA14 1EJ) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "antrim-junction": {
+    "src": "/images/featured/locations/antrim-junction.webp",
+    "alt": "Nando's Antrim Junction (BT41 4LL) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "ashford": {
+    "src": "/images/featured/locations/ashford.webp",
+    "alt": "Nando's Ashford (TN25 4BN) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "ashford-designer-outlet": {
+    "src": "/images/featured/locations/ashford-designer-outlet.webp",
+    "alt": "Nando's Ashford Designer Outlet (TN24 0SD) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "ashton-moss": {
+    "src": "/images/featured/locations/ashton-moss.webp",
+    "alt": "Nando's Ashton Moss (OL7 0PG) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "aylesbury": {
+    "src": "/images/featured/locations/aylesbury.webp",
+    "alt": "Nando's Aylesbury (HP20 1UR) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "baker-street": {
+    "src": "/images/featured/locations/baker-street.webp",
+    "alt": "Nando's Baker Street (W1U 6RS) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "banbury": {
+    "src": "/images/featured/locations/banbury.webp",
+    "alt": "Nando's Banbury (OX16 2PA) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "barking": {
+    "src": "/images/featured/locations/barking.webp",
+    "alt": "Nando's Barking (IG11 8RU) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "barnsley": {
+    "src": "/images/featured/locations/barnsley.webp",
+    "alt": "Nando's Barnsley (S70 1GW) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "basildon-festival-leisure": {
+    "src": "/images/featured/locations/basildon-festival-leisure.webp",
+    "alt": "Nando's Basildon Festival Leisure (SS14 3WB) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "basildon-mayflower-retail-park": {
+    "src": "/images/featured/locations/basildon-mayflower-retail-park.webp",
+    "alt": "Nando's Basildon Mayflower Retail Park (SS14 3HZ) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "basingstoke-festival-place": {
+    "src": "/images/featured/locations/basingstoke-festival-place.webp",
+    "alt": "Nando's Basingstoke Festival Place (RG21 7BB) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "basingstoke-st-michaels": {
+    "src": "/images/featured/locations/basingstoke-st-michaels.webp",
+    "alt": "Nando's Basingstoke St Michaels (RG22 4AN) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "bath": {
+    "src": "/images/featured/locations/bath.webp",
+    "alt": "Nando's Bath (BA1 2BX) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "beaconsfield-services": {
+    "src": "/images/featured/locations/beaconsfield-services.webp",
+    "alt": "Nando's Beaconsfield Services (HP9 2SE) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "beckenham": {
+    "src": "/images/featured/locations/beckenham.webp",
+    "alt": "Nando's Beckenham (BR3 1AH) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "beckton": {
+    "src": "/images/featured/locations/beckton.webp",
+    "alt": "Nando's Beckton (E6 7ER) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "bedford": {
+    "src": "/images/featured/locations/bedford.webp",
+    "alt": "Nando's Bedford (MK40 1RN) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "belfast-abbey-centre": {
+    "src": "/images/featured/locations/belfast-abbey-centre.webp",
+    "alt": "Nando's Belfast Abbey Centre (BT37 9UH) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "belfast-bedford-street": {
+    "src": "/images/featured/locations/belfast-bedford-street.webp",
+    "alt": "Nando's Belfast Bedford Street (BT2 8HS) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "belfast-boucher-crescent": {
+    "src": "/images/featured/locations/belfast-boucher-crescent.webp",
+    "alt": "Nando's Belfast Boucher Crescent (BT12 6HU) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "belfast-forestside": {
+    "src": "/images/featured/locations/belfast-forestside.webp",
+    "alt": "Nando's Belfast Forestside (BT8 6FX) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "belfast-the-o2": {
+    "src": "/images/featured/locations/belfast-the-o2.webp",
+    "alt": "Nando's Belfast the O2 (BT3 9QQ) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "belfast-victoria-square": {
+    "src": "/images/featured/locations/belfast-victoria-square.webp",
+    "alt": "Nando's Belfast Victoria Square (BT1 4QG) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "berners-street": {
+    "src": "/images/featured/locations/berners-street.webp",
+    "alt": "Nando's Berners Street (W1T 3LA) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "bethnal-green": {
+    "src": "/images/featured/locations/bethnal-green.webp",
+    "alt": "Nando's Bethnal Green (E2 0AH) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "bexleyheath": {
+    "src": "/images/featured/locations/bexleyheath.webp",
+    "alt": "Nando's Bexleyheath (DA6 7DZ) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "bicester-pioneer-square": {
+    "src": "/images/featured/locations/bicester-pioneer-square.webp",
+    "alt": "Nando's Bicester Pioneer Square (OX26 6JW) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "birmingham-broad-street": {
+    "src": "/images/featured/locations/birmingham-broad-street.webp",
+    "alt": "Nando's Birmingham Broad Street (B15 1DA) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "birmingham-bullring": {
+    "src": "/images/featured/locations/birmingham-bullring.webp",
+    "alt": "Nando's Birmingham Bullring (B5 4BP) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "birmingham-fort": {
+    "src": "/images/featured/locations/birmingham-fort.webp",
+    "alt": "Nando's Birmingham Fort (B24 9FP) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "birmingham-grand-central": {
+    "src": "/images/featured/locations/birmingham-grand-central.webp",
+    "alt": "Nando's Birmingham Grand Central (B2 4XJ) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "birmingham-mailbox": {
+    "src": "/images/featured/locations/birmingham-mailbox.webp",
+    "alt": "Nando's Birmingham Mailbox (B1 1RF) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "birmingham-new-street": {
+    "src": "/images/featured/locations/birmingham-new-street.webp",
+    "alt": "Nando's Birmingham New Street (B2 4DU) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "birmingham-perry-barr": {
+    "src": "/images/featured/locations/birmingham-perry-barr.webp",
+    "alt": "Nando's Birmingham Perry Barr (B42 1AA) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "birmingham-resorts-world": {
+    "src": "/images/featured/locations/birmingham-resorts-world.webp",
+    "alt": "Nando's Birmingham Resorts World (B40 1PU) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "bishop-auckland": {
+    "src": "/images/featured/locations/bishop-auckland.webp",
+    "alt": "Nando's Bishop Auckland (DL14 9AA) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "bishops-stortford": {
+    "src": "/images/featured/locations/bishops-stortford.webp",
+    "alt": "Nando's Bishops Stortford (CM23 3UH) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "blackburn": {
+    "src": "/images/featured/locations/blackburn.webp",
+    "alt": "Nando's Blackburn (BB1 1DG) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "blackpool": {
+    "src": "/images/featured/locations/blackpool.webp",
+    "alt": "Nando's Blackpool (FY1 1HJ) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "blackpool-squires-gate": {
+    "src": "/images/featured/locations/blackpool-squires-gate.webp",
+    "alt": "Nando's Blackpool Squires Gate (FY4 2AY) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "bluewater-plaza": {
+    "src": "/images/featured/locations/bluewater-plaza.webp",
+    "alt": "Nando's Bluewater Plaza (DA9 9SG) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "bluewater-winter-garden": {
+    "src": "/images/featured/locations/bluewater-winter-garden.webp",
+    "alt": "Nando's Bluewater Winter Garden (DA9 9SF) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "bognor-arun-retail-park": {
+    "src": "/images/featured/locations/bognor-arun-retail-park.webp",
+    "alt": "Nando's Bognor Arun Retail Park (PO22 9NF) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "boldon": {
+    "src": "/images/featured/locations/boldon.webp",
+    "alt": "Nando's Boldon (NE35 9PB) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "bolton-middlebrook": {
+    "src": "/images/featured/locations/bolton-middlebrook.webp",
+    "alt": "Nando's Bolton Middlebrook (BL6 6JA) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "bolton-vaults": {
+    "src": "/images/featured/locations/bolton-vaults.webp",
+    "alt": "Nando's Bolton Vaults (BL1 2AL) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "borehamwood": {
+    "src": "/images/featured/locations/borehamwood.webp",
+    "alt": "Nando's Borehamwood (WD6 1AG) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "bournemouth-bh2": {
+    "src": "/images/featured/locations/bournemouth-bh2.webp",
+    "alt": "Nando's Bournemouth Bh2 (BH2 5AU) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "bournemouth-castlepoint": {
+    "src": "/images/featured/locations/bournemouth-castlepoint.webp",
+    "alt": "Nando's Bournemouth Castlepoint (BH8 9UZ) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "bracknell": {
+    "src": "/images/featured/locations/bracknell.webp",
+    "alt": "Nando's Bracknell (RG12 1BG) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "bradford-centenary-square": {
+    "src": "/images/featured/locations/bradford-centenary-square.webp",
+    "alt": "Nando's Bradford Centenary Square (BD1 1SD) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "bradford-leisure-exchange": {
+    "src": "/images/featured/locations/bradford-leisure-exchange.webp",
+    "alt": "Nando's Bradford Leisure Exchange (BD1 5LD) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "braintree": {
+    "src": "/images/featured/locations/braintree.webp",
+    "alt": "Nando's Braintree (CM77 8YH) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "brent-cross": {
+    "src": "/images/featured/locations/brent-cross.webp",
+    "alt": "Nando's Brent Cross (NW4 3FP) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "brentwood": {
+    "src": "/images/featured/locations/brentwood.webp",
+    "alt": "Nando's Brentwood (CM14 4RR) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "bridgend": {
+    "src": "/images/featured/locations/bridgend.webp",
+    "alt": "Nando's Bridgend (CF32 9SU) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "cheshire-oaks": {
+    "src": "/images/featured/locations/cheshire-oaks.webp",
+    "alt": "Nando's Cheshire Oaks (CH65 9HD) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "cheshunt-retail-park": {
+    "src": "/images/featured/locations/cheshunt-retail-park.webp",
+    "alt": "Nando's Cheshunt Retail Park (EN8 0TA) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "chester": {
+    "src": "/images/featured/locations/chester.webp",
+    "alt": "Nando's Chester (CH1 1NG) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "chesterfield": {
+    "src": "/images/featured/locations/chesterfield.webp",
+    "alt": "Nando's Chesterfield (S40 2EZ) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "chichester": {
+    "src": "/images/featured/locations/chichester.webp",
+    "alt": "Nando's Chichester (PO19 8EL) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "chiswick": {
+    "src": "/images/featured/locations/chiswick.webp",
+    "alt": "Nando's Chiswick (W4 2DR) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "chorley-market-walk": {
+    "src": "/images/featured/locations/chorley-market-walk.webp",
+    "alt": "Nando's Chorley Market Walk (PR7 1FD) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "clapham-high-street": {
+    "src": "/images/featured/locations/clapham-high-street.webp",
+    "alt": "Nando's Clapham High Street (SW4 7TG) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "cobham-services": {
+    "src": "/images/featured/locations/cobham-services.webp",
+    "alt": "Nando's Cobham Services (KT11 3DB) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "colchester-tollgate": {
+    "src": "/images/featured/locations/colchester-tollgate.webp",
+    "alt": "Nando's Colchester Tollgate (CO3 8PB) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "colindale": {
+    "src": "/images/featured/locations/colindale.webp",
+    "alt": "Nando's Colindale (NW9 0AS) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "colliers-wood": {
+    "src": "/images/featured/locations/colliers-wood.webp",
+    "alt": "Nando's Colliers Wood (SW19 2TY) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "corby": {
+    "src": "/images/featured/locations/corby.webp",
+    "alt": "Nando's Corby (NN17 1QG) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "covent-garden": {
+    "src": "/images/featured/locations/covent-garden.webp",
+    "alt": "Nando's Covent Garden (WC2N 4HG) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "coventry-arena": {
+    "src": "/images/featured/locations/coventry-arena.webp",
+    "alt": "Nando's Coventry Arena (CV6 6AS) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "coventry-city": {
+    "src": "/images/featured/locations/coventry-city.webp",
+    "alt": "Nando's Coventry City (CV1 1FE) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "cramlington": {
+    "src": "/images/featured/locations/cramlington.webp",
+    "alt": "Nando's Cramlington (NE23 6UT) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "crawley": {
+    "src": "/images/featured/locations/crawley.webp",
+    "alt": "Nando's Crawley (RH10 8LR) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "crayford": {
+    "src": "/images/featured/locations/crayford.webp",
+    "alt": "Nando's Crayford (DA1 4LD) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "crewe": {
+    "src": "/images/featured/locations/crewe.webp",
+    "alt": "Nando's Crewe (CW1 2AQ) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "croydon-colonnades": {
+    "src": "/images/featured/locations/croydon-colonnades.webp",
+    "alt": "Nando's Croydon Colonnades (CR0 4RQ) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "croydon-valley-leisure-park": {
+    "src": "/images/featured/locations/croydon-valley-leisure-park.webp",
+    "alt": "Nando's Croydon Valley Leisure Park (CR0 4YA) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "crystal-palace": {
+    "src": "/images/featured/locations/crystal-palace.webp",
+    "alt": "Nando's Crystal Palace (SE19 3AF) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "dalston": {
+    "src": "/images/featured/locations/dalston.webp",
+    "alt": "Nando's Dalston (E8 2NS) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "darlington": {
+    "src": "/images/featured/locations/darlington.webp",
+    "alt": "Nando's Darlington (DL1 5RD) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "denton": {
+    "src": "/images/featured/locations/denton.webp",
+    "alt": "Nando's Denton (M34 3JP) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "derby-derbion": {
+    "src": "/images/featured/locations/derby-derbion.webp",
+    "alt": "Nando's Derby Derbion (DE1 2NQ) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "derby-market-place": {
+    "src": "/images/featured/locations/derby-market-place.webp",
+    "alt": "Nando's Derby Market Place (DE1 3AH) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "derby-meteor": {
+    "src": "/images/featured/locations/derby-meteor.webp",
+    "alt": "Nando's Derby Meteor (DE21 4SY) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "derry": {
+    "src": "/images/featured/locations/derry.webp",
+    "alt": "Nando's Derry (BT48 6PE) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "didcot": {
+    "src": "/images/featured/locations/didcot.webp",
+    "alt": "Nando's Didcot (OX11 7LG) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "doncaster": {
+    "src": "/images/featured/locations/doncaster.webp",
+    "alt": "Nando's Doncaster (DN4 7NW) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "doncaster-york-road": {
+    "src": "/images/featured/locations/doncaster-york-road.webp",
+    "alt": "Nando's Doncaster York Road (DN5 8AS) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "dorchester": {
+    "src": "/images/featured/locations/dorchester.webp",
+    "alt": "Nando's Dorchester (DT1 1QR) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "dover-st-james": {
+    "src": "/images/featured/locations/dover-st-james.webp",
+    "alt": "Nando's Dover St James (CT16 1QD) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "dudley": {
+    "src": "/images/featured/locations/dudley.webp",
+    "alt": "Nando's Dudley (DY1 4TB) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "dundee-camperdown": {
+    "src": "/images/featured/locations/dundee-camperdown.webp",
+    "alt": "Nando's Dundee Camperdown (DD2 3SQ) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "durham": {
+    "src": "/images/featured/locations/durham.webp",
+    "alt": "Nando's Durham (DH1 1SQ) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "ealing-bond-street": {
+    "src": "/images/featured/locations/ealing-bond-street.webp",
+    "alt": "Nando's Ealing Bond Street (W5 5AP) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "ealing-common": {
+    "src": "/images/featured/locations/ealing-common.webp",
+    "alt": "Nando's Ealing Common (W5 3NU) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "earls-court": {
+    "src": "/images/featured/locations/earls-court.webp",
+    "alt": "Nando's Earls Court (SW5 9QF) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "east-croydon": {
+    "src": "/images/featured/locations/east-croydon.webp",
+    "alt": "Nando's East Croydon (CR9 2NS) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "east-kilbride": {
+    "src": "/images/featured/locations/east-kilbride.webp",
+    "alt": "Nando's East Kilbride (G74 1LL) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "eastbourne": {
+    "src": "/images/featured/locations/eastbourne.webp",
+    "alt": "Nando's Eastbourne (BN21 3NW) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "eastleigh": {
+    "src": "/images/featured/locations/eastleigh.webp",
+    "alt": "Nando's Eastleigh (SO50 5SF) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "edgware": {
+    "src": "/images/featured/locations/edgware.webp",
+    "alt": "Nando's Edgware (HA8 7JG) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "edinburgh-chambers-street": {
+    "src": "/images/featured/locations/edinburgh-chambers-street.webp",
+    "alt": "Nando's Edinburgh Chambers Street (EH1 1JB) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "edinburgh-craigleith": {
+    "src": "/images/featured/locations/edinburgh-craigleith.webp",
+    "alt": "Nando's Edinburgh Craigleith (EH4 2LN) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "edinburgh-fort-kinnaird": {
+    "src": "/images/featured/locations/edinburgh-fort-kinnaird.webp",
+    "alt": "Nando's Edinburgh Fort Kinnaird (EH15 3RD) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "edinburgh-fountain-park": {
+    "src": "/images/featured/locations/edinburgh-fountain-park.webp",
+    "alt": "Nando's Edinburgh Fountain Park (EH11 1AF) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "edinburgh-lothian-road": {
+    "src": "/images/featured/locations/edinburgh-lothian-road.webp",
+    "alt": "Nando's Edinburgh Lothian Road (EH3 9AZ) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "edinburgh-ocean-terminal": {
+    "src": "/images/featured/locations/edinburgh-ocean-terminal.webp",
+    "alt": "Nando's Edinburgh Ocean Terminal (EH6 6JJ) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "edinburgh-omni-centre": {
+    "src": "/images/featured/locations/edinburgh-omni-centre.webp",
+    "alt": "Nando's Edinburgh Omni Centre (EH1 3AA) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "edinburgh-the-gyle": {
+    "src": "/images/featured/locations/edinburgh-the-gyle.webp",
+    "alt": "Nando's Edinburgh the Gyle (EH12 9JR) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "ely": {
+    "src": "/images/featured/locations/ely.webp",
+    "alt": "Nando's Ely (CB6 2FE) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "greenwich-peninsula": {
+    "src": "/images/featured/locations/greenwich-peninsula.webp",
+    "alt": "Nando's Greenwich Peninsula (SE10 0QJ) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "guildford": {
+    "src": "/images/featured/locations/guildford.webp",
+    "alt": "Nando's Guildford (GU1 4EH) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "halifax": {
+    "src": "/images/featured/locations/halifax.webp",
+    "alt": "Nando's Halifax (HX1 1YA) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "hamilton": {
+    "src": "/images/featured/locations/hamilton.webp",
+    "alt": "Nando's Hamilton (ML3 6AD) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "hammersmith": {
+    "src": "/images/featured/locations/hammersmith.webp",
+    "alt": "Nando's Hammersmith (W6 7AB) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "harlow": {
+    "src": "/images/featured/locations/harlow.webp",
+    "alt": "Nando's Harlow (CM20 1AN) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "harrogate": {
+    "src": "/images/featured/locations/harrogate.webp",
+    "alt": "Nando's Harrogate (HG1 2RE) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "harrow-station-road": {
+    "src": "/images/featured/locations/harrow-station-road.webp",
+    "alt": "Nando's Harrow Station Road (HA1 2DX) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "hatfield": {
+    "src": "/images/featured/locations/hatfield.webp",
+    "alt": "Nando's Hatfield (AL10 0XR) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "hayes": {
+    "src": "/images/featured/locations/hayes.webp",
+    "alt": "Nando's Hayes (UB3 3EX) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "headingley": {
+    "src": "/images/featured/locations/headingley.webp",
+    "alt": "Nando's Headingley (LS6 2AF) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "hemel-hempstead": {
+    "src": "/images/featured/locations/hemel-hempstead.webp",
+    "alt": "Nando's Hemel Hempstead (HP2 4JW) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "hempstead-valley": {
+    "src": "/images/featured/locations/hempstead-valley.webp",
+    "alt": "Nando's Hempstead Valley (ME7 3PD) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "high-wycombe": {
+    "src": "/images/featured/locations/high-wycombe.webp",
+    "alt": "Nando's High Wycombe (HP11 2DB) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "holborn": {
+    "src": "/images/featured/locations/holborn.webp",
+    "alt": "Nando's Holborn (WC1A 2EA) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "holloway-road": {
+    "src": "/images/featured/locations/holloway-road.webp",
+    "alt": "Nando's Holloway Road (N7 8FB) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "hornchurch": {
+    "src": "/images/featured/locations/hornchurch.webp",
+    "alt": "Nando's Hornchurch (RM11 1TX) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "horsham": {
+    "src": "/images/featured/locations/horsham.webp",
+    "alt": "Nando's Horsham (RH12 1HH) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "huddersfield": {
+    "src": "/images/featured/locations/huddersfield.webp",
+    "alt": "Nando's Huddersfield (HD1 1BR) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "hull-kingswood": {
+    "src": "/images/featured/locations/hull-kingswood.webp",
+    "alt": "Nando's Hull Kingswood (HU7 3DB) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "hull-princes-quay": {
+    "src": "/images/featured/locations/hull-princes-quay.webp",
+    "alt": "Nando's Hull Princes Quay (HU1 2PQ) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "hull-st-stephens": {
+    "src": "/images/featured/locations/hull-st-stephens.webp",
+    "alt": "Nando's Hull St Stephens (HU2 8LN) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "ilford": {
+    "src": "/images/featured/locations/ilford.webp",
+    "alt": "Nando's Ilford (IG1 1BP) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "ipswich-cardinal-park": {
+    "src": "/images/featured/locations/ipswich-cardinal-park.webp",
+    "alt": "Nando's Ipswich Cardinal Park (IP1 1AX) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "ipswich-euro-retail": {
+    "src": "/images/featured/locations/ipswich-euro-retail.webp",
+    "alt": "Nando's Ipswich Euro Retail (IP3 9SN) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "islington": {
+    "src": "/images/featured/locations/islington.webp",
+    "alt": "Nando's Islington (N1 2XQ) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "keighley": {
+    "src": "/images/featured/locations/keighley.webp",
+    "alt": "Nando's Keighley (BD21 5JG) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "kensal-rise": {
+    "src": "/images/featured/locations/kensal-rise.webp",
+    "alt": "Nando's Kensal Rise (NW10 3NB) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "kensington-high-street": {
+    "src": "/images/featured/locations/kensington-high-street.webp",
+    "alt": "Nando's Kensington High Street (W8 6SA) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "kentish-town": {
+    "src": "/images/featured/locations/kentish-town.webp",
+    "alt": "Nando's Kentish Town (NW5 2JU) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "kettering": {
+    "src": "/images/featured/locations/kettering.webp",
+    "alt": "Nando's Kettering (NN15 6YA) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "kilburn": {
+    "src": "/images/featured/locations/kilburn.webp",
+    "alt": "Nando's Kilburn (NW6 2DG) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "kilmarnock": {
+    "src": "/images/featured/locations/kilmarnock.webp",
+    "alt": "Nando's Kilmarnock (KA1 3XB) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "kings-cross": {
+    "src": "/images/featured/locations/kings-cross.webp",
+    "alt": "Nando's Kings Cross (N1 9AA) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "kings-lynn": {
+    "src": "/images/featured/locations/kings-lynn.webp",
+    "alt": "Nando's Kings Lynn (PE30 1AY) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "kingsbury": {
+    "src": "/images/featured/locations/kingsbury.webp",
+    "alt": "Nando's Kingsbury (NW9 9HN) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "kingston-upon-thames": {
+    "src": "/images/featured/locations/kingston-upon-thames.webp",
+    "alt": "Nando's Kingston Upon Thames (KT1 1LQ) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "lakeside": {
+    "src": "/images/featured/locations/lakeside.webp",
+    "alt": "Nando's Lakeside (RM20 2ZP) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "lakeside-food-court": {
+    "src": "/images/featured/locations/lakeside-food-court.webp",
+    "alt": "Nando's Lakeside Food Court (RM20 2ZP) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "lancaster": {
+    "src": "/images/featured/locations/lancaster.webp",
+    "alt": "Nando's Lancaster (LA1 1HZ) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "leamington-spa": {
+    "src": "/images/featured/locations/leamington-spa.webp",
+    "alt": "Nando's Leamington Spa (CV32 4NG) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "leatherhead": {
+    "src": "/images/featured/locations/leatherhead.webp",
+    "alt": "Nando's Leatherhead (KT22 8DN) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "leeds-briggate": {
+    "src": "/images/featured/locations/leeds-briggate.webp",
+    "alt": "Nando's Leeds Briggate (LS1 6BR) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "leeds-j27": {
+    "src": "/images/featured/locations/leeds-j27.webp",
+    "alt": "Nando's Leeds J27 (WF17 9TB) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "leeds-light": {
+    "src": "/images/featured/locations/leeds-light.webp",
+    "alt": "Nando's Leeds Light (LS1 8TL) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "leeds-skelton-lake": {
+    "src": "/images/featured/locations/leeds-skelton-lake.webp",
+    "alt": "Nando's Leeds Skelton Lake (LS9 0AS) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "leeds-thorpe-park": {
+    "src": "/images/featured/locations/leeds-thorpe-park.webp",
+    "alt": "Nando's Leeds Thorpe Park (LS15 8GG) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "leeds-trinity": {
+    "src": "/images/featured/locations/leeds-trinity.webp",
+    "alt": "Nando's Leeds Trinity (LS1 5AT) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "leeds-white-rose": {
+    "src": "/images/featured/locations/leeds-white-rose.webp",
+    "alt": "Nando's Leeds White Rose (LS11 8LU) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "leicester-fosse-park": {
+    "src": "/images/featured/locations/leicester-fosse-park.webp",
+    "alt": "Nando's Leicester Fosse Park (LE191HY) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "leicester-freemans": {
+    "src": "/images/featured/locations/leicester-freemans.webp",
+    "alt": "Nando's Leicester Freemans (LE2 7LB) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "leicester-granby-street": {
+    "src": "/images/featured/locations/leicester-granby-street.webp",
+    "alt": "Nando's Leicester Granby Street (LE1 1DH) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "leicester-highcross": {
+    "src": "/images/featured/locations/leicester-highcross.webp",
+    "alt": "Nando's Leicester Highcross (LE1 4FP) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "leicester-meridian": {
+    "src": "/images/featured/locations/leicester-meridian.webp",
+    "alt": "Nando's Leicester Meridian (LE19 1JZ) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "leigh": {
+    "src": "/images/featured/locations/leigh.webp",
+    "alt": "Nando's Leigh (WN7 4PE) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "lewisham": {
+    "src": "/images/featured/locations/lewisham.webp",
+    "alt": "Nando's Lewisham (SE13 5LQ) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "lime-street-london": {
+    "src": "/images/featured/locations/lime-street-london.webp",
+    "alt": "Nando's Lime Street London (EC3M 7HR) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "lincoln": {
+    "src": "/images/featured/locations/lincoln.webp",
+    "alt": "Nando's Lincoln (LN1 1YX) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "lisburn-sprucefield": {
+    "src": "/images/featured/locations/lisburn-sprucefield.webp",
+    "alt": "Nando's Lisburn Sprucefield (BT27 5UJ) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "liverpool-edge-lane": {
+    "src": "/images/featured/locations/liverpool-edge-lane.webp",
+    "alt": "Nando's Liverpool Edge Lane (L13 1AE) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "liverpool-one": {
+    "src": "/images/featured/locations/liverpool-one.webp",
+    "alt": "Nando's Liverpool One (L1 8JF) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "liverpool-queen-square": {
+    "src": "/images/featured/locations/liverpool-queen-square.webp",
+    "alt": "Nando's Liverpool Queen Square (L1 1RH) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "liverpool-stonedale": {
+    "src": "/images/featured/locations/liverpool-stonedale.webp",
+    "alt": "Nando's Liverpool Stonedale (L11 9DH) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "liverpool-street-station": {
+    "src": "/images/featured/locations/liverpool-street-station.webp",
+    "alt": "Nando's Liverpool Street Station (EC2M 7PY) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "livingston": {
+    "src": "/images/featured/locations/livingston.webp",
+    "alt": "Nando's Livingston (EH54 6HR) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "llanelli": {
+    "src": "/images/featured/locations/llanelli.webp",
+    "alt": "Nando's Llanelli (SA15 3YF) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "loughborough": {
+    "src": "/images/featured/locations/loughborough.webp",
+    "alt": "Nando's Loughborough (LE11 1TH) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "loughton": {
+    "src": "/images/featured/locations/loughton.webp",
+    "alt": "Nando's Loughton (IG10 1AA) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "luton": {
+    "src": "/images/featured/locations/luton.webp",
+    "alt": "Nando's Luton (LU1 2NB) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "luton-hatters-way-retail-park": {
+    "src": "/images/featured/locations/luton-hatters-way-retail-park.webp",
+    "alt": "Nando's Luton Hatters Way Retail Park (LU4 8FD) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "middlesex-street": {
+    "src": "/images/featured/locations/middlesex-street.webp",
+    "alt": "Nando's Middlesex Street (E1 7HY) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "mile-end": {
+    "src": "/images/featured/locations/mile-end.webp",
+    "alt": "Nando's Mile End (E3 4PL) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "milton-keynes-centre": {
+    "src": "/images/featured/locations/milton-keynes-centre.webp",
+    "alt": "Nando's Milton Keynes Centre (MK9 3ES) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "milton-keynes-hub": {
+    "src": "/images/featured/locations/milton-keynes-hub.webp",
+    "alt": "Nando's Milton Keynes Hub (MK9 2FB) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "milton-keynes-kingston-centre": {
+    "src": "/images/featured/locations/milton-keynes-kingston-centre.webp",
+    "alt": "Nando's Milton Keynes Kingston Centre (MK10 0BA) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "milton-keynes-stadium": {
+    "src": "/images/featured/locations/milton-keynes-stadium.webp",
+    "alt": "Nando's Milton Keynes Stadium (MK1 1ST) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "milton-keynes-xscape": {
+    "src": "/images/featured/locations/milton-keynes-xscape.webp",
+    "alt": "Nando's Milton Keynes Xscape (MK9 3XS) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "nandos-manchester-trafford-centre": {
+    "src": "/images/featured/locations/nandos-manchester-trafford-centre.webp",
+    "alt": "Nando's Nandos Manchester Trafford Centre (M17 8AA) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "new-brighton": {
+    "src": "/images/featured/locations/new-brighton.webp",
+    "alt": "Nando's New Brighton (CH45 2PB) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "new-malden": {
+    "src": "/images/featured/locations/new-malden.webp",
+    "alt": "Nando's New Malden (KT3 4BH) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "newbury": {
+    "src": "/images/featured/locations/newbury.webp",
+    "alt": "Nando's Newbury (RG14 5EN) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "newcastle-gate": {
+    "src": "/images/featured/locations/newcastle-gate.webp",
+    "alt": "Nando's Newcastle Gate (NE1 5XE) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "newcastle-silverlink": {
+    "src": "/images/featured/locations/newcastle-silverlink.webp",
+    "alt": "Nando's Newcastle Silverlink (NE28 9ND) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "newport-friars-walk": {
+    "src": "/images/featured/locations/newport-friars-walk.webp",
+    "alt": "Nando's Newport Friars Walk (NP20 1DS) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "newport-retail-park": {
+    "src": "/images/featured/locations/newport-retail-park.webp",
+    "alt": "Nando's Newport Retail Park (NP19 4QR) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "norwich-red-lion": {
+    "src": "/images/featured/locations/norwich-red-lion.webp",
+    "alt": "Nando's Norwich Red Lion (NR1 3QF) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "nottingham-cornerhouse": {
+    "src": "/images/featured/locations/nottingham-cornerhouse.webp",
+    "alt": "Nando's Nottingham Cornerhouse (NG1 4DB) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "nottingham-giltbrook": {
+    "src": "/images/featured/locations/nottingham-giltbrook.webp",
+    "alt": "Nando's Nottingham Giltbrook (NG16 2RP) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "nottingham-market-square": {
+    "src": "/images/featured/locations/nottingham-market-square.webp",
+    "alt": "Nando's Nottingham Market Square (NG1 6HL) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "nottingham-victoria-park": {
+    "src": "/images/featured/locations/nottingham-victoria-park.webp",
+    "alt": "Nando's Nottingham Victoria Park (NG4 2PA) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "o2": {
+    "src": "/images/featured/locations/o2.webp",
+    "alt": "Nando's O2 (SE10 0AX) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "oldham-elk-mill": {
+    "src": "/images/featured/locations/oldham-elk-mill.webp",
+    "alt": "Nando's Oldham Elk Mill (OL2 5HX) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "one-new-change": {
+    "src": "/images/featured/locations/one-new-change.webp",
+    "alt": "Nando's One New Change (EC4M 9AF) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "orpington-nugent-shopping": {
+    "src": "/images/featured/locations/orpington-nugent-shopping.webp",
+    "alt": "Nando's Orpington Nugent Shopping (BR5 3RP) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "orpington-walnuts-centre": {
+    "src": "/images/featured/locations/orpington-walnuts-centre.webp",
+    "alt": "Nando's Orpington Walnuts Centre (BR6 0TW) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "oxford-cowley-road": {
+    "src": "/images/featured/locations/oxford-cowley-road.webp",
+    "alt": "Nando's Oxford Cowley Road (OX4 1JB) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "oxford-george-street": {
+    "src": "/images/featured/locations/oxford-george-street.webp",
+    "alt": "Nando's Oxford George Street (OX1 2BQ) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "oxford-westgate": {
+    "src": "/images/featured/locations/oxford-westgate.webp",
+    "alt": "Nando's Oxford Westgate (OX1 1NZ) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "paddington": {
+    "src": "/images/featured/locations/paddington.webp",
+    "alt": "Nando's Paddington (W2 1JA) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "paisley": {
+    "src": "/images/featured/locations/paisley.webp",
+    "alt": "Nando's Paisley (PA1 2AB) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "park-royal": {
+    "src": "/images/featured/locations/park-royal.webp",
+    "alt": "Nando's Park Royal (W3 0PA) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "peckham": {
+    "src": "/images/featured/locations/peckham.webp",
+    "alt": "Nando's Peckham (SE15 5EN) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "perth": {
+    "src": "/images/featured/locations/perth.webp",
+    "alt": "Nando's Perth (PH1 3EE) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "peterborough": {
+    "src": "/images/featured/locations/peterborough.webp",
+    "alt": "Nando's Peterborough (PE1 1XH) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "peterborough-hampton": {
+    "src": "/images/featured/locations/peterborough-hampton.webp",
+    "alt": "Nando's Peterborough Hampton (PE7 8FD) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "plymouth-barbican-leisure": {
+    "src": "/images/featured/locations/plymouth-barbican-leisure.webp",
+    "alt": "Nando's Plymouth Barbican Leisure (PL4 0LG) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "poole": {
+    "src": "/images/featured/locations/poole.webp",
+    "alt": "Nando's Poole (BH12 4NY) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "portsmouth-gunwharf-quays": {
+    "src": "/images/featured/locations/portsmouth-gunwharf-quays.webp",
+    "alt": "Nando's Portsmouth Gunwharf Quays (PO1 3TR) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "portsmouth-pompey-centre": {
+    "src": "/images/featured/locations/portsmouth-pompey-centre.webp",
+    "alt": "Nando's Portsmouth Pompey Centre (PO4 8TA) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "preston-deepdale": {
+    "src": "/images/featured/locations/preston-deepdale.webp",
+    "alt": "Nando's Preston Deepdale (PR1 6QY) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "preston-market-place": {
+    "src": "/images/featured/locations/preston-market-place.webp",
+    "alt": "Nando's Preston Market Place (PR1 2AP) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "putney": {
+    "src": "/images/featured/locations/putney.webp",
+    "alt": "Nando's Putney (SW15 2SW) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "reading-friar-street": {
+    "src": "/images/featured/locations/reading-friar-street.webp",
+    "alt": "Nando's Reading Friar Street (RG1 1DX) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "reading-gateway": {
+    "src": "/images/featured/locations/reading-gateway.webp",
+    "alt": "Nando's Reading Gateway (RG2 0GG) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "redditch": {
+    "src": "/images/featured/locations/redditch.webp",
+    "alt": "Nando's Redditch (B97 4HA) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "reigate": {
+    "src": "/images/featured/locations/reigate.webp",
+    "alt": "Nando's Reigate (RH2 9AE) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "richmond": {
+    "src": "/images/featured/locations/richmond.webp",
+    "alt": "Nando's Richmond (TW10 6UA) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "rochdale": {
+    "src": "/images/featured/locations/rochdale.webp",
+    "alt": "Nando's Rochdale (OL16 1BE) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "romford": {
+    "src": "/images/featured/locations/romford.webp",
+    "alt": "Nando's Romford (RM1 1AU) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "rotherham-parkgate": {
+    "src": "/images/featured/locations/rotherham-parkgate.webp",
+    "alt": "Nando's Rotherham Parkgate (S60 1TG) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "rugby": {
+    "src": "/images/featured/locations/rugby.webp",
+    "alt": "Nando's Rugby (CV21 1SR) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "rushden-lakes": {
+    "src": "/images/featured/locations/rushden-lakes.webp",
+    "alt": "Nando's Rushden Lakes (NN10 6FT) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "rushmere-centre": {
+    "src": "/images/featured/locations/rushmere-centre.webp",
+    "alt": "Nando's Rushmere Centre (BT64 1AA) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "salford-quays": {
+    "src": "/images/featured/locations/salford-quays.webp",
+    "alt": "Nando's Salford Quays (M50 3UB) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "salisbury": {
+    "src": "/images/featured/locations/salisbury.webp",
+    "alt": "Nando's Salisbury (SP1 2AJ) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "scunthorpe": {
+    "src": "/images/featured/locations/scunthorpe.webp",
+    "alt": "Nando's Scunthorpe (DN15 8TE) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "selly-oak": {
+    "src": "/images/featured/locations/selly-oak.webp",
+    "alt": "Nando's Selly Oak (B29 6SQ) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "staines": {
+    "src": "/images/featured/locations/staines.webp",
+    "alt": "Nando's Staines (TW18 4BL) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "stockport": {
+    "src": "/images/featured/locations/stockport.webp",
+    "alt": "Nando's Stockport (SK1 2HH) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "stoke-etruria-mills": {
+    "src": "/images/featured/locations/stoke-etruria-mills.webp",
+    "alt": "Nando's Stoke Etruria Mills (ST1 5NS) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "stoke-potteries-centre": {
+    "src": "/images/featured/locations/stoke-potteries-centre.webp",
+    "alt": "Nando's Stoke Potteries Centre (ST1 1PS) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "stratford": {
+    "src": "/images/featured/locations/stratford.webp",
+    "alt": "Nando's Stratford (E15 4LJ) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "stratford-upon-avon": {
+    "src": "/images/featured/locations/stratford-upon-avon.webp",
+    "alt": "Nando's Stratford Upon Avon (CV37 6JW) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "streatham": {
+    "src": "/images/featured/locations/streatham.webp",
+    "alt": "Nando's Streatham (SW16 1EX) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "swindon-orbital": {
+    "src": "/images/featured/locations/swindon-orbital.webp",
+    "alt": "Nando's Swindon Orbital (SN25 4AN) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "swindon-regent-circus": {
+    "src": "/images/featured/locations/swindon-regent-circus.webp",
+    "alt": "Nando's Swindon Regent Circus (SN1 1FA) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "swiss-cottage": {
+    "src": "/images/featured/locations/swiss-cottage.webp",
+    "alt": "Nando's Swiss Cottage (NW3 6LU) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "tamworth": {
+    "src": "/images/featured/locations/tamworth.webp",
+    "alt": "Nando's Tamworth (B78 3HD) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "taplow-bishop-centre": {
+    "src": "/images/featured/locations/taplow-bishop-centre.webp",
+    "alt": "Nando's Taplow Bishop Centre (SL6 0NY) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "taunton": {
+    "src": "/images/featured/locations/taunton.webp",
+    "alt": "Nando's Taunton (TA1 1LH) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "teddington": {
+    "src": "/images/featured/locations/teddington.webp",
+    "alt": "Nando's Teddington (TW11 8EW) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "teesside-retail-park": {
+    "src": "/images/featured/locations/teesside-retail-park.webp",
+    "alt": "Nando's Teesside Retail Park (TS17 7BT) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "thanet": {
+    "src": "/images/featured/locations/thanet.webp",
+    "alt": "Nando's Thanet (CT10 2BF) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "thurrock": {
+    "src": "/images/featured/locations/thurrock.webp",
+    "alt": "Nando's Thurrock (RM20 1WN) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "tooting": {
+    "src": "/images/featured/locations/tooting.webp",
+    "alt": "Nando's Tooting (SW17 7EW) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "trowbridge": {
+    "src": "/images/featured/locations/trowbridge.webp",
+    "alt": "Nando's Trowbridge (BA14 8AH) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "tunbridge-wells": {
+    "src": "/images/featured/locations/tunbridge-wells.webp",
+    "alt": "Nando's Tunbridge Wells (TN1 2AB) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "twickenham": {
+    "src": "/images/featured/locations/twickenham.webp",
+    "alt": "Nando's Twickenham (TW1 3SH) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "uxbridge": {
+    "src": "/images/featured/locations/uxbridge.webp",
+    "alt": "Nando's Uxbridge (UB8 1LB) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "vauxhall-arches": {
+    "src": "/images/featured/locations/vauxhall-arches.webp",
+    "alt": "Nando's Vauxhall Arches (SW8 1SS) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "victoria-wilton-road": {
+    "src": "/images/featured/locations/victoria-wilton-road.webp",
+    "alt": "Nando's Victoria Wilton Road (SW1V 1DZ) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "wakefield": {
+    "src": "/images/featured/locations/wakefield.webp",
+    "alt": "Nando's Wakefield (WF2 9SD) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "walsall": {
+    "src": "/images/featured/locations/walsall.webp",
+    "alt": "Nando's Walsall (WS2 8LR) branch guide card with address, opening times and directions, beside Fino Pitta, Tenderstem® Broccoli and Spicy Rice",
+    "width": 1200,
+    "height": 630
+  },
+  "walthamstow": {
+    "src": "/images/featured/locations/walthamstow.webp",
+    "alt": "Nando's Walthamstow (E17 7FD) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "wandsworth": {
+    "src": "/images/featured/locations/wandsworth.webp",
+    "alt": "Nando's Wandsworth (SW18 4TF) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "warrington-golden-square": {
+    "src": "/images/featured/locations/warrington-golden-square.webp",
+    "alt": "Nando's Warrington Golden Square (WA1 1QB) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "warrington-junction-9-retail-park": {
+    "src": "/images/featured/locations/warrington-junction-9-retail-park.webp",
+    "alt": "Nando's Warrington Junction 9 Retail Park (WA2 8TW) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "waterloo": {
+    "src": "/images/featured/locations/waterloo.webp",
+    "alt": "Nando's Waterloo (SE1 7BH) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "watford-high-street": {
+    "src": "/images/featured/locations/watford-high-street.webp",
+    "alt": "Nando's Watford High Street (WD17 1AZ) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "watford-met-quarter": {
+    "src": "/images/featured/locations/watford-met-quarter.webp",
+    "alt": "Nando's Watford Met Quarter (WD17 2EN) branch guide card with address, opening times and directions, beside Whole Chicken, Halloumi Sticks & Dip and Garlic Bread",
+    "width": 1200,
+    "height": 630
+  },
+  "wednesbury-junction-9": {
+    "src": "/images/featured/locations/wednesbury-junction-9.webp",
+    "alt": "Nando's Wednesbury Junction 9 (WS10 9QY) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "welwyn-garden-city": {
+    "src": "/images/featured/locations/welwyn-garden-city.webp",
+    "alt": "Nando's Welwyn Garden City (AL8 6HA) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "wembley": {
+    "src": "/images/featured/locations/wembley.webp",
+    "alt": "Nando's Wembley (HA9 6AH) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "wembley-designer-outlet": {
+    "src": "/images/featured/locations/wembley-designer-outlet.webp",
+    "alt": "Nando's Wembley Designer Outlet (HA9 0PA) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "wembley-park": {
+    "src": "/images/featured/locations/wembley-park.webp",
+    "alt": "Nando's Wembley Park (NW10 0TL) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "west-bromwich": {
+    "src": "/images/featured/locations/west-bromwich.webp",
+    "alt": "Nando's West Bromwich (B70 7PP) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "west-hampstead": {
+    "src": "/images/featured/locations/west-hampstead.webp",
+    "alt": "Nando's West Hampstead (NW6 1LU) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "westfield-stratford-city": {
+    "src": "/images/featured/locations/westfield-stratford-city.webp",
+    "alt": "Nando's Westfield Stratford City (E20 1ET) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "whitechapel": {
+    "src": "/images/featured/locations/whitechapel.webp",
+    "alt": "Nando's Whitechapel (E1 4TW) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "whiteley": {
+    "src": "/images/featured/locations/whiteley.webp",
+    "alt": "Nando's Whiteley (PO15 7FD) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "widnes": {
+    "src": "/images/featured/locations/widnes.webp",
+    "alt": "Nando's Widnes (WA8 0TA) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "wigan": {
+    "src": "/images/featured/locations/wigan.webp",
+    "alt": "Nando's Wigan (WN5 0UH) branch guide card with address, opening times and directions, beside Chicken Butterfly, Spicy Rice and Corn on the Cob",
+    "width": 1200,
+    "height": 630
+  },
+  "wimbledon": {
+    "src": "/images/featured/locations/wimbledon.webp",
+    "alt": "Nando's Wimbledon (SW19 1QN) branch guide card with address, opening times and directions, beside 1/2 Chicken, PERi-Salted Chips and Halloumi Sticks & Dip",
+    "width": 1200,
+    "height": 630
+  },
+  "woolwich": {
+    "src": "/images/featured/locations/woolwich.webp",
+    "alt": "Nando's Woolwich (SE18 6LQ) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  },
+  "yate": {
+    "src": "/images/featured/locations/yate.webp",
+    "alt": "Nando's Yate (BS37 4AS) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "york": {
+    "src": "/images/featured/locations/york.webp",
+    "alt": "Nando's York (YO1 8RZ) branch guide card with address, opening times and directions, beside 4 Boneless Chicken Thighs, Garlic Bread and PERi-Salted Chips",
+    "width": 1200,
+    "height": 630
+  },
+  "york-vangarde-monks-cross": {
+    "src": "/images/featured/locations/york-vangarde-monks-cross.webp",
+    "alt": "Nando's York Vangarde Monks Cross (YO32 9AE) branch guide card with address, opening times and directions, beside Sunset Burger, Corn on the Cob and Tenderstem® Broccoli",
+    "width": 1200,
+    "height": 630
+  }
+}

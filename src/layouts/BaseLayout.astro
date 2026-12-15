@@ -1,0 +1,469 @@
+---
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import NutritionModal from '../components/NutritionModal.astro';
+import QuickSearchModal from '../components/QuickSearchModal.astro';
+import MenuHelper from '../components/MenuHelper.astro';
+import { SITE_INFO } from '../data/site';
+import { MENU_CATEGORIES } from '../data/menu';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  ogImage?: string;
+  /** Featured image entry from src/data/featured.json (sets og:image, its alt text and size). */
+  featured?: { src: string; alt: string; width: number; height: number };
+  noindex?: boolean;
+}
+
+const {
+  noindex = false,
+  title: rawTitle = `${SITE_INFO.brandName} ${SITE_INFO.year} | Menu Prices Calories and Nutrition Guide`,
+  description: rawDescription = 'An independent guide to the Nando\'s UK menu with prices and calories for every dish. Check protein and allergens or find halal and gluten free choices.',
+  canonicalPath = '/',
+  ogImage = '/images/banners/nandos-peri-peri-menu-uk.webp',
+  featured,
+} = Astro.props;
+
+// Owner rule (2026-12-15): no dashes, quotes, colons or commas in any SEO title or meta description.
+// Pages write theirs without them; this is the safety net for anything that slips through.
+const cleanSeo = (s: string) =>
+  s
+    .replace(/["“”‘’`]/g, (q) => (q === '’' ? "'" : ''))
+    .replace(/\s*[–—]\s*|\s+-\s+/g, ' ')
+    .replace(/(\S)-(?=\S)/g, '$1 ')
+    .replace(/\s*[:,]\s*/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+const title = cleanSeo(rawTitle);
+const description = cleanSeo(rawDescription);
+
+const canonicalUrl = new URL(canonicalPath, SITE_INFO.domain).toString();
+const ogImageUrl = new URL(featured?.src ?? ogImage, SITE_INFO.domain).toString();
+
+// Google shows ~155-160 chars of a meta description; trim on a word boundary.
+const metaDescription = (() => {
+  if (description.length <= 160) return description;
+  const cut = description.slice(0, 157);
+  return cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s;(]+$/, '') + '…';
+})();
+
+// Structured data: breadcrumbs on every inner page, site identity on the home page.
+const segmentNames: Record<string, string> = {
+  locations: 'UK Locations',
+  ...Object.fromEntries(MENU_CATEGORIES.map((c) => [c.slug, c.title])),
+};
+const pageName = rawTitle.split(/\s[|:]\s|:\s/)[0].trim();
+const segments = canonicalPath.split('/').filter(Boolean);
+const breadcrumbLd =
+  segments.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_INFO.domain}/` },
+          ...segments.map((seg, i) => ({
+            '@type': 'ListItem',
+            position: i + 2,
+            name:
+              i === segments.length - 1
+                ? pageName
+                : segmentNames[seg] ?? seg.replace(/-/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase()),
+            item: `${SITE_INFO.domain}/${segments.slice(0, i + 1).join('/')}/`,
+          })),
+        ],
+      }
+    : null;
+const siteLd =
+  segments.length === 0
+    ? {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebSite',
+            '@id': `${SITE_INFO.domain}/#website`,
+            url: `${SITE_INFO.domain}/`,
+            name: SITE_INFO.brandName,
+            inLanguage: 'en-GB',
+            publisher: { '@id': `${SITE_INFO.domain}/#org` },
+          },
+          {
+            '@type': 'Organization',
+            '@id': `${SITE_INFO.domain}/#org`,
+            name: SITE_INFO.brandName,
+            url: `${SITE_INFO.domain}/`,
+            logo: { '@type': 'ImageObject', url: `${SITE_INFO.domain}/logo-512.png`, width: 512, height: 512 },
+            email: SITE_INFO.email,
+          },
+        ],
+      }
+    : null;
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={metaDescription} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#C8102E" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={SITE_INFO.brandName} />
+    <meta property="og:image" content={ogImageUrl} />
+    {featured && <meta property="og:image:type" content="image/webp" />}
+    {featured && <meta property="og:image:width" content={String(featured.width)} />}
+    {featured && <meta property="og:image:height" content={String(featured.height)} />}
+    {featured && <meta property="og:image:alt" content={featured.alt} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={metaDescription} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    {featured && <meta name="twitter:image:alt" content={featured.alt} />}
+    {breadcrumbLd && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />}
+    {siteLd && <script type="application/ld+json" set:html={JSON.stringify(siteLd)} />}
+    {
+      featured && (
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'WebPage',
+            url: canonicalUrl,
+            name: pageName,
+            primaryImageOfPage: {
+              '@type': 'ImageObject',
+              url: ogImageUrl,
+              width: featured.width,
+              height: featured.height,
+              caption: featured.alt,
+            },
+          })}
+        />
+      )
+    }
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to menu content</a>
+    <SiteHeader />
+    <main id="main-content">
+      <slot />
+    </main>
+    <SiteFooter />
+    <NutritionModal />
+    <QuickSearchModal />
+    <MenuHelper />
+
+    <script is:inline>
+      (() => {
+        window.trackNandosRecent = (entry) => {
+          if (!entry || !entry.id || !entry.route) return;
+          try {
+            const key = 'nandos_recent_items_v1';
+            const prev = JSON.parse(localStorage.getItem(key) || '[]');
+            const next = [entry, ...prev.filter((x) => x.id !== entry.id)].slice(0, 6);
+            localStorage.setItem(key, JSON.stringify(next));
+          } catch {}
+        };
+
+        const dialog = document.getElementById('nutrition-dialog');
+        if (dialog) {
+          const elImg = dialog.querySelector('[data-modal-img]');
+          const elTitle = dialog.querySelector('[data-modal-title]');
+          const elCategory = dialog.querySelector('[data-modal-category]');
+          const elPrice = dialog.querySelector('[data-modal-price]');
+          const elPriceAlt = dialog.querySelector('[data-modal-price-alt]');
+          const elCal = dialog.querySelector('[data-modal-cal]');
+          const elDesc = dialog.querySelector('[data-modal-desc]');
+          const elBadges = dialog.querySelector('[data-modal-badges]');
+          const elSizes = dialog.querySelector('[data-modal-sizes]');
+          const elMacros = dialog.querySelector('[data-modal-macros]');
+          const elAllergens = dialog.querySelector('[data-modal-allergens]');
+          const elPageLink = dialog.querySelector('[data-modal-page-link]');
+          const elCalcLink = dialog.querySelector('[data-modal-calc-link]');
+          const closeBtn = dialog.querySelector('[data-modal-close]');
+
+          const tagLabels = {
+            vegan: { text: 'Plant-Based / Vegan', cls: 'tag tag--vegan' },
+            veg: { text: 'Vegetarian', cls: 'tag tag--veg' },
+            gf: { text: 'Gluten-Free Recipe*', cls: 'tag tag--gf' },
+            protein: { text: 'High Protein', cls: 'tag tag--amber' },
+          };
+
+          function openItemModal(payload) {
+            if (!payload) return;
+            window.trackNandosRecent({
+              id: payload.id,
+              name: payload.name,
+              price: payload.price,
+              caloriesLabel: payload.caloriesLabel,
+              route: payload.route,
+              image: payload.image,
+              category: payload.categoryLabel || '',
+            });
+
+            elImg.src = payload.image;
+            elImg.alt = payload.name;
+            elTitle.textContent = payload.name;
+            elCategory.textContent = payload.categoryLabel || 'Menu Item';
+            elPrice.textContent = payload.price;
+            elPriceAlt.textContent = payload.priceAlt ? payload.priceAlt : '';
+            elPriceAlt.style.display = payload.priceAlt ? 'inline-block' : 'none';
+            elCal.textContent = payload.caloriesLabel;
+            elDesc.textContent = payload.description;
+
+            if (elPageLink && payload.route) {
+              elPageLink.href = payload.route;
+            }
+            if (elCalcLink && payload.id) {
+              elCalcLink.href = `/nutrition-calculator/?item=${encodeURIComponent(payload.id)}`;
+            }
+
+            elBadges.innerHTML = '';
+            if (elSizes) {
+              elSizes.innerHTML = '';
+              const sizes = payload.sizes || [];
+              elSizes.style.display = sizes.length > 0 ? 'flex' : 'none';
+              sizes.forEach((sz) => {
+                const chip = document.createElement('span');
+                chip.className = 'n-modal__size-chip mono-num';
+                chip.textContent = `${sz.label}: ${sz.price} (${sz.caloriesLabel})`;
+                elSizes.appendChild(chip);
+              });
+            }
+            if (payload.spiceCustomizable) {
+              const s = document.createElement('span');
+              s.className = 'tag tag--peri';
+              s.textContent = 'Customisable PERi-ometer Heat';
+              elBadges.appendChild(s);
+            }
+            if (payload.serves) {
+              const sv = document.createElement('span');
+              sv.className = 'tag tag--neutral';
+              sv.textContent = payload.serves;
+              elBadges.appendChild(sv);
+            }
+            (payload.dietary || []).forEach((d) => {
+              if (!tagLabels[d]) return;
+              const b = document.createElement('span');
+              b.className = tagLabels[d].cls;
+              b.textContent = tagLabels[d].text;
+              elBadges.appendChild(b);
+            });
+
+            if (payload.macros) {
+              const m = payload.macros;
+              elMacros.style.display = 'grid';
+              elMacros.innerHTML = `
+                <div class="macro-box"><span>Protein</span><strong>${m.protein}g</strong></div>
+                <div class="macro-box"><span>Fat</span><strong>${m.fat}g</strong></div>
+                <div class="macro-box"><span>Carbs</span><strong>${m.carbs}g</strong></div>
+                <div class="macro-box"><span>Fibre</span><strong>${m.fibre}g</strong></div>
+                <div class="macro-box"><span>Salt</span><strong>${m.salt}g</strong></div>
+              `;
+            } else {
+              elMacros.style.display = 'none';
+              elMacros.innerHTML = '';
+            }
+
+            elAllergens.textContent = payload.allergens
+              ? `Allergens: ${payload.allergens}. Prepared in shared UK kitchens.`
+              : 'See the full Allergen Matrix for all 14 tracked allergens.';
+
+            dialog.showModal();
+          }
+
+          document.addEventListener('click', (e) => {
+            const trigger = e.target.closest('[data-item-trigger]');
+            if (!trigger) return;
+            e.preventDefault();
+            const raw = trigger.getAttribute('data-item-json');
+            if (!raw) return;
+            try {
+              openItemModal(JSON.parse(raw));
+            } catch {}
+          });
+
+          closeBtn?.addEventListener('click', () => dialog.close());
+          dialog.addEventListener('click', (e) => {
+            if (e.target === dialog) dialog.close();
+          });
+        }
+
+        const qsDialog = document.getElementById('quick-search-dialog');
+        const qsInput = document.getElementById('qs-input');
+        const qsResults = document.getElementById('qs-results');
+        const qsClose = document.getElementById('qs-close-btn');
+        const qsPills = document.querySelectorAll('[data-qs-mode]');
+        let qsItems = null;
+        let qsMode = 'all';
+
+        function renderQsResults() {
+          if (!qsResults || !qsItems) return;
+          const q = (qsInput?.value || '').trim().toLowerCase();
+          let list = qsItems.filter((item) => {
+            const text = `${item.n} ${item.c} ${item.d} ${item.p}`.toLowerCase();
+            if (q && !text.includes(q)) return false;
+            const tags = item.d ? item.d.split(',') : [];
+            if (qsMode === 'protein') return tags.includes('protein') || item.pr >= 20;
+            if (qsMode === 'under7') return item.pn > 0 && item.pn <= 7;
+            if (qsMode === 'under450') return item.kn > 0 && item.kn <= 450;
+            if (qsMode === 'vegan') return tags.includes('vegan');
+            if (qsMode === 'gf') return tags.includes('gf');
+            return true;
+          });
+
+          if (!q && qsMode === 'all') {
+            list = [...list].sort((a, b) => (b.t ? 100 - b.t : 0) - (a.t ? 100 - a.t : 0));
+          } else if (qsMode === 'protein') {
+            list = [...list].sort((a, b) => b.pr - a.pr);
+          }
+
+          qsResults.innerHTML = '';
+          const slice = list.slice(0, 18);
+          if (slice.length === 0) {
+            const msg = document.createElement('div');
+            msg.className = 'qs-loading';
+            msg.textContent = 'No dishes match. Try another ingredient, price, or clear your preset.';
+            qsResults.appendChild(msg);
+            return;
+          }
+
+          slice.forEach((item) => {
+            const row = document.createElement('a');
+            row.className = 'qs-row';
+            row.href = item.r;
+
+            const img = document.createElement('img');
+            img.src = item.i;
+            img.alt = item.n;
+            img.width = 48;
+            img.height = 48;
+            img.loading = 'lazy';
+
+            const info = document.createElement('div');
+            info.className = 'qs-row__info';
+            const title = document.createElement('strong');
+            title.textContent = item.n;
+            const sub = document.createElement('span');
+            sub.textContent = item.pr > 0 ? `${item.c} · ${item.pr}g protein` : item.c;
+            info.append(title, sub);
+
+            const meta = document.createElement('div');
+            meta.className = 'qs-row__meta mono-num';
+            const pr = document.createElement('strong');
+            pr.textContent = item.p;
+            const kcal = document.createElement('span');
+            kcal.textContent = item.k;
+            meta.append(pr, kcal);
+
+            row.append(img, info, meta);
+            row.addEventListener('click', () => qsDialog?.close());
+            qsResults.appendChild(row);
+          });
+        }
+
+        async function openQuickSearch() {
+          if (!qsDialog) return;
+          if (!qsDialog.open) qsDialog.showModal();
+          qsInput?.focus();
+          if (!qsItems) {
+            try {
+              const res = await fetch('/menu-search.json');
+              if (res.ok) qsItems = await res.json();
+            } catch {}
+          }
+          renderQsResults();
+        }
+
+        document.addEventListener('click', (e) => {
+          const trigger = e.target.closest('[data-open-search]');
+          if (!trigger) return;
+          e.preventDefault();
+          openQuickSearch();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          const tag = (document.activeElement?.tagName || '').toLowerCase();
+          const inField = tag === 'input' || tag === 'textarea' || tag === 'select';
+          if ((e.key === '/' && !inField) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
+            e.preventDefault();
+            openQuickSearch();
+          }
+        });
+
+        qsInput?.addEventListener('input', renderQsResults);
+        qsClose?.addEventListener('click', () => qsDialog?.close());
+        qsDialog?.addEventListener('click', (e) => {
+          if (e.target === qsDialog) qsDialog.close();
+        });
+        qsPills.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            qsPills.forEach((b) => b.classList.remove('is-active'));
+            btn.classList.add('is-active');
+            qsMode = btn.getAttribute('data-qs-mode') || 'all';
+            renderQsResults();
+          });
+        });
+
+        const bttBtn = document.getElementById('back-to-top-btn');
+        if (bttBtn) {
+          let tick = false;
+          window.addEventListener(
+            'scroll',
+            () => {
+              if (tick) return;
+              tick = true;
+              requestAnimationFrame(() => {
+                bttBtn.hidden = window.scrollY < 520;
+                tick = false;
+              });
+            },
+            { passive: true }
+          );
+          bttBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+        }
+      })();
+    </script>
+
+    <style is:global>
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 8px;
+        z-index: 9999;
+        background: var(--bg-charcoal);
+        color: #fff;
+        padding: 10px 16px;
+        border-radius: var(--radius-pill);
+        font-weight: 700;
+      }
+      .skip-link:focus {
+        left: 16px;
+      }
+    </style>
+    <slot name="scripts" />
+  </body>
+</html>

@@ -1,0 +1,366 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GuideHero from '../components/GuideHero.astro';
+import CategoryGuide from '../components/CategoryGuide.astro';
+import RevealScript from '../components/RevealScript.astro';
+import { MENU_ITEMS, getItemRoute, getItemById, type MenuItem } from '../data/menu';
+import { formatGbp } from '../data/value';
+import { TAKEAWAY_COPY } from '../data/guide-copy/takeaway';
+
+const formatKcal = (n: number) => `${n.toLocaleString('en-GB')} kcal`;
+
+const pick = (ids: string[]) => ids.map((id) => getItemById(id)).filter((i): i is MenuItem => Boolean(i));
+
+const groups = [
+  { title: 'PERi-PERi Chicken', ids: ['quarter-chicken', 'half-chicken', 'whole-chicken', 'chicken-butterfly', '5-chicken-wings', '10-chicken-wings', 'wings-roulette', '4-boneless-chicken-thighs'] },
+  { title: 'Burgers, Pittas and Wraps', ids: ['grilled-chicken-wrap', 'grilled-chicken-pitta', 'grilled-chicken-burger', 'double-chicken-wrap', 'sunset-burger', 'fino-pitta', 'butterfly-burger'] },
+  { title: 'Platters', ids: ['full-platter', 'xl-wing-platter', 'boneless-platter', 'all-in-platter', 'family-platter'] },
+  { title: 'Sides and Dips', ids: ['peri-salted-chips', 'spicy-rice', 'macho-peas', 'corn-on-the-cob', 'garlic-bread', 'coleslaw', 'fully-loaded-chips', 'perinaise-dip', 'garlic-perinaise-dip'] },
+  { title: 'Desserts', ids: ['one-pastel-de-nata', 'four-pastel-de-natas', 'choc-a-lot-cake', 'gooey-caramel-cheesecake'] },
+].map((g) => ({ ...g, items: pick(g.ids) }));
+
+// Example orders: totals are added up from the live menu prices and kcal.
+const meals = [
+  { title: 'Lunch for one', ids: ['half-chicken', 'spicy-rice'] },
+  { title: 'Dinner for two', ids: ['half-chicken', 'grilled-chicken-wrap', 'peri-salted-chips', 'macho-peas'] },
+  { title: 'Family of four', ids: ['whole-chicken', 'peri-salted-chips', 'spicy-rice', 'four-pastel-de-natas'], per: 4 },
+].map((m) => {
+  const items = pick(m.ids);
+  const total = items.reduce((s, i) => s + i.priceNum, 0);
+  const kcal = items.reduce((s, i) => s + i.calories, 0);
+  return { ...m, items, total, kcal };
+});
+
+const heroDishes = pick(['half-chicken', 'whole-chicken', 'grilled-chicken-wrap', 'full-platter', 'four-pastel-de-natas']);
+---
+
+<BaseLayout
+  title="Nando's Takeaway Menu UK 2026 with Collection Prices"
+  description="Check collection prices and calories on the Nando's takeaway menu UK. We also show example orders for one person and two people and a family."
+  canonicalPath="/nandos-takeaway-menu/"
+>
+  <RevealScript />
+  <GuideHero
+    crumb="Takeaway Menu"
+    kicker="Collection and takeaway guide"
+    title="Nando's Takeaway Menu UK"
+    accent="With Prices 2026"
+    intro={TAKEAWAY_COPY.intro}
+    actions={[
+      { href: '#ta-prices', label: 'See takeaway prices' },
+      { href: '#ta-meals', label: 'Example orders' },
+    ]}
+    facts={[
+      { n: String(groups.reduce((s, g) => s + g.items.length, 0)), label: 'takeaway dishes priced' },
+      { n: formatGbp(meals[0].total), label: 'lunch for one' },
+      { n: '2', label: 'ways to order collection' },
+    ]}
+    ticketTitle="Takeaway favourites"
+    ticketNote="Collection prices for each dish on its own at a branch outside London. Delivery apps set their own prices."
+    dishes={heroDishes}
+    watermark="TAKEAWAY"
+    tone="red"
+  />
+
+  <section class="page-section">
+    <div class="container ta-stack">
+      <div class="ta-ways">
+        <article class="ta-way" data-reveal>
+          <span class="ta-way__no mono-num">1</span>
+          <h2>Order on the App or Website</h2>
+          <p>Choose your branch, build your order and pay. The app shows the exact price for that branch, then you collect.</p>
+        </article>
+        <article class="ta-way" data-reveal style="--d: 90ms">
+          <span class="ta-way__no mono-num">2</span>
+          <h2>Order at the Counter</h2>
+          <p>Walk in, tell the team it is a takeaway and order at the till. Pick your spice level for each chicken dish.</p>
+        </article>
+        <article class="ta-way ta-way--note" data-reveal style="--d: 180ms">
+          <span class="ta-way__no mono-num">!</span>
+          <h2>Delivery Apps Differ</h2>
+          <p>Delivery apps set their own menu prices and can add fees. We do not list them, so check the app before you pay.</p>
+        </article>
+      </div>
+
+      <header class="ta-head" id="ta-prices" data-reveal>
+        <h2>Nando&apos;s Takeaway Prices and Calories</h2>
+        <p>Collection prices for each dish on its own. Tap a dish to see sizes, macros and allergens.</p>
+      </header>
+
+      <div class="ta-boards">
+        {groups.map((g, gi) => (
+          <section class="ta-board" data-reveal style={`--d: ${(gi % 2) * 90}ms`} aria-labelledby={`ta-g${gi}`}>
+            <h3 id={`ta-g${gi}`}>{g.title}</h3>
+            <ul>
+              {g.items.map((i) => (
+                <li>
+                  <a href={getItemRoute(i)}>
+                    <span class="ta-name">{i.name}</span>
+                    <span class="ta-dots" aria-hidden="true"></span>
+                    <span class="ta-fig mono-num"><b>{i.price}</b> {formatKcal(i.calories)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      <header class="ta-head" id="ta-meals" data-reveal>
+        <h2>Example Nando&apos;s Takeaway Orders</h2>
+        <p>Totals add up the listed prices and calories, so your bill may differ slightly by branch.</p>
+      </header>
+
+      <div class="ta-meals">
+        {meals.map((m, mi) => (
+          <article class="ta-meal" data-reveal="zoom" style={`--d: ${mi * 90}ms`}>
+            <h3>{m.title}</h3>
+            <ul>
+              {m.items.map((i) => (
+                <li><a href={getItemRoute(i)}>{i.name}</a><span class="mono-num">{i.price}</span></li>
+              ))}
+            </ul>
+            <p class="ta-meal__total mono-num">
+              <span>Total</span><b>{formatGbp(m.total)}</b>
+            </p>
+            <p class="ta-meal__sub mono-num">
+              {formatKcal(m.kcal)} in all{m.per ? `, about ${formatGbp(m.total / m.per)} each` : ''}
+            </p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CategoryGuide
+    copy={TAKEAWAY_COPY}
+    items={MENU_ITEMS}
+    allItems={MENU_ITEMS}
+    kicker="Takeaway guide"
+    faqTitle="Nando's Takeaway Menu FAQs"
+    actions={[
+      { href: '#ta-prices', label: 'Takeaway prices' },
+      { href: '/locations/', label: 'Find a branch' },
+    ]}
+  />
+</BaseLayout>
+
+<style>
+  .ta-stack {
+    display: grid;
+    gap: 30px;
+  }
+  .ta-ways {
+    display: grid;
+    gap: 16px;
+  }
+  @media (min-width: 860px) {
+    .ta-ways {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .ta-way {
+    position: relative;
+    padding: 24px 22px 20px;
+    border: 2px solid var(--nandos-black);
+    border-radius: 20px;
+    background: var(--bg-surface);
+    text-align: center;
+    transition: translate 0.2s ease, box-shadow 0.2s ease;
+  }
+  .ta-way:hover {
+    translate: 0 -4px;
+    box-shadow: 6px 6px 0 var(--nandos-red);
+  }
+  .ta-way--note {
+    background: var(--accent-amber-soft);
+  }
+  .ta-way__no {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--nandos-red);
+    color: var(--ink-on-dark);
+    font-size: 19px;
+    font-weight: 900;
+  }
+  .ta-way--note .ta-way__no {
+    background: var(--nandos-black);
+  }
+  .ta-way h2 {
+    margin: 12px 0 8px;
+    font-size: 20px;
+  }
+  .ta-way p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--ink-secondary);
+  }
+  .ta-head {
+    max-width: 760px;
+    margin: 14px auto 0;
+    text-align: center;
+  }
+  .ta-head h2 {
+    margin: 0 0 10px;
+    font-size: clamp(26px, 3.4vw, 36px);
+  }
+  .ta-head p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--ink-secondary);
+  }
+
+  /* Menu boards: a dark chalkboard look for the price lists */
+  .ta-boards {
+    display: grid;
+    gap: 18px;
+  }
+  @media (min-width: 860px) {
+    .ta-boards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .ta-board {
+    padding: 22px 22px 14px;
+    border-radius: 22px;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(211, 0, 26, 0.35) 0, transparent 40%),
+      var(--bg-charcoal);
+    color: var(--ink-on-dark);
+    border: 2px solid var(--nandos-black);
+    box-shadow: 8px 8px 0 var(--nandos-red);
+  }
+  .ta-board h3 {
+    margin: 0 0 10px;
+    padding-bottom: 10px;
+    border-bottom: 2px dashed rgba(255, 255, 255, 0.3);
+    font-size: 21px;
+    color: var(--ink-on-dark);
+  }
+  .ta-board ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ta-board a {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 9px 6px;
+    border-radius: 8px;
+    color: var(--ink-on-dark);
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+  }
+  .ta-board a:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .ta-name {
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .ta-dots {
+    flex: 1 1 auto;
+    min-width: 16px;
+    border-bottom: 2px dotted rgba(255, 255, 255, 0.28);
+    translate: 0 -4px;
+  }
+  .ta-fig {
+    white-space: nowrap;
+    font-size: 13px;
+    color: var(--ink-on-dark-muted);
+  }
+  .ta-fig b {
+    margin-right: 6px;
+    font-size: 16px;
+    color: var(--accent-amber);
+  }
+
+  /* Example orders as receipts */
+  .ta-meals {
+    display: grid;
+    gap: 22px;
+  }
+  @media (min-width: 860px) {
+    .ta-meals {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .ta-meal {
+    position: relative;
+    padding: 22px 20px 18px;
+    border: 2px solid var(--nandos-black);
+    display: flex;
+    flex-direction: column;
+    border-radius: 18px;
+    background: var(--bg-surface);
+    border-top: 8px solid var(--nandos-red);
+    transition: translate 0.2s ease, box-shadow 0.2s ease;
+  }
+  .ta-meal:hover {
+    translate: 0 -4px;
+    box-shadow: 6px 6px 0 var(--nandos-black);
+  }
+  .ta-meal ul {
+    flex: 1;
+  }
+  .ta-meal h3 {
+    margin: 0 0 10px;
+    font-size: 19px;
+    text-align: center;
+  }
+  .ta-meal ul {
+    margin: 0;
+    padding: 0 0 10px;
+    list-style: none;
+    border-bottom: 2px dashed var(--nandos-black);
+  }
+  .ta-meal li {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 14.5px;
+  }
+  .ta-meal li a {
+    color: var(--ink-primary);
+    text-decoration: none;
+  }
+  .ta-meal li a:hover {
+    color: var(--nandos-red);
+  }
+  .ta-meal__total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 12px 0 2px;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  .ta-meal__total b {
+    font-size: 26px;
+    color: var(--nandos-red);
+  }
+  .ta-meal__sub {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-muted);
+    text-align: right;
+  }
+  @media (max-width: 599px) {
+    .ta-board a {
+      flex-wrap: wrap;
+    }
+    .ta-dots {
+      display: none;
+    }
+    .ta-fig {
+      margin-left: auto;
+    }
+  }
+</style>

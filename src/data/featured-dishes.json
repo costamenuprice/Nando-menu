@@ -1,0 +1,908 @@
+{
+  "/images/menu/loaded-snack-box.webp": {
+    "src": "/images/featured/dishes/loaded-snack-box.webp",
+    "alt": "Nando's Loaded Snack Box UK dish card showing the price £5.00 and 690 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/3-chicken-wings.webp": {
+    "src": "/images/featured/dishes/snack-3-wings.webp",
+    "alt": "Nando's 3 Flame-Grilled Wings (Snack) UK dish card showing the price £5.25 and 235 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/quarter-chicken.webp": {
+    "src": "/images/featured/dishes/snack-quarter-leg.webp",
+    "alt": "Nando's 1/4 Chicken Leg Snack UK dish card showing the price £5.25 and 265 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/dare-to-share.webp": {
+    "src": "/images/featured/dishes/dare-to-share.webp",
+    "alt": "Nando's Dare to Share UK dish card showing the price £12.95 and 597 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/cheesy-garlic-pitta.webp": {
+    "src": "/images/featured/dishes/cheesy-garlic-pitta.webp",
+    "alt": "Nando's Cheesy Garlic Pitta UK dish card showing the price £5.50 and 597 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/halloumi-sticks-dip.webp": {
+    "src": "/images/featured/dishes/halloumi-sticks-dip.webp",
+    "alt": "Nando's Halloumi Sticks & Dip UK dish card showing the price £5.50 and 458 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/houmous-peri-peri-drizzle.webp": {
+    "src": "/images/featured/dishes/houmous-peri-drizzle.webp",
+    "alt": "Nando's Houmous with PERi-PERi Drizzle UK dish card showing the price £5.50 and 792 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/sweet-potato-wedges.webp": {
+    "src": "/images/featured/dishes/sweet-potato-wedges.webp",
+    "alt": "Nando's Sweet Potato Wedges UK dish card showing the price £5.50 and 398 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/spicy-mixed-olives.webp": {
+    "src": "/images/featured/dishes/spicy-mixed-olives.webp",
+    "alt": "Nando's Spicy Mixed Olives UK dish card showing the price £4.50 and 138 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/peri-peri-nuts.webp": {
+    "src": "/images/featured/dishes/peri-peri-nuts.webp",
+    "alt": "Nando's PERi-PERi Nuts UK dish card showing the price £4.50 and 793 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/halloumi-sticks-peri-honey.webp": {
+    "src": "/images/featured/dishes/halloumi-sticks-peri-honey.webp",
+    "alt": "Nando's Halloumi Sticks & PERi-Honey UK dish card showing the price £5.50 and 526 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/3-extra-saucy-wings.webp": {
+    "src": "/images/featured/dishes/3-extra-saucy-wings.webp",
+    "alt": "Nando's 3 Extra Saucy Wings UK dish card showing the price £5.75 and 333 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/5-extra-saucy-wings.webp": {
+    "src": "/images/featured/dishes/5-extra-saucy-wings.webp",
+    "alt": "Nando's 5 Extra Saucy Wings UK dish card showing the price £8.25 and 513 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/10-extra-saucy-wings.webp": {
+    "src": "/images/featured/dishes/10-extra-saucy-wings.webp",
+    "alt": "Nando's 10 Extra Saucy Wings UK dish card showing the price £13.50 and 958 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/nandos-x-fanta-wings.webp": {
+    "src": "/images/featured/dishes/nandos-x-fanta-wings.webp",
+    "alt": "Nando's Nando’s x Fanta Wings UK dish card showing the price £7.50 and 415 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/4-boneless-chicken-thighs.webp": {
+    "src": "/images/featured/dishes/4-boneless-chicken-thighs.webp",
+    "alt": "Nando's 4 Boneless Chicken Thighs UK dish card showing the price £10.50 and 706 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/chicken-butterfly.webp": {
+    "src": "/images/featured/dishes/chicken-butterfly.webp",
+    "alt": "Nando's Chicken Butterfly UK dish card showing the price £10.50 and 332 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/wing-roulette.webp": {
+    "src": "/images/featured/dishes/wings-roulette.webp",
+    "alt": "Nando's Wings Roulette (10 Wings) UK dish card showing the price £13.00 and 893 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/10-chicken-wings.webp": {
+    "src": "/images/featured/dishes/10-chicken-wings.webp",
+    "alt": "Nando's 10 Chicken Wings UK dish card showing the price £13.00 and 786 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/half-chicken.webp": {
+    "src": "/images/featured/dishes/half-chicken.webp",
+    "alt": "Nando's 1/2 Chicken UK dish card showing the price £9.75 and 579 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/whole-chicken.webp": {
+    "src": "/images/featured/dishes/whole-chicken.webp",
+    "alt": "Nando's Whole Chicken UK dish card showing the price £17.25 and 1,159 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/chicken-liver.webp": {
+    "src": "/images/featured/dishes/chicken-livers-roll.webp",
+    "alt": "Nando's Chicken Livers & Portuguese Roll UK dish card showing the price £9.75 and 653 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/5-chicken-wings.webp": {
+    "src": "/images/featured/dishes/5-chicken-wings.webp",
+    "alt": "Nando's 5 Chicken Wings UK dish card showing the price £7.75 and 393 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/cheesy-chickle-burger.webp": {
+    "src": "/images/featured/dishes/cheesy-chickle-burger.webp",
+    "alt": "Nando's Cheesy Chickle Burger UK dish card showing the price £9.25 and 526 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/fino-pitta.webp": {
+    "src": "/images/featured/dishes/fino-pitta.webp",
+    "alt": "Nando's Fino Pitta UK dish card showing the price £10.50 and 838 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/sunset-burger.webp": {
+    "src": "/images/featured/dishes/sunset-burger.webp",
+    "alt": "Nando's Sunset Burger UK dish card showing the price £10.50 and 723 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/butterfly-burger.webp": {
+    "src": "/images/featured/dishes/butterfly-burger.webp",
+    "alt": "Nando's Butterfly Burger UK dish card showing the price £13.25 and 651 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/garlic-churrasco-burger.webp": {
+    "src": "/images/featured/dishes/garlic-churrasco-burger.webp",
+    "alt": "Nando's Garlic Churrasco Burger UK dish card showing the price £11.25 and 787 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/grilled-chicken-wrap.webp": {
+    "src": "/images/featured/dishes/grilled-chicken-wrap.webp",
+    "alt": "Nando's Grilled Chicken Wrap UK dish card showing the price £8.95 and 514 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/double-chicken-wrap.webp": {
+    "src": "/images/featured/dishes/double-chicken-wrap.webp",
+    "alt": "Nando's Double Chicken Wrap UK dish card showing the price £12.95 and 742 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/grilled-chicken-burger.webp": {
+    "src": "/images/featured/dishes/grilled-chicken-burger.webp",
+    "alt": "Nando's Grilled Chicken Burger UK dish card showing the price £8.95 and 448 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/double-chicken-burger.webp": {
+    "src": "/images/featured/dishes/double-chicken-burger.webp",
+    "alt": "Nando's Double Chicken Burger UK dish card showing the price £12.95 and 586 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/grilled-chicken-pitta.webp": {
+    "src": "/images/featured/dishes/grilled-chicken-pitta.webp",
+    "alt": "Nando's Grilled Chicken Pitta UK dish card showing the price £8.95 and 508 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/double-chicken-pitta.webp": {
+    "src": "/images/featured/dishes/double-chicken-pitta.webp",
+    "alt": "Nando's Double Chicken Pitta UK dish card showing the price £12.95 and 691 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/super-caesar-wrap.webp": {
+    "src": "/images/featured/dishes/super-caesar-wrap.webp",
+    "alt": "Nando's Super Caesar Wrap UK dish card showing the price £10.25 and 769 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/spicy-rice-bowl.webp": {
+    "src": "/images/featured/dishes/spicy-rice-bowl.webp",
+    "alt": "Nando's Spicy Rice Bowl UK dish card showing the price £9.95 and 600 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/caesar-salad.webp": {
+    "src": "/images/featured/dishes/caesar-salad.webp",
+    "alt": "Nando's Caesar Salad UK dish card showing the price £9.50 and 477 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/mediterranean-salad.webp": {
+    "src": "/images/featured/dishes/mediterranean-salad.webp",
+    "alt": "Nando's Mediterranean Salad UK dish card showing the price £9.50 and 350 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/rainbow-bowl.webp": {
+    "src": "/images/featured/dishes/sol-bowl.webp",
+    "alt": "Nando's Sol Bowl (The Lunch Fix) UK dish card showing the price £9.95 and 583 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/peri-tomato-feta-salad.webp": {
+    "src": "/images/featured/dishes/hearty-bowl.webp",
+    "alt": "Nando's Hearty Bowl (The Lunch Fix) UK dish card showing the price £9.95 and 432 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/all-in-platter.webp": {
+    "src": "/images/featured/dishes/all-in-platter.webp",
+    "alt": "Nando's All-in-Platter UK dish card showing the price £35.50 and 1,157 kcal base",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/full-platter.webp": {
+    "src": "/images/featured/dishes/full-platter.webp",
+    "alt": "Nando's Full Platter UK dish card showing the price £29.95 and 1,159 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/boneless-platter.webp": {
+    "src": "/images/featured/dishes/boneless-platter.webp",
+    "alt": "Nando's Boneless Platter UK dish card showing the price £31.25 and 1,037 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/family-platter.webp": {
+    "src": "/images/featured/dishes/family-platter.webp",
+    "alt": "Nando's Family Platter UK dish card showing the price £59.95 and 2,317 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/xl-wings-platter.webp": {
+    "src": "/images/featured/dishes/xl-wing-platter.webp",
+    "alt": "Nando's XL Wing Platter UK dish card showing the price £29.95 and 1,178 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/mushroom-halloumi-pitta.webp": {
+    "src": "/images/featured/dishes/mushroom-halloumi-pitta.webp",
+    "alt": "Nando's Mushroom & Halloumi Pitta UK dish card showing the price £9.25 and 600 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/the-great-imitator-wrap.webp": {
+    "src": "/images/featured/dishes/great-imitator-wrap.webp",
+    "alt": "Nando's The Great Imitator Wrap UK dish card showing the price £8.95 and 486 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/beanie-burger.webp": {
+    "src": "/images/featured/dishes/beanie-burger.webp",
+    "alt": "Nando's Beanie Burger UK dish card showing the price £8.95 and 562 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/beanie-wrap.webp": {
+    "src": "/images/featured/dishes/beanie-wrap.webp",
+    "alt": "Nando's Beanie Wrap UK dish card showing the price £8.95 and 644 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/beanie-pitta.webp": {
+    "src": "/images/featured/dishes/beanie-pitta.webp",
+    "alt": "Nando's Beanie Pitta UK dish card showing the price £8.95 and 632 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/spiced-chickpea-pitta.webp": {
+    "src": "/images/featured/dishes/spiced-chickpea-pitta.webp",
+    "alt": "Nando's Spiced Chickpea Pitta UK dish card showing the price £8.50 and 621 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/spiced-chickpea-wrap.webp": {
+    "src": "/images/featured/dishes/spiced-chickpea-wrap.webp",
+    "alt": "Nando's Spiced Chickpea Wrap UK dish card showing the price £8.50 and 656 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/spiced-chickpea-burger.webp": {
+    "src": "/images/featured/dishes/spiced-chickpea-burger.webp",
+    "alt": "Nando's Spiced Chickpea Burger UK dish card showing the price £8.50 and 534 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/big-cheese.webp": {
+    "src": "/images/featured/dishes/the-big-cheese.webp",
+    "alt": "Nando's The Big Cheese UK dish card showing the price £9.95 and 748 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/nandino-burger.webp": {
+    "src": "/images/featured/dishes/nandino-burger.webp",
+    "alt": "Nando's Nandino Burger UK dish card showing the price £6.95 and 285 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/nandino-3-chicken-wings.webp": {
+    "src": "/images/featured/dishes/nandino-3-wings.webp",
+    "alt": "Nando's Nandino 3 Chicken Wings UK dish card showing the price £6.95 and 235 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/nandino-chicken-breast.webp": {
+    "src": "/images/featured/dishes/nandino-chicken-breast.webp",
+    "alt": "Nando's Nandino Chicken Breast Fillet UK dish card showing the price £6.95 and 138 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/nandino-mac-cheese.webp": {
+    "src": "/images/featured/dishes/nandino-mac-cheese.webp",
+    "alt": "Nando's Nandino Mac & Cheese UK dish card showing the price £6.95 and 435 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/nandino-little-pitta.webp": {
+    "src": "/images/featured/dishes/nandino-little-pitta.webp",
+    "alt": "Nando's Nandino Little Pitta UK dish card showing the price £6.95 and 302 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/nandino-soft-swirl.webp": {
+    "src": "/images/featured/dishes/nandino-soft-swirl.webp",
+    "alt": "Nando's Nandino Bottomless Soft Swirl UK dish card showing the price £6.95 and 189 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/pip-apple-juice.webp": {
+    "src": "/images/featured/dishes/pip-apple-juice.webp",
+    "alt": "Nando's Pip Organic Cloudy Apple Juice UK dish card showing the price £2.50 and 77 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/pip-pineapple-mango.webp": {
+    "src": "/images/featured/dishes/pip-pineapple-mango.webp",
+    "alt": "Nando's Pip Organic Pineapple & Mango Smoothie UK dish card showing the price £2.50 and 95 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/fully-loaded-chips.webp": {
+    "src": "/images/featured/dishes/fully-loaded-chips.webp",
+    "alt": "Nando's Fully Loaded Chips UK dish card showing the price £9.75 and 1,174 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/peri-mac-cheese.webp": {
+    "src": "/images/featured/dishes/peri-mac-cheese.webp",
+    "alt": "Nando's PERi-Mac & Cheese UK dish card showing the price £5.50 and 494 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/portuguese-tomato-salad.webp": {
+    "src": "/images/featured/dishes/portuguese-tomato-salad.webp",
+    "alt": "Nando's Portuguese Tomato Salad UK dish card showing the price £5.25 and 136 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/charred-corn.webp": {
+    "src": "/images/featured/dishes/charred-corn.webp",
+    "alt": "Nando's Charred Corn UK dish card showing the price £5.25 and 255 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/peri-salted-chips.webp": {
+    "src": "/images/featured/dishes/peri-salted-chips.webp",
+    "alt": "Nando's PERi-Salted Chips UK dish card showing the price £4.50 and 498 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/chips.webp": {
+    "src": "/images/featured/dishes/chips.webp",
+    "alt": "Nando's Chips UK dish card showing the price £4.50 and 496 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/garlic-bread.webp": {
+    "src": "/images/featured/dishes/garlic-bread.webp",
+    "alt": "Nando's Garlic Bread UK dish card showing the price £4.50 and 372 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/spicy-rice.webp": {
+    "src": "/images/featured/dishes/spicy-rice.webp",
+    "alt": "Nando's Spicy Rice UK dish card showing the price £4.50 and 246 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/coleslaw.webp": {
+    "src": "/images/featured/dishes/coleslaw.webp",
+    "alt": "Nando's Coleslaw UK dish card showing the price £4.50 and 233 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/creamy-mash.webp": {
+    "src": "/images/featured/dishes/creamy-mash.webp",
+    "alt": "Nando's Creamy Mash UK dish card showing the price £4.50 and 308 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/corn-on-the-cob.webp": {
+    "src": "/images/featured/dishes/corn-on-the-cob.webp",
+    "alt": "Nando's Corn on the Cob UK dish card showing the price £4.50 and 142 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/long-stem-broccoli.webp": {
+    "src": "/images/featured/dishes/long-stem-broccoli.webp",
+    "alt": "Nando's Tenderstem® Broccoli UK dish card showing the price £4.50 and 32 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/rainbow-slaw.webp": {
+    "src": "/images/featured/dishes/rainbow-slaw.webp",
+    "alt": "Nando's Rainbow Slaw UK dish card showing the price £4.50 and 132 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/macho-peas.webp": {
+    "src": "/images/featured/dishes/macho-peas.webp",
+    "alt": "Nando's Macho Peas UK dish card showing the price £4.50 and 155 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/summer-grains.webp": {
+    "src": "/images/featured/dishes/hearty-grains.webp",
+    "alt": "Nando's Hearty Grains UK dish card showing the price £4.50 and 245 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/spicy-rice-ni.webp": {
+    "src": "/images/featured/dishes/spicy-rice-ni.webp",
+    "alt": "Nando's Spicy Rice (Northern Ireland) UK dish card showing the price £4.50 and 197 kcal Reg",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/coleslaw-ni.webp": {
+    "src": "/images/featured/dishes/coleslaw-ni.webp",
+    "alt": "Nando's Coleslaw (Northern Ireland) UK dish card showing the price £4.50 and 240 kcal Reg",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/churrasco-perinaise.webp": {
+    "src": "/images/featured/dishes/churrasco-perinaise.webp",
+    "alt": "Nando's Churrasco PERinaise UK dish card showing the price £1.00 and 173 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/grilled-halloumi-cheese.webp": {
+    "src": "/images/featured/dishes/grilled-halloumi-extra.webp",
+    "alt": "Nando's Grilled Halloumi Cheese (2 Slices) UK dish card showing the price £2.50 and 267 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/perinaise.webp": {
+    "src": "/images/featured/dishes/perinaise-dip.webp",
+    "alt": "Nando's PERinaise UK dish card showing the price £1.25 and 159 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/garlic-perinaise.webp": {
+    "src": "/images/featured/dishes/garlic-perinaise-dip.webp",
+    "alt": "Nando's Garlic PERinaise UK dish card showing the price £1.25 and 176 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/peri-chicken-gravy.webp": {
+    "src": "/images/featured/dishes/peri-chicken-gravy.webp",
+    "alt": "Nando's PERi-Chicken Gravy UK dish card showing the price £2.25 and 39 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/chilli-jam.webp": {
+    "src": "/images/featured/dishes/chilli-jam.webp",
+    "alt": "Nando's Chilli Jam UK dish card showing the price £1.25 and 61 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/cheddar-cheese.webp": {
+    "src": "/images/featured/dishes/cheddar-cheese-extra.webp",
+    "alt": "Nando's Cheddar Cheese UK dish card showing the price £1.00 and 78 to 79 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/2-boneless-chicken-thighs.webp": {
+    "src": "/images/featured/dishes/2-boneless-thighs-extra.webp",
+    "alt": "Nando's 2 Boneless Chicken Thighs UK dish card showing the price £5.25 and 353 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/grilled-chicken-breast.webp": {
+    "src": "/images/featured/dishes/grilled-chicken-breast-extra.webp",
+    "alt": "Nando's Grilled Chicken Breast UK dish card showing the price £4.25 and 138 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/grilled-pineapple.webp": {
+    "src": "/images/featured/dishes/grilled-pineapple.webp",
+    "alt": "Nando's Grilled Pineapple UK dish card showing the price £1.00 and 39 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/avocado.webp": {
+    "src": "/images/featured/dishes/half-avocado.webp",
+    "alt": "Nando's 1/2 Avocado UK dish card showing the price £2.25 and 149 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/grilled-mushroom.webp": {
+    "src": "/images/featured/dishes/grilled-mushroom.webp",
+    "alt": "Nando's Grilled Mushroom UK dish card showing the price £2.25 and 124 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/peri-peri-sauce.webp": {
+    "src": "/images/featured/dishes/peri-peri-drizzle.webp",
+    "alt": "Nando's PERi-PERi Drizzle (20ml) UK dish card showing the price £1.25 and 97 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/beanie-patty.webp": {
+    "src": "/images/featured/dishes/beanie-patty-extra.webp",
+    "alt": "Nando's Beanie Patty UK dish card showing the price £4.20 and 261 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/peri-plant-strips.webp": {
+    "src": "/images/featured/dishes/peri-plant-fillet-extra.webp",
+    "alt": "Nando's PERi-Plant Fillet UK dish card showing the price £4.20 and 100 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/toasted-pitta.webp": {
+    "src": "/images/featured/dishes/toasted-pitta.webp",
+    "alt": "Nando's Toasted Pitta UK dish card showing the price £1.00 and 246 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/tortilla-wrap.webp": {
+    "src": "/images/featured/dishes/tortilla-wrap.webp",
+    "alt": "Nando's Tortilla Wrap UK dish card showing the price £1.00 and 275 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/portuguese-roll.webp": {
+    "src": "/images/featured/dishes/portuguese-roll.webp",
+    "alt": "Nando's Portuguese Roll UK dish card showing the price £1.00 and 278 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/peri-honey.webp": {
+    "src": "/images/featured/dishes/peri-honey.webp",
+    "alt": "Nando's PERi-Honey UK dish card showing the price £1.25 and 132 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/bottomless-soft-swirl.webp": {
+    "src": "/images/featured/dishes/bottomless-soft-swirl.webp",
+    "alt": "Nando's Bottomless Soft Swirl Tub UK dish card showing the price £3.75 and 189 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/choc-a-lot-cake.webp": {
+    "src": "/images/featured/dishes/choc-a-lot-cake.webp",
+    "alt": "Nando's Choc-A-Lot Cake UK dish card showing the price £5.95 and 425 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/gooey-caramel-cheesecake.webp": {
+    "src": "/images/featured/dishes/gooey-caramel-cheesecake.webp",
+    "alt": "Nando's Gooey Caramel Cheesecake UK dish card showing the price £5.95 and 464 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/one-pastel-de-nata.webp": {
+    "src": "/images/featured/dishes/one-pastel-de-nata.webp",
+    "alt": "Nando's One Pastel de Nata UK dish card showing the price £2.50 and 224 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/four-pastel-de-nata.webp": {
+    "src": "/images/featured/dishes/four-pastel-de-natas.webp",
+    "alt": "Nando's Four Pastel de Natas UK dish card showing the price £9.00 and 896 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/warm-chocolate-pud.webp": {
+    "src": "/images/featured/dishes/warm-chocolate-pud.webp",
+    "alt": "Nando's Warm Chocolate Pud UK dish card showing the price £6.00 and 719 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/vanilla-gelado.webp": {
+    "src": "/images/featured/dishes/vanilla-gelado.webp",
+    "alt": "Nando's Vanilla Gelado UK dish card showing the price £3.50 and 157 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/mango-gelado.webp": {
+    "src": "/images/featured/dishes/mango-gelado.webp",
+    "alt": "Nando's Mango Gelado UK dish card showing the price £3.95 and 93 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/chocolate-gelado.webp": {
+    "src": "/images/featured/dishes/chocolate-gelado.webp",
+    "alt": "Nando's Chocolate Gelado UK dish card showing the price £3.50 and 139 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/coconut-gelado.webp": {
+    "src": "/images/featured/dishes/coconut-gelado.webp",
+    "alt": "Nando's Coconut Gelado UK dish card showing the price £3.50 and 157 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/bottomless-coca-cola.webp": {
+    "src": "/images/featured/dishes/bottomless-coca-cola.webp",
+    "alt": "Nando's Bottomless Coca-Cola UK dish card showing the price £3.95 and 126 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/bottomless-diet-coke.webp": {
+    "src": "/images/featured/dishes/bottomless-diet-coke.webp",
+    "alt": "Nando's Bottomless Diet Coke UK dish card showing the price £3.95 and 1 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/bottomless-coke-zero.webp": {
+    "src": "/images/featured/dishes/bottomless-coke-zero.webp",
+    "alt": "Nando's Bottomless Coke Zero UK dish card showing the price £3.95 and 1 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/bottomless-fanta-zero.webp": {
+    "src": "/images/featured/dishes/bottomless-fanta-zero.webp",
+    "alt": "Nando's Bottomless Fanta Zero UK dish card showing the price £3.95 and 9 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/bottomless-sprite-zero.webp": {
+    "src": "/images/featured/dishes/bottomless-sprite-zero.webp",
+    "alt": "Nando's Bottomless Sprite Zero UK dish card showing the price £3.95 and 3 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/strawberry-dragon-fruit-quencher.webp": {
+    "src": "/images/featured/dishes/strawberry-dragon-fruit-quencher.webp",
+    "alt": "Nando's Strawberry & Dragon Fruit Quencher UK dish card showing the price £4.25 and 60 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/tropical-quencher.webp": {
+    "src": "/images/featured/dishes/tropical-quencher.webp",
+    "alt": "Nando's Tropical Quencher (300ml) UK dish card showing the price £4.25 and 96 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/cloudy-lemonade.webp": {
+    "src": "/images/featured/dishes/cloudy-lemonade.webp",
+    "alt": "Nando's Cloudy Lemonade (300ml) UK dish card showing the price £4.25 and 51 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/still-water.webp": {
+    "src": "/images/featured/dishes/still-water.webp",
+    "alt": "Nando's Still Water (500ml) UK dish card showing the price £3.75 and 0 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/sparkling-water.webp": {
+    "src": "/images/featured/dishes/sparkling-water.webp",
+    "alt": "Nando's Sparkling Water (500ml) UK dish card showing the price £3.75 and 0 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/rubro-peach-iced-tea.webp": {
+    "src": "/images/featured/dishes/rubro-peach-iced-tea.webp",
+    "alt": "Nando's RUBRO Peach Iced Tea (300ml) UK dish card showing the price £3.95 and 51 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/rubro-berry-iced-tea.webp": {
+    "src": "/images/featured/dishes/rubro-berry-iced-tea.webp",
+    "alt": "Nando's RUBRO Berry Iced Tea (300ml) UK dish card showing the price £3.95 and 51 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/rubro-lemon-iced-tea.webp": {
+    "src": "/images/featured/dishes/rubro-lemon-iced-tea.webp",
+    "alt": "Nando's RUBRO Lemon Iced Tea (300ml) UK dish card showing the price £3.95 and 51 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/karma-drinks-gingerella.webp": {
+    "src": "/images/featured/dishes/karma-gingerella.webp",
+    "alt": "Nando's Karma Drinks Gingerella (300ml) UK dish card showing the price £3.95 and 60 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/la-brewery-kombucha.webp": {
+    "src": "/images/featured/dishes/la-brewery-kombucha.webp",
+    "alt": "Nando's L.A Brewery Kombucha UK dish card showing the price £4.50 and 56 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/momo-elderflower-kombucha.webp": {
+    "src": "/images/featured/dishes/momo-elderflower-kombucha.webp",
+    "alt": "Nando's MOMO Elderflower Kombucha UK dish card showing the price £4.95 and 63 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/bottomless-fanta.webp": {
+    "src": "/images/featured/dishes/bottomless-fanta-ni.webp",
+    "alt": "Nando's Bottomless Fanta (NI) UK dish card showing the price £3.95 and 57 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/irn-bru.webp": {
+    "src": "/images/featured/dishes/irn-bru-scotland.webp",
+    "alt": "Nando's Irn-Bru (Scotland) UK dish card showing the price £2.75 and 138 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/blacks-kinsale-440.webp": {
+    "src": "/images/featured/dishes/blacks-kinsale-440.webp",
+    "alt": "Nando's Black's Kinsale Pale Ale (440ml, 5% ABV) UK dish card showing the price £6.25 and 150 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/blacks-kinsale-330.webp": {
+    "src": "/images/featured/dishes/blacks-kinsale-330.webp",
+    "alt": "Nando's Black's Kinsale Pale Ale (330ml, 5% ABV) UK dish card showing the price £4.50 and 112 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/sagres.webp": {
+    "src": "/images/featured/dishes/sagres-beer.webp",
+    "alt": "Nando's Sagres Beer (5% ABV) UK dish card showing the price £4.45 and 129 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/sxollie.webp": {
+    "src": "/images/featured/dishes/sxollie-cider.webp",
+    "alt": "Nando's Sxollie Cider (4.5% ABV) UK dish card showing the price £5.25 and 289 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/freedom-pils.webp": {
+    "src": "/images/featured/dishes/freedom-pils.webp",
+    "alt": "Nando's Freedom Pils (4.4% ABV) UK dish card showing the price £4.50 and 119 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/beavertown-lazer-crush.webp": {
+    "src": "/images/featured/dishes/beavertown-lazer-crush.webp",
+    "alt": "Nando's Beavertown Lazer Crush (0.3% ABV) UK dish card showing the price £4.25 and 89 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/five-points-xpa.webp": {
+    "src": "/images/featured/dishes/five-points-xpa.webp",
+    "alt": "Nando's Five Points XPA (4% ABV) UK dish card showing the price £4.50 and 128 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/spier-chardonnay.webp": {
+    "src": "/images/featured/dishes/spier-chardonnay.webp",
+    "alt": "Nando's Spier Chardonnay (13.5% ABV) UK dish card showing the price £3.75 and 195 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/spier-sauvignon-blanc.webp": {
+    "src": "/images/featured/dishes/spier-sauvignon-blanc.webp",
+    "alt": "Nando's Spier Sauvignon Blanc (13% ABV) UK dish card showing the price £6.95 and 195 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/creative-block-2.webp": {
+    "src": "/images/featured/dishes/creative-block-2.webp",
+    "alt": "Nando's Creative Block 2 (13.5% ABV) UK dish card showing the price £30.25 and 585 kcal bottle",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/spier-merlot.webp": {
+    "src": "/images/featured/dishes/spier-merlot.webp",
+    "alt": "Nando's Spier Merlot (13.5% ABV) UK dish card showing the price £6.95 and 205 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/spier-cabernet-sauvignon.webp": {
+    "src": "/images/featured/dishes/spier-cabernet-sauvignon.webp",
+    "alt": "Nando's Spier Cabernet Sauvignon (14% ABV) UK dish card showing the price £3.95 and 200 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/creative-block-5.webp": {
+    "src": "/images/featured/dishes/creative-block-5.webp",
+    "alt": "Nando's Creative Block 5 (14% ABV) UK dish card showing the price £30.25 and 638 kcal bottle",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/levity-rose.webp": {
+    "src": "/images/featured/dishes/levity-rose.webp",
+    "alt": "Nando's Levity Rosé (Portugal, 10% ABV) UK dish card showing the price £3.95 and 198 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/menu/spier-rose.webp": {
+    "src": "/images/featured/dishes/spier-rose.webp",
+    "alt": "Nando's Spier Rosé (12.5% ABV) UK dish card showing the price £6.75 and 188 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/breakfast/the-works.webp": {
+    "src": "/images/featured/dishes/breakfast-the-works.webp",
+    "alt": "Nando's The Big Breakfast UK dish card showing the price £15.95 and 1067 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/breakfast/vegetarian-breakfast.webp": {
+    "src": "/images/featured/dishes/breakfast-vegetarian-breakfast.webp",
+    "alt": "Nando's The Big Veggie Breakfast UK dish card showing the price £15.95 and 1112 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/breakfast/the-daybreaker.webp": {
+    "src": "/images/featured/dishes/breakfast-the-daybreaker.webp",
+    "alt": "Nando's The Daybreaker UK dish card showing the price £14.50 and 1035 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/breakfast/sausage-egg-roll.webp": {
+    "src": "/images/featured/dishes/breakfast-sausage-egg-roll.webp",
+    "alt": "Nando's Sausage & Fried Egg Roll UK dish card showing the price £10.25 and 626 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/breakfast/veggie-roll.webp": {
+    "src": "/images/featured/dishes/breakfast-veggie-roll.webp",
+    "alt": "Nando's Veggie Breakfast Roll UK dish card showing the price £10.25 and 648 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/breakfast/chicken-benedict.webp": {
+    "src": "/images/featured/dishes/breakfast-chicken-benedict.webp",
+    "alt": "Nando's Chicken Benedict UK dish card showing the price £15.95 and 585 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/breakfast/sunrise-egg-wrap.webp": {
+    "src": "/images/featured/dishes/breakfast-sunrise-egg-wrap.webp",
+    "alt": "Nando's Sunrise Egg Wrap UK dish card showing the price £10.50 and 595 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/breakfast/buttermilk-pancakes.webp": {
+    "src": "/images/featured/dishes/breakfast-buttermilk-pancakes.webp",
+    "alt": "Nando's Buttermilk Pancakes UK dish card showing the price £10.50 and 489 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/breakfast/pastel-de-nata.webp": {
+    "src": "/images/featured/dishes/breakfast-pastel-de-nata.webp",
+    "alt": "Nando's Pastel de Nata UK dish card showing the price £2.95 and 224 kcal",
+    "width": 1200,
+    "height": 630
+  },
+  "/images/breakfast/all-butter-croissant.webp": {
+    "src": "/images/featured/dishes/breakfast-all-butter-croissant.webp",
+    "alt": "Nando's All-Butter Croissant UK dish card showing the price £4.50 and 303 kcal",
+    "width": 1200,
+    "height": 630
+  }
+}

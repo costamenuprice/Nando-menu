@@ -1,0 +1,409 @@
+---
+// Menu Helper: a chat-style search that answers from this site's own data (/assistant.json).
+// No AI model and no API key. Questions are pushed to dataLayer/gtag as anonymous events, so
+// once Google Analytics is added the owner can see what visitors ask and which questions fail.
+const SUGGESTIONS = [
+  'How much is a 1/2 Chicken?',
+  "Is Nando's halal?",
+  'Dishes under 500 kcal',
+  'Gluten free options',
+  "Nando's in Leeds",
+  'Highest protein dish',
+];
+---
+
+<button class="mh-fab" type="button" aria-controls="mh-panel" aria-expanded="false" data-mh-open>
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm3 6.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg>
+  <span>Ask Menu Buddy</span>
+</button>
+
+<section class="mh-panel" id="mh-panel" role="dialog" aria-modal="false" aria-labelledby="mh-title" hidden>
+  <header class="mh-head">
+    <div>
+      <h2 id="mh-title">Menu Buddy</h2>
+      <p>Your unofficial Nando's menu guide. Answers come from this site's data.</p>
+    </div>
+    <button class="mh-close" type="button" aria-label="Close Menu Buddy" data-mh-close>&times;</button>
+  </header>
+
+  <div class="mh-log" aria-live="polite" data-mh-log>
+    <div class="mh-msg mh-msg--bot">
+      <p>Ask about any dish, price, calories, allergens, halal or a branch near you.</p>
+      <div class="mh-chips">
+        {SUGGESTIONS.map((s) => <button type="button" class="mh-chip" data-mh-ask={s}>{s}</button>)}
+      </div>
+    </div>
+  </div>
+
+  <form class="mh-form" data-mh-form>
+    <label class="mh-sr" for="mh-input">Your question</label>
+    <input id="mh-input" name="q" type="text" maxlength="200" autocomplete="off" placeholder="e.g. calories in 10 wings" required />
+    <button type="submit" aria-label="Send question">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 20.5 21 12 3 3.5v6.6l12 1.9-12 1.9v6.6Z"/></svg>
+    </button>
+  </form>
+</section>
+
+<script>
+  import { answer, type Answer, type AssistantData } from '../lib/assistant';
+
+  declare global {
+    interface Window {
+      dataLayer?: Record<string, unknown>[];
+      gtag?: (...args: unknown[]) => void;
+    }
+  }
+
+  const fab = document.querySelector<HTMLButtonElement>('[data-mh-open]');
+  const panel = document.getElementById('mh-panel');
+  const log = document.querySelector<HTMLElement>('[data-mh-log]');
+  const form = document.querySelector<HTMLFormElement>('[data-mh-form]');
+  const input = document.getElementById('mh-input') as HTMLInputElement | null;
+  let data: Promise<AssistantData> | null = null;
+
+  const load = () => (data ??= fetch('/assistant.json').then((r) => r.json()));
+
+  // Analytics: anonymous, short, and with anything that looks like contact details removed.
+  function track(event: string, params: Record<string, unknown>) {
+    const clean = { ...params };
+    if (typeof clean.mh_query === 'string') {
+      clean.mh_query = clean.mh_query
+        .replace(/\S+@\S+/g, '[email]')
+        .replace(/\+?\d[\d\s]{6,}\d/g, '[number]')
+        .toLowerCase()
+        .slice(0, 100);
+    }
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event, ...clean, mh_page: location.pathname });
+    window.gtag?.('event', event, { ...clean, mh_page: location.pathname });
+  }
+
+  function open() {
+    if (!panel || !fab) return;
+    panel.hidden = false;
+    fab.setAttribute('aria-expanded', 'true');
+    fab.hidden = true;
+    load();
+    input?.focus();
+    track('menu_helper_open', {});
+  }
+  function close() {
+    if (!panel || !fab) return;
+    panel.hidden = true;
+    fab.hidden = false;
+    fab.setAttribute('aria-expanded', 'false');
+    fab.focus();
+  }
+
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  function linkEl(href: string, label: string, meta?: string) {
+    const a = el('a', meta !== undefined ? 'mh-item' : 'mh-link');
+    a.href = href;
+    a.append(el('span', '', label));
+    if (meta) a.append(el('small', 'mono-num', meta));
+    a.addEventListener('click', () => track('menu_helper_click', { mh_href: href }));
+    return a;
+  }
+
+  function render(a: Answer) {
+    const box = el('div', 'mh-msg mh-msg--bot');
+    box.append(el('p', '', a.text));
+    if (a.list?.length) {
+      const list = el('div', 'mh-list');
+      a.list.forEach((i) => list.append(linkEl(i.href, i.label, i.meta ?? '')));
+      box.append(list);
+    }
+    if (a.links.length) {
+      const row = el('div', 'mh-links');
+      a.links.forEach((l) => row.append(linkEl(l.href, l.label)));
+      box.append(row);
+    }
+    return box;
+  }
+
+  async function ask(question: string) {
+    const q = question.trim();
+    if (!q || !log) return;
+    log.append(el('div', 'mh-msg mh-msg--me', q));
+    const wait = el('div', 'mh-msg mh-msg--bot mh-wait', 'Looking that up…');
+    log.append(wait);
+    log.scrollTop = log.scrollHeight;
+    try {
+      const a = answer(await load(), q);
+      wait.replaceWith(render(a));
+      track('menu_helper_query', { mh_query: q, mh_intent: a.intent, mh_answered: a.answered });
+    } catch {
+      data = null;
+      wait.textContent = 'Sorry, the menu data did not load. Please try again.';
+    }
+    log.scrollTop = log.scrollHeight;
+  }
+
+  fab?.addEventListener('click', open);
+  fab?.addEventListener('pointerenter', () => load(), { once: true });
+  document.querySelector('[data-mh-close]')?.addEventListener('click', close);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && panel && !panel.hidden) close();
+  });
+  log?.addEventListener('click', (e) => {
+    const chip = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-mh-ask]');
+    if (chip) ask(chip.dataset.mhAsk || '');
+  });
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!input) return;
+    const q = input.value;
+    input.value = '';
+    ask(q);
+  });
+</script>
+
+<!-- Global because answer bubbles are created in the browser; every class is mh- prefixed. -->
+<style is:global>
+  .mh-fab {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 46;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border: 2px solid var(--nandos-black);
+    border-radius: var(--radius-pill);
+    background: var(--brand-peri);
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    box-shadow: 4px 4px 0 var(--nandos-black);
+    cursor: pointer;
+    transition: translate 0.15s ease, box-shadow 0.15s ease;
+  }
+  .mh-fab:hover {
+    translate: -2px -2px;
+    box-shadow: 6px 6px 0 var(--nandos-black);
+  }
+  .mh-fab[hidden] {
+    display: none;
+  }
+
+  .mh-panel {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 130;
+    display: flex;
+    flex-direction: column;
+    width: min(400px, calc(100vw - 40px));
+    height: min(600px, calc(100vh - 110px));
+    overflow: hidden;
+    border: 2px solid var(--nandos-black);
+    border-radius: 20px;
+    background: var(--bg-surface);
+    box-shadow: 8px 8px 0 var(--nandos-black);
+  }
+  .mh-panel[hidden] {
+    display: none;
+  }
+
+  .mh-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--bg-charcoal);
+    color: var(--ink-on-dark);
+  }
+  .mh-head h2 {
+    margin: 0;
+    font-size: 17px;
+    color: var(--ink-on-dark);
+  }
+  .mh-head p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--ink-on-dark-muted);
+  }
+  .mh-close {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink-on-dark);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .mh-log {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--bg-surface-warm);
+  }
+  .mh-msg {
+    max-width: 92%;
+    padding: 10px 12px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .mh-msg p {
+    margin: 0;
+  }
+  .mh-msg--me {
+    align-self: flex-end;
+    background: var(--nandos-black);
+    color: var(--ink-on-dark);
+    border-bottom-right-radius: 4px;
+  }
+  .mh-msg--bot {
+    align-self: flex-start;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-bottom-left-radius: 4px;
+  }
+  .mh-wait {
+    color: var(--ink-muted);
+  }
+
+  .mh-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .mh-chip {
+    padding: 6px 11px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface-warm);
+    color: var(--ink-primary);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mh-chip:hover {
+    border-color: var(--brand-peri);
+    color: var(--brand-peri);
+  }
+
+  .mh-list {
+    display: grid;
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .mh-item {
+    display: flex;
+    flex-direction: column;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: var(--bg-surface-warm);
+    color: var(--ink-primary);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13.5px;
+  }
+  .mh-item:hover {
+    background: var(--brand-peri-soft);
+  }
+  .mh-item small {
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+  .mh-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-top: 8px;
+  }
+  .mh-link {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--brand-peri);
+  }
+
+  .mh-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .mh-form {
+    display: flex;
+    gap: 8px;
+    padding: 10px;
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+  }
+  .mh-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 14px;
+    border: 2px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    font: inherit;
+    font-size: 16px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+  }
+  .mh-form input:focus {
+    outline: none;
+    border-color: var(--brand-peri);
+  }
+  .mh-form button {
+    width: 46px;
+    flex: none;
+    border: 0;
+    border-radius: 50%;
+    background: var(--brand-peri);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  @media (max-width: 760px) {
+    .mh-fab {
+      right: 12px;
+      bottom: 14px;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+    body:has(.loc-actionbar) .mh-fab,
+    body:has(.mobile-tray-bar:not([hidden])) .mh-fab {
+      bottom: 84px;
+    }
+    body:has(.loc-actionbar) .btt-btn,
+    body:has(.mobile-tray-bar:not([hidden])) .btt-btn {
+      bottom: 140px;
+    }
+    .mh-panel {
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      width: auto;
+      height: min(82vh, calc(100dvh - 16px));
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mh-fab {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,104 @@
+---
+// Home page guide: renders src/articles/home.md as centred section headers plus
+// zigzag rows (text on one side, a dish photo on the other). Images are matched to the
+// article's H3 headings by their slug; a row without a match shows text only.
+import '../styles/guide.css';
+import '../styles/home-guide.css';
+import * as HomeGuideMd from '../articles/home.md';
+import FEATURED from '../data/featured.json';
+
+interface Media {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  tag: string;
+  href?: string;
+}
+
+const MEDIA: Record<string, Media> = {
+  'how-do-you-order-inside-the-restaurant': { src: '/images/menu/whole-chicken.webp', width: 600, height: 327, alt: "Nando's flame grilled Whole Chicken served on a black plate", tag: 'Eat in' },
+  'how-does-click-and-collect-work': { src: '/images/menu/grilled-chicken-burger.webp', width: 600, height: 327, alt: "Nando's Grilled Chicken Burger, a dish you can order for Click and Collect", tag: 'Collect' },
+  'can-you-get-nandos-delivered': { src: '/images/menu/full-platter.webp', width: 600, height: 327, alt: "Nando's Full Platter with a whole chicken and sides, a meal for two", tag: 'Delivery' },
+  'which-spice-level-should-you-choose': { src: '/images/banners/heat-levels.webp', width: 778, height: 476, alt: "Nando's PERi-PERi chicken with chips, garlic bread, corn on the cob and Spicy Rice", tag: '6 spice levels' },
+  'what-can-you-eat-at-a-uk-nandos': { src: '/images/menu/family-platter.webp', width: 600, height: 327, alt: "Nando's Family Platter with two whole chickens and sides for a group", tag: 'Full menu' },
+  'how-do-nandos-prices-work': { src: '/images/menu/quarter-chicken.webp', width: 600, height: 327, alt: "Nando's 1/4 Chicken, priced at £6.75 on its own", tag: 'From £6.75' },
+  'what-about-calories-and-special-diets': { src: '/images/menu/long-stem-broccoli.webp', width: 600, height: 327, alt: "Nando's long stem broccoli, a 32 kcal side dish", tag: '32 kcal side' },
+  'what-is-new-on-the-menu': { src: '/images/menu/one-pastel-de-nata.webp', width: 600, height: 327, alt: "Nando's Pastel de Nata, a Portuguese custard tart dessert", tag: 'New for 2026' },
+  '1-12-chicken': { src: '/images/menu/half-chicken.webp', width: 600, height: 327, alt: "Nando's 1/2 Chicken with macho peas and creamy mash", tag: '£9.75 · 579 kcal', href: '/peri-peri-chicken/half-chicken/' },
+  '2-chicken-butterfly': { src: '/images/menu/chicken-butterfly.webp', width: 600, height: 327, alt: "Nando's Chicken Butterfly, two flame grilled chicken breasts", tag: '£10.50 · 332 kcal', href: '/peri-peri-chicken/chicken-butterfly/' },
+  '3-halloumi-sticks-and-dip': { src: '/images/menu/halloumi-sticks-dip.webp', width: 294, height: 160, alt: "Nando's Halloumi Sticks served with Chilli Jam dip", tag: '£5.50 · 458 kcal', href: '/starter-menu/halloumi-sticks-dip/' },
+  '4-sunset-burger': { src: '/images/menu/sunset-burger.webp', width: 600, height: 327, alt: "Nando's Sunset Burger with chicken thighs and melted cheddar", tag: '£10.50 · 723 kcal', href: '/burgers-pittas-wraps/sunset-burger/' },
+  '5-peri-salted-chips': { src: '/images/menu/peri-salted-chips.webp', width: 600, height: 327, alt: "Nando's PERi-Salted Chips in a regular portion", tag: '£4.50 · 498 kcal', href: '/sides-menu/peri-salted-chips/' },
+};
+
+interface Row { id: string; title: string; body: string; media?: Media }
+interface Part { id: string; title: string; intro: string; rows: Row[] }
+
+const html = await HomeGuideMd.compiledContent();
+const parts: Part[] = [];
+for (const chunk of html.split(/(?=<h2\b)/).filter((c) => c.trim().startsWith('<h2'))) {
+  const h2 = chunk.match(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/);
+  if (!h2) continue;
+  const rest = chunk.slice(h2.index! + h2[0].length);
+  const [intro, ...subs] = rest.split(/(?=<h3\b)/);
+  const rows = subs.map((s) => {
+    const h3 = s.match(/<h3 id="([^"]+)">([\s\S]*?)<\/h3>/)!;
+    return { id: h3[1], title: h3[2], body: s.slice(h3.index! + h3[0].length), media: MEDIA[h3[1]] };
+  });
+  parts.push({ id: h2[1], title: h2[2], intro: intro.replace(/<table>/g, '<div class="hg-table"><table>').replace(/<\/table>/g, '</table></div>'), rows });
+}
+let rowNo = 0;
+---
+
+<section class="home-guide hg--home" aria-label="Nando's menu guide">
+  <div class="container">
+    {
+      parts.map((part, pi) => (
+        <div class="hg-part" data-no={String(pi + 1).padStart(2, '0')}>
+          <header class="hg-head" data-reveal="zoom">
+            <span class="hg-kicker">Part {pi + 1} of {parts.length}</span>
+            <h2 id={part.id} set:html={part.title} />
+          </header>
+          {part.intro.trim() && <div class="hg-intro hg-prose" data-reveal set:html={part.intro} />}
+          {part.id === 'about-nandos-uk' && (
+            <figure class="hg-featured" data-reveal="zoom">
+              <img src={FEATURED.home.src} alt={FEATURED.home.alt} width={FEATURED.home.width} height={FEATURED.home.height} loading="lazy" decoding="async" />
+              <figcaption>{FEATURED.home.alt}</figcaption>
+            </figure>
+          )}
+
+          {part.rows.map((row) => {
+            rowNo += 1;
+            const flip = rowNo % 2 === 0;
+            return (
+              <article class:list={['hg-row', { 'hg-row--flip': flip, 'hg-row--text': !row.media }]}>
+                <span class="hg-row__no mono-num" aria-hidden="true">{String(rowNo).padStart(2, '0')}</span>
+                <h3 id={row.id} data-reveal set:html={row.title} />
+                <div class="hg-row__grid">
+                  <div class="hg-prose" data-reveal={flip ? 'right' : 'left'} set:html={row.body} />
+                  {row.media && (
+                    <figure class="hg-media" data-reveal={flip ? 'left' : 'right'}>
+                      {row.media.href ? (
+                        <a href={row.media.href} class="hg-media__frame">
+                          <img src={row.media.src} alt={row.media.alt} width={row.media.width} height={row.media.height} loading="lazy" decoding="async" />
+                        </a>
+                      ) : (
+                        <div class="hg-media__frame">
+                          <img src={row.media.src} alt={row.media.alt} width={row.media.width} height={row.media.height} loading="lazy" decoding="async" />
+                        </div>
+                      )}
+                      <span class="hg-media__tag mono-num">{row.media.tag}</span>
+                      <figcaption>{row.media.alt}</figcaption>
+                    </figure>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ))
+    }
+  </div>
+</section>
+

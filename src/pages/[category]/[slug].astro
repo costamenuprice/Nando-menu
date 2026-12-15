@@ -1,0 +1,1457 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MenuCard from '../../components/MenuCard.astro';
+import {
+  getCategoryById,
+  getItemRoute,
+  MENU_ITEMS,
+  getItemsByCategory,
+  getRecommendedPairings,
+  type MenuItem,
+} from '../../data/menu';
+import {
+  BREAKFAST_ITEMS,
+  CALC_EXTRA_MACROS,
+  getItemAllergenEntry,
+} from '../../data/guides';
+import { formatGbp, getMealSavings, REGULAR_SIDE_PRICE } from '../../data/value';
+import { SITE_INFO } from '../../data/site';
+import { ITEM_COPY } from '../../data/item-copy';
+import { linkHtml, linkText } from '../../data/mdLinks';
+import ItemGuide from '../../components/ItemGuide.astro';
+import FEATURED_DISHES from '../../data/featured-dishes.json';
+
+export function getStaticPaths() {
+  const corePaths = MENU_ITEMS.map((item) => {
+    const cat = getCategoryById(item.categoryId);
+    return {
+      params: { category: cat ? cat.slug : 'menu', slug: item.id },
+      props: { item, isBreakfast: false },
+    };
+  });
+
+  const breakfastPaths = BREAKFAST_ITEMS.map((b) => ({
+    params: { category: 'breakfast-menu', slug: b.id },
+    props: {
+      item: {
+        id: b.id,
+        name: b.name,
+        categoryId: 'breakfast',
+        price: b.price,
+        priceNum: b.priceNum,
+        priceAlt: b.kcalNote ? `Gatwick airport price · ${b.kcalNote}` : 'Gatwick airport price, June 2026 menu',
+        calories: b.calories,
+        caloriesLabel: `${b.calories} kcal`,
+        description: b.description,
+        image: b.image,
+        dietary: b.dietary ? [b.dietary] : [],
+      } as MenuItem,
+      isBreakfast: true,
+    },
+  }));
+
+  return [...corePaths, ...breakfastPaths];
+}
+
+interface Props {
+  item: MenuItem;
+  isBreakfast: boolean;
+}
+
+const { item, isBreakfast } = Astro.props;
+const category = isBreakfast
+  ? {
+      id: 'breakfast',
+      title: 'Breakfast Menu',
+      route: '/breakfast-menu/',
+    }
+  : getCategoryById(item.categoryId) || {
+      id: item.categoryId,
+      title: 'Menu Item',
+      route: '/',
+    };
+
+const itemCanonical = getItemRoute(item);
+
+const pairings = isBreakfast
+  ? MENU_ITEMS.filter((m) => ['still-water', 'one-pastel-de-nata', 'cloudy-lemonade'].includes(m.id))
+  : getRecommendedPairings(item);
+
+const siblings = isBreakfast
+  ? []
+  : getItemsByCategory(item.categoryId)
+      .filter((m) => m.id !== item.id)
+      .slice(0, 4);
+
+const defaultSize = item.sizes && item.sizes.length > 0 ? item.sizes[0] : null;
+const mealSavings = isBreakfast ? [] : getMealSavings(item);
+const dailyPct = Math.min(100, Math.round((item.calories / 2000) * 100));
+const energyKj = Math.round(item.calories * 4.184);
+
+const effectiveMacros = item.macros || CALC_EXTRA_MACROS[item.id] || null;
+
+// Halal note only belongs on dishes that actually contain chicken
+const isChickenDish =
+  !(item.dietary || []).some((d) => d === 'vegan' || d === 'veg') &&
+  /chicken|wing|thigh|butterfly|breast|fino|sunset|burger|pitta|wrap|platter|livers?|caesar|robbo/i.test(
+    `${item.name} ${item.description}`
+  ) &&
+  !['drinks', 'desserts', 'dips', 'sides'].includes(item.categoryId);
+
+const macroBar = effectiveMacros
+  ? (() => {
+      const pCal = effectiveMacros.protein * 4;
+      const cCal = effectiveMacros.carbs * 4;
+      const fCal = effectiveMacros.fat * 9;
+      const tot = pCal + cCal + fCal;
+      // Zero-energy items (water, Coke Zero) have no meaningful split
+      if (tot <= 0) return null;
+      return {
+        proteinPct: Math.round((pCal / tot) * 100),
+        carbsPct: Math.round((cCal / tot) * 100),
+        fatPct: Math.max(0, 100 - Math.round((pCal / tot) * 100) - Math.round((cCal / tot) * 100)),
+      };
+    })()
+  : null;
+
+const itemAllergens = isBreakfast
+  ? {
+      contains: 'Check in-store travel kitchen guide',
+      mayContain: 'Prepared in a shared kitchen with shared grills & fryers',
+    }
+  : getItemAllergenEntry(item.id, item.allergens);
+
+const isAllergenNone =
+  itemAllergens.contains.toLowerCase() === 'none' || itemAllergens.contains.toLowerCase().startsWith('none ');
+const isAllergenVariable =
+  itemAllergens.contains.toLowerCase().includes('vary') ||
+  itemAllergens.contains.toLowerCase().includes('varies') ||
+  itemAllergens.contains.toLowerCase().includes('check');
+const allergenTagList =
+  !isAllergenNone && !isAllergenVariable
+    ? itemAllergens.contains
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : [];
+
+const proteinPer100 =
+  effectiveMacros && item.calories > 0 ? ((effectiveMacros.protein / item.calories) * 100).toFixed(1) : null;
+const proteinPerPound =
+  effectiveMacros && item.priceNum > 0 ? (effectiveMacros.protein / item.priceNum).toFixed(1) : null;
+
+const gaugeRadius = 52;
+const gaugeCirc = Number((2 * Math.PI * gaugeRadius).toFixed(2));
+const gaugeOffset = Number((gaugeCirc * (1 - dailyPct / 100)).toFixed(2));
+const recentEntryJson = JSON.stringify({
+  id: item.id,
+  name: item.name,
+  price: item.price,
+  caloriesLabel: item.caloriesLabel,
+  route: itemCanonical,
+  image: item.image,
+  category: category.title,
+});
+
+// Structured data: the dish as a schema.org MenuItem, built only from figures shown on this page.
+const absUrl = (p: string) => new URL(p, SITE_INFO.domain).toString();
+const sizeOffers = (item.sizes || []).filter((s) => s.priceNum > 0);
+const offers = isBreakfast || item.priceNum <= 0
+  ? undefined
+  : sizeOffers.length > 1
+    ? sizeOffers.map((s) => ({ '@type': 'Offer', name: s.label, price: s.priceNum.toFixed(2), priceCurrency: 'GBP' }))
+    : { '@type': 'Offer', price: item.priceNum.toFixed(2), priceCurrency: 'GBP' };
+const diets = [
+  ...((item.dietary || []).includes('vegan') ? ['https://schema.org/VeganDiet'] : []),
+  ...((item.dietary || []).some((d) => d === 'vegan' || d === 'veg') ? ['https://schema.org/VegetarianDiet'] : []),
+];
+const dishLd = {
+  '@context': 'https://schema.org',
+  '@type': 'MenuItem',
+  '@id': `${absUrl(itemCanonical)}#menuitem`,
+  name: item.name,
+  description: item.description,
+  url: absUrl(itemCanonical),
+  ...(item.image ? { image: absUrl(item.image) } : {}),
+  ...(offers ? { offers } : {}),
+  ...(item.calories > 0 || effectiveMacros
+    ? {
+        nutrition: {
+          '@type': 'NutritionInformation',
+          ...(item.calories > 0 ? { calories: `${item.calories} calories` } : {}),
+          ...(effectiveMacros
+            ? {
+                proteinContent: `${effectiveMacros.protein} g`,
+                fatContent: `${effectiveMacros.fat} g`,
+                carbohydrateContent: `${effectiveMacros.carbs} g`,
+                ...(effectiveMacros.fibre != null ? { fiberContent: `${effectiveMacros.fibre} g` } : {}),
+                // UK labels give salt; sodium = salt ÷ 2.5
+                ...(effectiveMacros.salt != null ? { sodiumContent: `${Math.round((effectiveMacros.salt / 2.5) * 1000)} mg` } : {}),
+              }
+            : {}),
+        },
+      }
+    : {}),
+  ...(diets.length ? { suitableForDiet: diets } : {}),
+};
+
+// Dish copy (src/data/item-copy). Only dishes with copy get the intro, sections and FAQs.
+const guide = isBreakfast ? undefined : ITEM_COPY[item.id];
+const faqLd = guide
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: guide.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: linkText(f.a) },
+      })),
+    }
+  : null;
+---
+
+<BaseLayout
+  title={[
+    `Nando's ${item.name} UK Price ${item.price} and ${item.caloriesLabel}`,
+    `Nando's ${item.name} Price ${item.price} and ${item.caloriesLabel}`,
+    `Nando's ${item.name} ${item.price} and ${item.caloriesLabel}`,
+    `Nando's ${item.name} Price ${item.price}`,
+  ].find((t) => t.length <= 60) ?? `${item.name} ${item.price}`}
+  description={[
+    `Nando's ${item.name} costs ${item.price} and has ${item.caloriesLabel} at UK branches. See its protein and allergens plus the sides that go well with it.`,
+    `Nando's ${item.name} costs ${item.price} and has ${item.caloriesLabel} at UK branches. See its protein and allergens plus what to pair with it.`,
+    `Nando's ${item.name} costs ${item.price} and has ${item.caloriesLabel} at UK branches. See its protein and allergens too.`,
+  ].find((d) => d.length <= 160)}
+  canonicalPath={itemCanonical}
+  featured={(FEATURED_DISHES as Record<string, { src: string; alt: string; width: number; height: number }>)[item.image]}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(dishLd)} />
+  {faqLd && <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />}  <!-- Item Hero: Cinematic Full-Bleed Spotlight -->
+  <section class="item-cinema">
+    <!-- Blurred backdrop layer -->
+    <div class="item-cinema__backdrop" style={`background-image: url(${item.image})`}></div>
+    <div class="item-cinema__overlay"></div>
+
+    <!-- Animated flame stripe top -->
+    <div class="item-cinema__flame-stripe"></div>
+
+    <div class="container item-cinema__inner">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <a href={category.route}>{category.title}</a>
+        <span>/</span>
+        <span>{item.name}</span>
+      </nav>
+
+      <div class="item-cinema__layout">
+        <!-- Left: Floating dish image card -->
+        <div class="item-cinema__visual">
+          <div class="item-cinema__glow"></div>
+          <figure class="item-cinema__plate">
+            <img src={item.image} alt={item.name} width="480" height="480" loading="eager" decoding="async" />
+          </figure>
+          <!-- Price tag floating on the image -->
+          <div class="item-cinema__price-tag">
+            <span>UK Price</span>
+            <strong class="mono-num">{item.price}</strong>
+          </div>
+        </div>
+
+        <!-- Right: Content stack -->
+        <div class="item-cinema__content">
+          <div class="item-cinema__eyebrow-row">
+            <span class="item-cinema__kicker">{category.title}</span>
+            {item.regional && <span class="item-cinema__tag">{item.regional} Special</span>}
+            {item.serves && <span class="item-cinema__tag item-cinema__tag--dim">{item.serves}</span>}
+          </div>
+
+          <h1 class="item-cinema__title">{guide?.h1 ?? item.name}</h1>
+          {guide ? (
+            <p class="item-cinema__desc item-cinema__intro" set:html={linkHtml(guide.intro)} />
+          ) : (
+            <p class="item-cinema__desc">{item.description}</p>
+          )}
+          {item.priceAlt && <p class="item-cinema__subnote">{item.priceAlt}</p>}
+
+          <!-- Stats ribbon -->
+          <div class="item-cinema__ribbon">
+            <div class="item-cinema__stat">
+              <span>Calories</span>
+              <strong class="mono-num">{item.caloriesLabel}</strong>
+            </div>
+            {
+              item.macros?.protein ? (
+                <div class="item-cinema__stat">
+                  <span>Protein</span>
+                  <strong class="mono-num">{item.macros.protein}g</strong>
+                </div>
+              ) : (
+                <div class="item-cinema__stat">
+                  <span>Daily Intake</span>
+                  <strong class="mono-num">{dailyPct}%</strong>
+                </div>
+              )
+            }
+            {
+              item.sizeBadge && (
+                <div class="item-cinema__stat">
+                  <span>Options</span>
+                  <strong>{item.sizeBadge}</strong>
+                </div>
+              )
+            }
+          </div>
+
+          <div class="item-cinema__actions">
+            {
+              !isBreakfast && (
+                <a href={`/nutrition-calculator/?item=${item.id}`} class="btn btn--primary">
+                  Add to Meal Calculator
+                </a>
+              )
+            }
+            <a href={category.route} class="btn btn--outline">View {category.title}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom flame stripe -->
+    <div class="item-cinema__flame-stripe item-cinema__flame-stripe--bottom"></div>
+  </section>
+
+  <!-- Main Content -->
+  <section class="page-section">
+    <div class="container item-page-stack" data-recent-entry={recentEntryJson}>
+      {
+        item.sizes && item.sizes.length > 0 && (
+          <div class="item-sizes-section">
+            <div class="panel size-explorer" data-size-selector>
+              <div class="size-explorer__head">
+                <div>
+                  <span class="size-explorer__kicker">Portion &amp; Meal Option Explorer</span>
+                  <h2 class="section-header__title" style="font-size: 23px; margin-top: 2px;">
+                    {item.name} Sizes &amp; Meal Formats (UK)
+                  </h2>
+                </div>
+                <div class="size-pills" role="group" aria-label="Select portion or meal size">
+                  {item.sizes.map((sz, idx) => (
+                    <button
+                      type="button"
+                      class:list={['size-pill', { 'is-active': idx === 0 }]}
+                      aria-pressed={idx === 0 ? 'true' : 'false'}
+                      data-size-btn
+                      data-size-label={sz.label}
+                      data-size-price={sz.price}
+                      data-size-price-num={sz.priceNum}
+                      data-size-cal={sz.caloriesLabel}
+                      data-size-cal-num={sz.calories}
+                      data-size-protein={sz.protein !== undefined ? `${sz.protein}g` : ''}
+                      data-size-protein-num={sz.protein !== undefined ? sz.protein : ''}
+                      data-size-note={sz.note || ''}
+                    >
+                      <span>{sz.label}</span>
+                      <strong class="mono-num">{sz.price}</strong>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div class="size-live-metrics">
+                <div class="size-live-card">
+                  <span>Selected UK Price</span>
+                  <strong class="mono-num" style="color: var(--ink-primary);" data-live-price>{defaultSize ? defaultSize.price : item.price}</strong>
+                </div>
+                <div class="size-live-card">
+                  <span>Selected Energy</span>
+                  <strong class="mono-num" data-live-cal>{defaultSize ? defaultSize.caloriesLabel : item.caloriesLabel}</strong>
+                </div>
+                {
+                  effectiveMacros?.protein ? (
+                    <div class="size-live-card">
+                      <span>Protein</span>
+                      <strong class="mono-num" style="color: var(--ink-primary);" data-live-protein>{defaultSize?.protein !== undefined ? `${defaultSize.protein}g` : `${effectiveMacros.protein}g`}</strong>
+                    </div>
+                  ) : (
+                    <div class="size-live-card">
+                      <span>Daily Ref (2,000 kcal)</span>
+                      <strong class="mono-num" data-live-pct>{dailyPct}%</strong>
+                    </div>
+                  )
+                }
+              </div>
+
+              <p class="item-alt-note" data-live-note hidden={!defaultSize?.note && !item.priceAlt}>
+                <strong>Option Details:</strong> <span>{defaultSize?.note || item.priceAlt || ''}</span>
+              </p>
+
+              {
+                mealSavings.length > 0 && (
+                  <div class="meal-saving">
+                    <strong class="meal-saving__title">Meal deal check</strong>
+                    <ul>
+                      {mealSavings.map((s) => (
+                        <li>
+                          <span>
+                            {s.label}: <strong class="mono-num">{formatGbp(s.comboPrice)}</strong> vs{' '}
+                            <span class="mono-num">{formatGbp(s.separatePrice)}</span> ordered separately
+                          </span>
+                          <em class="mono-num">Save {formatGbp(s.saving)}</em>
+                        </li>
+                      ))}
+                    </ul>
+                    <small>
+                      Separate price = dish on its own + {formatGbp(REGULAR_SIDE_PRICE)} per regular side.
+                    </small>
+                  </div>
+                )
+              }
+            </div>
+          </div>
+        )
+      }
+
+      <!-- Nutrition & Allergens -->
+      <div class="item-bento-grid">
+        <!-- Card 1: Interactive Calorie Gauge + Full Macros + Efficiency -->
+        <div class="panel bento-card bento-card--nutrition">
+          <div class="bento-card__top">
+            <div>
+              <span class="size-explorer__kicker">Nutrition</span>
+              <h2 style="font-size: 22px; margin-top: 2px;">Calories &amp; Macros</h2>
+            </div>
+          </div>
+
+          <div class="nutrition-dial-row">
+            <div class="kcal-dial">
+              <svg viewBox="0 0 124 124" width="124" height="124" aria-hidden="true">
+                <defs>
+                  <linearGradient id="periGaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#F4A300" />
+                    <stop offset="100%" stop-color="#C8102E" />
+                  </linearGradient>
+                </defs>
+                <circle cx="62" cy="62" r={gaugeRadius} class="kcal-dial__bg" />
+                <circle
+                  cx="62"
+                  cy="62"
+                  r={gaugeRadius}
+                  class="kcal-dial__arc"
+                  data-gauge-arc
+                  data-circ={gaugeCirc}
+                  data-base-cal={item.calories}
+                  style={`stroke-dasharray: ${gaugeCirc}; stroke-dashoffset: ${gaugeOffset};`}
+                />
+              </svg>
+              <div class="kcal-dial__center mono-num">
+                <strong data-gauge-pct>{dailyPct}%</strong>
+                <span>of 2,000 kcal</span>
+              </div>
+            </div>
+
+            <div class="nutrition-summary-stats">
+              <div class="dual-energy-row mono-num">
+                <div>
+                  <span>Energy (kcal)</span>
+                  <strong>{item.calories.toLocaleString()} kcal</strong>
+                </div>
+                <div>
+                  <span>Kilojoules (kJ)</span>
+                  <strong>{energyKj.toLocaleString()} kJ</strong>
+                </div>
+              </div>
+
+              {(proteinPer100 || proteinPerPound) && (
+                <div class="efficiency-pills mono-num">
+                  {proteinPer100 && (
+                    <span class="eff-pill">
+                      <strong>{proteinPer100}g</strong> protein / 100 kcal
+                    </span>
+                  )}
+                  {proteinPerPound && (
+                    <span class="eff-pill eff-pill--amber">
+                      <strong>{proteinPerPound}g</strong> protein / &pound;1
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {
+            effectiveMacros ? (
+              <>
+                <div class="item-macros-grid">
+                  <div class="m-tile">
+                    <span>Protein</span>
+                    <strong class="mono-num" style="color: var(--ink-primary);">{effectiveMacros.protein}g</strong>
+                  </div>
+                  <div class="m-tile">
+                    <span>Fat</span>
+                    <strong class="mono-num">{effectiveMacros.fat}g</strong>
+                  </div>
+                  <div class="m-tile">
+                    <span>Carbs</span>
+                    <strong class="mono-num">{effectiveMacros.carbs}g</strong>
+                  </div>
+                  <div class="m-tile">
+                    <span>Fibre</span>
+                    <strong class="mono-num">{effectiveMacros.fibre}g</strong>
+                  </div>
+                  <div class="m-tile">
+                    <span>Salt</span>
+                    <strong class="mono-num">{effectiveMacros.salt}g</strong>
+                  </div>
+                </div>
+
+                {macroBar && (
+                  <div>
+                    <div style="font-size: 12.5px; color: var(--ink-primary); margin-bottom: 6px;">
+                      Energy Split: <strong style="color: var(--ink-primary);">{macroBar.proteinPct}% Protein</strong> &middot;{' '}
+                      <strong style="color: var(--ink-primary);">{macroBar.carbsPct}% Carbs</strong> &middot;{' '}
+                      <strong style="color: var(--ink-primary);">{macroBar.fatPct}% Fat</strong>
+                    </div>
+                    <div class="split-bar">
+                      <span style={`width: ${macroBar.proteinPct}%; background: var(--diet-vegan);`} />
+                      <span style={`width: ${macroBar.carbsPct}%; background: var(--accent-amber);`} />
+                      <span style={`width: ${macroBar.fatPct}%; background: var(--brand-peri);`} />
+                    </div>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div class="callout" style="padding: 12px 14px;">
+                <p style="font-size: 14px; color: var(--ink-secondary);">
+                  Base energy is <strong>{item.caloriesLabel}</strong>. Pair it inside our{' '}
+                  <a href="/nutrition-calculator/" style="color: var(--ink-primary); font-weight: 700; text-decoration: underline;">
+                    Nutrition Calculator
+                  </a>{' '}
+                  to see live total kcal and estimates alongside sides and sauces.
+                </p>
+              </div>
+            )
+          }
+        </div>
+
+        <!-- Card 2: Allergens & Diet -->
+        <div class="panel bento-card bento-card--insights">
+          <div>
+            <span class="size-explorer__kicker">Allergens &amp; Diet</span>
+            <h2 style="font-size: 22px; margin-top: 2px;">Allergens &amp; Dietary Info</h2>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            {item.dietary?.includes('vegan') && <span class="tag tag--vegan">Plant-Based / Vegan</span>}
+            {item.dietary?.includes('veg') && <span class="tag tag--veg">Vegetarian</span>}
+            {item.dietary?.includes('gf') && <span class="tag tag--gf">Gluten-Free Recipe*</span>}
+            {item.dietary?.includes('protein') && <span class="tag tag--amber">High Protein Option</span>}
+            {item.spiceCustomizable && <span class="tag tag--peri">Choose Your Heat</span>}
+          </div>
+
+          <!-- Structured Allergen Breakdown -->
+          <div class="allergen-shield">
+            <div class="allergen-shield__row">
+              <span class="allergen-shield__label">Contains (Recipe)</span>
+              <div class="allergen-shield__vals">
+                {
+                  isAllergenNone ? (
+                    <span class="tag tag--vegan">{itemAllergens.contains}</span>
+                  ) : isAllergenVariable ? (
+                    <span class="tag tag--amber">{itemAllergens.contains}</span>
+                  ) : (
+                    allergenTagList.map((t) => <span class="tag tag--peri">{t}</span>)
+                  )
+                }
+              </div>
+            </div>
+            <div class="allergen-shield__row">
+              <span class="allergen-shield__label">May Contain / Notes</span>
+              <p class="allergen-shield__trace">
+                {itemAllergens.mayContain}. <a href="/allergen-menu/">Open Full Allergen Matrix &rarr;</a>
+              </p>
+            </div>
+          </div>
+
+          {isChickenDish && (
+            <div class="callout callout--halal" style="padding: 14px 16px;">
+              <strong style="display: block; margin-bottom: 4px; font-size: 13.5px;">Halal Chicken</strong>
+              <p style="font-size: 13px; color: var(--ink-secondary);">
+                Only selected UK branches serve halal chicken.{' '}
+                <a href="/is-nandos-halal/" style="font-weight: 700; text-decoration: underline;">Is Nando&apos;s halal?</a>
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {guide && <ItemGuide copy={guide} name={item.name} toc />}
+
+      <!-- Recommended Pairings -->
+      {
+        pairings.length > 0 && (
+          <div>
+            <div class="section-header" style="margin-bottom: 16px;">
+              <div>
+                <h2 class="section-header__title" style="font-size: 25px;">Goes Well With {item.name}</h2>
+                <p class="section-header__desc">Sides, dips and drinks to round out the meal.</p>
+              </div>
+            </div>
+            <div class="menu-grid">
+              {pairings.map((p) => (
+                <MenuCard item={p} categoryLabel="Recommended Pairing" />
+              ))}
+            </div>
+          </div>
+        )
+      }
+
+      <!-- More Items in Same Category -->
+      {
+        siblings.length > 0 && (
+          <div>
+            <div class="section-header" style="margin-bottom: 16px;">
+              <div>
+                <h2 class="section-header__title" style="font-size: 25px;">More from {category.title}</h2>
+              </div>
+              <a href={category.route} class="btn btn--outline">View {category.title} &rarr;</a>
+            </div>
+            <div class="menu-grid">
+              {siblings.map((s) => (
+                <MenuCard item={s} categoryLabel={category.title} />
+              ))}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+<script is:inline slot="scripts">
+  (() => {
+    const recentEl = document.querySelector('[data-recent-entry]');
+    if (recentEl && window.trackNandosRecent) {
+      try {
+        window.trackNandosRecent(JSON.parse(recentEl.getAttribute('data-recent-entry') || '{}'));
+      } catch {}
+    }
+
+    // Daily-intake gauge (2,000 kcal reference)
+    const arcEl = document.querySelector('[data-gauge-arc]');
+    const pctEl = document.querySelector('[data-gauge-pct]');
+    function updateCalorieGauge(kcal) {
+      if (!arcEl || !pctEl) return;
+      const circ = Number(arcEl.getAttribute('data-circ') || '326.73');
+      const pct = Math.min(100, Math.round((kcal / 2000) * 100));
+      arcEl.style.strokeDashoffset = String((circ * (1 - pct / 100)).toFixed(2));
+      pctEl.textContent = `${pct}%`;
+    }
+
+    // Portion & Size Explorer (syncs live cards and gauge)
+    const wrap = document.querySelector('[data-size-selector]');
+    if (wrap) {
+      const buttons = wrap.querySelectorAll('[data-size-btn]');
+      const elPrice = document.querySelector('[data-live-price]');
+      const elCal = document.querySelector('[data-live-cal]');
+      const elPct = document.querySelector('[data-live-pct]');
+      const elProtein = document.querySelector('[data-live-protein]');
+      const elNoteWrap = document.querySelector('[data-live-note]');
+      const elNoteSpan = elNoteWrap?.querySelector('span');
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          buttons.forEach((b) => {
+            b.classList.remove('is-active');
+            b.setAttribute('aria-pressed', 'false');
+          });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-pressed', 'true');
+
+          const price = btn.getAttribute('data-size-price') || '';
+          const cal = btn.getAttribute('data-size-cal') || '';
+          const calNum = Number(btn.getAttribute('data-size-cal-num') || '0');
+          const protein = btn.getAttribute('data-size-protein') || '';
+          const note = btn.getAttribute('data-size-note') || '';
+
+          if (elPrice) elPrice.textContent = price;
+          if (elCal) elCal.textContent = cal;
+          if (elProtein && protein) elProtein.textContent = protein;
+          if (elPct && calNum > 0) elPct.textContent = `${Math.min(100, Math.round((calNum / 2000) * 100))}%`;
+          if (elNoteWrap && elNoteSpan) {
+            elNoteSpan.textContent = note;
+            elNoteWrap.hidden = !note;
+          }
+
+          if (calNum > 0) updateCalorieGauge(calNum);
+        });
+      });
+    }
+  })();
+</script>
+</BaseLayout>
+
+<style>
+  /* ===== Cinematic Full-Bleed Hero ===== */
+  .item-cinema {
+    position: relative;
+    overflow: hidden;
+    color: var(--ink-on-dark);
+    padding-block: 0;
+    min-height: clamp(420px, 52vh, 580px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .item-cinema__backdrop {
+    position: absolute;
+    inset: -20px;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: blur(28px) saturate(1.4) brightness(0.35);
+    transform: scale(1.15);
+    z-index: 0;
+  }
+
+  .item-cinema__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      linear-gradient(145deg, rgba(17, 17, 17, 0.92) 0%, rgba(25, 16, 18, 0.82) 40%, rgba(52, 7, 17, 0.72) 100%),
+      radial-gradient(ellipse at 30% 80%, rgba(200, 16, 46, 0.22) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(244, 163, 0, 0.12) 0%, transparent 50%);
+  }
+
+  .item-cinema__flame-stripe {
+    position: relative;
+    z-index: 3;
+    height: 3px;
+    background: linear-gradient(90deg, var(--brand-peri), var(--accent-amber), var(--brand-peri));
+    background-size: 200% 100%;
+    animation: cinemaFlameFlow 4s ease-in-out infinite;
+  }
+
+  .item-cinema__flame-stripe--bottom {
+    margin-top: auto;
+  }
+
+  .item-cinema__inner {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: clamp(24px, 3vw, 40px);
+  }
+
+  .item-cinema__layout {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: clamp(28px, 4vw, 56px);
+    align-items: center;
+  }
+
+  /* --- Floating Dish Visual --- */
+  .item-cinema__visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .item-cinema__glow {
+    position: absolute;
+    inset: -30%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(200, 16, 46, 0.35) 0%, rgba(244, 163, 0, 0.1) 50%, transparent 72%);
+    pointer-events: none;
+    animation: heroWarmGlow 6s ease-in-out infinite alternate;
+    z-index: 0;
+  }
+
+  .item-cinema__plate {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    width: clamp(260px, 28vw, 380px);
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.3);
+    box-shadow:
+      0 28px 60px rgba(0, 0, 0, 0.6),
+      0 0 0 1px rgba(255, 255, 255, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    animation: cinemaPlateFloat 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+    transform-style: preserve-3d;
+  }
+
+  .item-cinema__plate::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.3);
+    pointer-events: none;
+  }
+
+  .item-cinema__plate img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    animation: heroPhotoBreath 10s ease-in-out infinite alternate;
+  }
+
+  /* --- Floating Price Tag --- */
+  .item-cinema__price-tag {
+    position: absolute;
+    bottom: -6px;
+    right: -10px;
+    z-index: 2;
+    padding: 8px 16px;
+    border-radius: var(--radius-md);
+    background: var(--brand-peri);
+    box-shadow: 0 8px 24px rgba(200, 16, 46, 0.5);
+    text-align: center;
+    animation: cinemaTagPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.4s both;
+  }
+
+  .item-cinema__price-tag span {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  .item-cinema__price-tag strong {
+    display: block;
+    font-size: 20px;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1.2;
+  }
+
+  /* --- Content Stack --- */
+  .item-cinema__content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    animation: heroFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  }
+
+  .item-cinema__eyebrow-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .item-cinema__kicker {
+    display: inline-block;
+    padding-bottom: 4px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #FFFFFF;
+    position: relative;
+  }
+
+  .item-cinema__kicker::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent-amber), transparent);
+    transform-origin: left;
+    animation: heroRuleGrow 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  }
+
+  .item-cinema__tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    background: rgba(244, 163, 0, 0.14);
+    border: 1px solid rgba(244, 163, 0, 0.35);
+    color: #FFFFFF;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .item-cinema__tag--dim {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #FFFFFF;
+  }
+
+  .item-cinema__title {
+    color: #FFFFFF;
+    font-size: clamp(30px, 4vw, 48px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    font-family: var(--font-display);
+    animation: heroFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+  }
+
+  .item-cinema__desc {
+    color: #FFFFFF;
+    font-size: clamp(14.5px, 1.3vw, 16.5px);
+    line-height: 1.55;
+    max-width: 54ch;
+    animation: heroFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+  }
+
+  .item-cinema__intro {
+    max-width: 62ch;
+  }
+  .item-cinema__intro :global(a) {
+    color: var(--accent-amber);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  .item-cinema__subnote {
+    font-size: 13px;
+    color: #FFFFFF;
+    line-height: 1.4;
+  }
+
+  /* --- Stats Ribbon --- */
+  .item-cinema__ribbon {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    animation: heroFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+  }
+
+  .item-cinema__stat {
+    flex: 1 1 0;
+    min-width: 100px;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .item-cinema__stat:first-child {
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
+  }
+
+  .item-cinema__stat:last-child {
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  }
+
+  .item-cinema__stat span {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-on-dark-muted);
+  }
+
+  .item-cinema__stat strong {
+    display: block;
+    margin-top: 3px;
+    font-size: 18px;
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+
+  .item-cinema__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    animation: heroFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+  }
+
+  /* --- Cinema Keyframes --- */
+  @keyframes cinemaFlameFlow {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes cinemaPlateFloat {
+    from {
+      opacity: 0;
+      transform: translateY(28px) scale(0.92) rotateX(8deg);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1) rotateX(0deg);
+    }
+  }
+
+  @keyframes cinemaTagPop {
+    from {
+      opacity: 0;
+      transform: scale(0.6) translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  /* --- Desktop/Tablet Responsive --- */
+  @media (max-width: 1024px) {
+    .item-cinema__layout {
+      grid-template-columns: 1fr;
+      gap: 24px;
+      text-align: center;
+    }
+
+    .item-cinema__visual {
+      order: -1;
+      justify-self: center;
+    }
+
+    .item-cinema__plate {
+      width: clamp(220px, 50vw, 300px);
+    }
+
+    .item-cinema__content {
+      align-items: center;
+    }
+
+    .item-cinema__eyebrow-row {
+      justify-content: center;
+    }
+
+    .item-cinema__desc {
+      text-align: center;
+    }
+
+    .item-cinema__ribbon {
+      justify-content: center;
+    }
+
+    .item-cinema__actions {
+      justify-content: center;
+    }
+  }
+
+  /* ===== Shared Layout Styles (kept from before) ===== */
+  .item-page-stack {
+    display: grid;
+    gap: 36px;
+  }
+
+  .item-page-stack > * {
+    min-width: 0;
+  }
+
+  .item-sizes-section {
+    display: grid;
+    gap: 16px;
+  }
+
+  .size-explorer {
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .size-explorer__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .size-explorer__head .section-header__title {
+    text-align: left;
+    padding-bottom: 0;
+    margin-inline: 0;
+  }
+
+  .size-explorer__head .section-header__title::after {
+    display: none;
+  }
+
+  .size-explorer__kicker {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-primary);
+  }
+
+  .size-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .size-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface-warm);
+    border: 1.5px solid var(--border-strong);
+    color: var(--ink-primary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .size-pill:hover {
+    border-color: var(--ink-primary);
+    color: var(--ink-primary);
+  }
+
+  .size-pill.is-active {
+    background: var(--brand-peri);
+    border-color: var(--brand-peri);
+    color: #FFFFFF;
+  }
+
+  .size-live-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .size-live-card {
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface-warm);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .size-live-card span {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .size-live-card strong {
+    display: block;
+    margin-top: 4px;
+    font-size: clamp(18px, 2vw, 22px);
+    color: var(--ink-primary);
+  }
+
+  .item-alt-note {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--ink-secondary);
+  }
+
+  .meal-saving {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    background: var(--ok-soft);
+    border: 1px solid var(--ok-border);
+    display: grid;
+    gap: 8px;
+  }
+
+  .meal-saving__title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ok);
+  }
+
+  .meal-saving ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 6px;
+  }
+
+  .meal-saving li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    font-size: 14.5px;
+    color: var(--ink-primary);
+  }
+
+  .meal-saving em {
+    font-style: normal;
+    font-weight: 800;
+    color: var(--ok);
+    white-space: nowrap;
+  }
+
+  .meal-saving small {
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+  }
+
+  .meal-saving small a {
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+
+
+
+
+
+
+
+  /* Bento Grid */
+  .item-bento-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .bento-card {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .bento-card__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .nutrition-dial-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    padding: 14px;
+    border-radius: var(--radius-md);
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .kcal-dial {
+    position: relative;
+    width: 124px;
+    height: 124px;
+    flex-shrink: 0;
+  }
+
+  .kcal-dial svg {
+    transform: rotate(-90deg);
+  }
+
+  .kcal-dial__bg {
+    fill: none;
+    stroke: var(--border-subtle);
+    stroke-width: 9;
+  }
+
+  .kcal-dial__arc {
+    fill: none;
+    stroke: url(#periGaugeGrad);
+    stroke-width: 9;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.35s ease;
+  }
+
+  .kcal-dial__center {
+    position: absolute;
+    inset: 0;
+    padding-inline: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .kcal-dial__center strong {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ink-primary);
+    line-height: 1;
+  }
+
+  .kcal-dial__center span {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink-muted);
+    margin-top: 3px;
+  }
+
+  .item-sizes-section .data-table td:nth-child(2),
+  .item-sizes-section .data-table td:nth-child(3) {
+    white-space: nowrap;
+  }
+
+  .nutrition-summary-stats {
+    flex: 1;
+    min-width: 180px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .dual-energy-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 24px;
+  }
+
+  .dual-energy-row span {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .dual-energy-row strong {
+    font-size: 17px;
+    color: var(--ink-primary);
+  }
+
+  .efficiency-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .eff-pill {
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--diet-vegan-bg);
+    color: var(--ink-primary);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .eff-pill--amber {
+    background: var(--accent-amber-soft);
+    color: var(--ink-primary);
+  }
+
+  .allergen-shield {
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface-warm);
+    border: 1px solid var(--border-subtle);
+    display: grid;
+    gap: 12px;
+  }
+
+  .allergen-shield__row {
+    display: grid;
+    gap: 6px;
+  }
+
+  .allergen-shield__label {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+  }
+
+  .allergen-shield__vals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .allergen-shield__trace {
+    font-size: 13px;
+    color: var(--ink-secondary);
+  }
+
+  .allergen-shield__trace a {
+    color: var(--ink-primary);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  .item-macros-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .m-tile {
+    padding: 10px 6px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface-warm);
+    border: 1px solid var(--border-subtle);
+    text-align: center;
+  }
+
+  .m-tile span {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .m-tile strong {
+    font-size: 15px;
+    color: var(--ink-primary);
+  }
+
+  .split-bar {
+    height: 10px;
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    display: flex;
+    gap: 2px;
+  }
+
+
+  @media (max-width: 520px) {
+
+    .item-cinema__ribbon {
+      flex-direction: column;
+    }
+
+    .item-cinema__stat:first-child {
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+    }
+
+    .item-cinema__stat:last-child {
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+    }
+
+    .size-live-metrics {
+      grid-template-columns: 1fr 1fr;
+    }
+    .item-macros-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+  }
+</style>

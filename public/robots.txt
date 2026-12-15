@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nandosmenue.co.uk/sitemap-index.xml

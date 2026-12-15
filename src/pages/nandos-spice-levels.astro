@@ -1,0 +1,344 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GuideHero from '../components/GuideHero.astro';
+import CategoryGuide from '../components/CategoryGuide.astro';
+import RevealScript from '../components/RevealScript.astro';
+import { MENU_ITEMS, getItemById, type MenuItem } from '../data/menu';
+import { SPICE_COPY } from '../data/guide-copy/spice';
+import { SITE_INFO } from '../data/site';
+
+// Only the six levels Nando's lists on its official PERi-ometer, in the order it lists them.
+// No Scoville numbers: Nando's does not publish any.
+const LEVELS = [
+  {
+    id: 'plain',
+    name: 'Plain...ish',
+    heat: 'No added heat',
+    bars: 0,
+    color: 'var(--heat-plain)',
+    text: 'The bottom of the scale. No chilli is basted on, but the chicken has still been marinated, so it is not completely plain. Pick this for children or anyone who wants no spice at all.',
+  },
+  {
+    id: 'lemon-herb',
+    name: 'Lemon & Herb',
+    heat: 'Mild',
+    bars: 1,
+    color: 'var(--heat-lemon)',
+    text: 'Mostly lemon and herb flavour with very little chilli. A good first choice if you want taste without heat.',
+  },
+  {
+    id: 'peri-tamer',
+    name: 'PERi-Tamer',
+    heat: 'Not published',
+    bars: null,
+    color: 'var(--accent-amber-dark)',
+    text: 'Nando’s calls it its secret spice and does not say what is in it or how hot it is. It is listed after Lemon & Herb and before Medium. If you are unsure, ask the staff before you order.',
+  },
+  {
+    id: 'medium',
+    name: 'Medium',
+    heat: 'Middle',
+    bars: 2,
+    color: 'var(--heat-medium)',
+    text: 'The middle of the scale: a noticeable chilli kick that most people can handle. If you have never had Nando’s before and like some spice, start here.',
+  },
+  {
+    id: 'hot',
+    name: 'Hot',
+    heat: 'Hot',
+    bars: 3,
+    color: 'var(--heat-hot)',
+    text: 'Clear chilli heat that builds as you eat. Order it if Medium feels too safe.',
+  },
+  {
+    id: 'extra-hot',
+    name: 'Extra Hot',
+    heat: 'Hottest standard level',
+    bars: 4,
+    color: 'var(--heat-extra)',
+    text: 'The top of the everyday PERi-ometer. Strong, lasting heat for people who already eat very spicy food.',
+  },
+];
+
+const spiceDishCount = MENU_ITEMS.filter((i) => i.spiceCustomizable).length;
+
+const heroDishes = ['quarter-chicken', 'half-chicken', 'chicken-butterfly', '10-chicken-wings', 'wings-roulette']
+  .map((id) => getItemById(id))
+  .filter((i): i is MenuItem => Boolean(i));
+
+const pageUrl = new URL('/nandos-spice-levels/', SITE_INFO.domain).toString();
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: "Nando's Spice Levels Explained: The PERi-ometer from Plain...ish to Extra Hot",
+  description:
+    "All six Nando's UK spice levels in order, from Plain...ish to Extra Hot, what each one is like and how to pick the right heat.",
+  url: pageUrl,
+  mainEntityOfPage: pageUrl,
+  inLanguage: 'en-GB',
+  author: { '@type': 'Organization', name: SITE_INFO.brandName, url: `${SITE_INFO.domain}/` },
+  publisher: { '@type': 'Organization', name: SITE_INFO.brandName, url: `${SITE_INFO.domain}/` },
+};
+---
+
+<BaseLayout
+  title="Nando's Spice Levels Explained in Our 2026 Guide"
+  description="All 6 Nando's UK spice levels in order from Plain to Extra Hot. Learn how each one tastes and which is the hottest plus how to choose your heat."
+  canonicalPath="/nandos-spice-levels/"
+>
+  <script type="application/ld+json" set:html={JSON.stringify(articleLd)} />
+  <RevealScript />
+
+  <GuideHero
+    crumb="Spice Levels"
+    kicker="PERi-ometer guide"
+    title="Nando's Spice Levels"
+    accent="Mildest to Hottest 2026"
+    intro={SPICE_COPY.intro}
+    actions={[
+      { href: '#sl-scale', label: 'See the PERi-ometer' },
+      { href: '#cat-guide', label: 'Every level explained' },
+    ]}
+    facts={[
+      { n: '6', label: 'levels on the PERi-ometer' },
+      { n: String(spiceDishCount), label: 'dishes with a spice choice' },
+      { n: '0', label: 'official Scoville figures' },
+    ]}
+    ticketTitle="Try the heat on"
+    ticketNote="Same price in any spice level. Each dish on its own at a branch outside London."
+    dishes={heroDishes}
+    watermark="PERi-OMETER"
+    tone="red"
+  />
+
+  <section class="page-section">
+    <div class="container sl-wrap">
+      <!-- Quick answer: the scale -->
+      <div class="panel sl-scale" id="sl-scale" aria-label="Nando's PERi-ometer from mildest to hottest">
+        <div class="sl-scale__head">
+          <h2>Nando's PERi-ometer at a Glance</h2>
+          <span class="sl-scale__dir">Mildest &rarr; Hottest</span>
+        </div>
+        <ol class="sl-scale__list">
+          {
+            LEVELS.map((lv) => (
+              <li class="sl-step" style={`--lv: ${lv.color}`}>
+                <span class="sl-step__name">{lv.name}</span>
+                <span class="sl-step__bars" aria-hidden="true">
+                  {lv.bars === null
+                    ? <span class="sl-step__q">?</span>
+                    : Array.from({ length: 4 }).map((_, i) => <i class:list={{ on: i < (lv.bars ?? 0) }} />)}
+                </span>
+                <span class="sl-step__heat">{lv.heat}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="sl-note">
+          Order as listed by Nando&apos;s. Heat bars compare levels with each other; Nando&apos;s publishes no Scoville
+          numbers.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <CategoryGuide
+    copy={SPICE_COPY}
+    items={MENU_ITEMS}
+    allItems={MENU_ITEMS}
+    kicker="Spice guide"
+    faqTitle="Nando's Spice Level FAQs"
+    actions={[
+      { href: '/peri-peri-chicken/', label: 'Chicken menu with prices' },
+      { href: '/sauces/', label: 'Sauces and bottles' },
+    ]}
+  />
+</BaseLayout>
+
+<style>
+  .sl-wrap {
+    display: grid;
+    gap: 28px;
+    max-width: 880px;
+  }
+
+  .sl-scale {
+    padding: clamp(18px, 3vw, 26px);
+    display: grid;
+    gap: 14px;
+  }
+
+  .sl-scale__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .sl-scale__head h2 {
+    font-size: 20px;
+    margin: 0;
+  }
+
+  .sl-scale__dir {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .sl-scale__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .sl-step {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 10px;
+    border-radius: var(--radius-md, 12px);
+    border: 1px solid var(--border-subtle);
+    border-top: 4px solid var(--lv);
+    background: var(--bg-surface);
+  }
+
+  .sl-step__name {
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--ink-primary);
+  }
+
+  .sl-step__bars {
+    display: flex;
+    gap: 3px;
+    height: 8px;
+    align-items: center;
+  }
+
+  .sl-step__bars i {
+    flex: 1;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--border-subtle);
+  }
+
+  .sl-step__bars i.on {
+    background: var(--lv);
+  }
+
+  .sl-step__q {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink-muted);
+    line-height: 8px;
+  }
+
+  .sl-step__heat {
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+
+  .sl-note {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+
+  .sl-article {
+    padding: clamp(20px, 3vw, 32px);
+    display: grid;
+    gap: 26px;
+  }
+
+  .sl-article h2 {
+    font-size: 22px;
+    margin: 0 0 10px;
+  }
+
+  .sl-article p,
+  .sl-article li {
+    color: var(--ink-secondary);
+    line-height: 1.65;
+  }
+
+  .sl-article p {
+    margin: 0 0 10px;
+  }
+
+  .sl-article a {
+    color: var(--brand-peri);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .sl-levels {
+    display: grid;
+    gap: 12px;
+  }
+
+  .sl-level {
+    padding: 12px 16px;
+    border-left: 4px solid var(--lv);
+    background: var(--bg-surface-warm);
+    border-radius: 0 10px 10px 0;
+  }
+
+  .sl-level h3 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+
+  .sl-level h3 span {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .sl-level p {
+    margin: 0;
+  }
+
+  .sl-tips {
+    margin: 0 0 12px;
+    padding-left: 20px;
+    display: grid;
+    gap: 8px;
+  }
+
+  .sl-source {
+    font-size: 13px;
+    color: var(--ink-muted) !important;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 14px;
+  }
+
+  .sl-faq-title {
+    font-size: 24px;
+    margin: 0 0 14px;
+  }
+
+  @media (max-width: 760px) {
+    .sl-scale__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 420px) {
+    .sl-scale__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

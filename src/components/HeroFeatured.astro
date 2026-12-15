@@ -1,0 +1,38 @@
+---
+// Featured image shown in a page hero (same file used for social sharing).
+interface Props {
+  image: { src: string; alt: string; width: number; height: number };
+}
+const { image } = Astro.props;
+---
+
+<figure class="hero-featured">
+  <img
+    src={image.src}
+    alt={image.alt}
+    width={image.width}
+    height={image.height}
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+  />
+</figure>
+
+<style>
+  .hero-featured {
+    margin: 0;
+    width: 100%;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--border-dark);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    background: var(--bg-charcoal-soft);
+  }
+
+  .hero-featured img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1200 / 630;
+  }
+</style>

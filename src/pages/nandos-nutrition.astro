@@ -1,0 +1,726 @@
+---
+import FEATURED from '../data/featured.json';
+import HeroFeatured from '../components/HeroFeatured.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { MENU_ITEMS, MENU_CATEGORIES, getItemRoute, type MenuItem } from '../data/menu';
+import { ALLERGEN_CATALOG, extractItemAllergenMeta, getItemMacros } from '../data/categoryTools';
+
+// ---------- Meal Finder data (1 main + up to 2 regular sides) ----------
+const MAIN_CATS = ['chicken', 'burgers', 'salads', 'veggie'];
+const REGULAR_SIDE_MAX = 4.25; // regular sides on this site's price list cost up to £4.25
+
+const diet = (i: MenuItem) => (i.dietary?.includes('vegan') ? 2 : i.dietary?.includes('veg') ? 1 : 0);
+const compact = (i: MenuItem) => {
+  const m = getItemMacros(i);
+  const alg = extractItemAllergenMeta(i);
+  return {
+    n: i.name,
+    u: getItemRoute(i),
+    p: i.priceNum,
+    k: i.calories,
+    pr: m ? m.protein : null,
+    d: diet(i),
+    a: alg.isUnknown ? ['?'] : alg.keys,
+  };
+};
+const mealPrice = (i: MenuItem, n: number) =>
+  i.sizes?.find((s) => new RegExp(`With ${n} Regular Sides?`, 'i').test(s.label))?.priceNum ?? null;
+
+const finderMains = MENU_ITEMS.filter((i) => MAIN_CATS.includes(i.categoryId) && !i.regional && i.priceNum > 0 && i.calories > 0).map(
+  (i) => ({ ...compact(i), m1: mealPrice(i, 1), m2: mealPrice(i, 2) })
+);
+const finderSides = MENU_ITEMS.filter(
+  (i) => i.categoryId === 'sides' && !i.regional && i.priceNum > 0 && i.priceNum <= REGULAR_SIDE_MAX
+).map(compact);
+const usedAllergens = new Set([...finderMains, ...finderSides].flatMap((x) => x.a));
+const allergenOptions = ALLERGEN_CATALOG.filter((a) => usedAllergens.has(a.key)).map(({ key, label }) => ({ key, label }));
+const finderPayload = JSON.stringify({ mains: finderMains, sides: finderSides });
+
+// ---------- Nutrition table ----------
+const catTitle = Object.fromEntries(MENU_CATEGORIES.map((c) => [c.id, c.shortTitle]));
+const rows = MENU_ITEMS.filter((i) => !i.regional).map((i) => ({ item: i, m: getItemMacros(i), cat: catTitle[i.categoryId] || i.categoryId }));
+const tableCats = MENU_CATEGORIES.filter((c) => rows.some((r) => r.item.categoryId === c.id));
+const withMacros = rows.filter((r) => r.m).length;
+const fmt = (v: number | undefined | null) => (v == null ? '—' : String(v));
+---
+
+<BaseLayout
+  title="Nando's Nutrition UK for Calories and Protein"
+  description={`See Nando's nutrition for ${rows.length} UK menu items in one sortable table. Compare calories and protein for each dish and plan a meal with our meal finder.`}
+  featured={FEATURED['nandos-nutrition']}
+  canonicalPath="/nandos-nutrition/"
+>
+  <section class="page-hero page-hero--media">
+    <div class="container">
+      <div class="page-hero__text">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span>/</span>
+          <span>Nando&apos;s Nutrition</span>
+        </nav>
+        <h1>Nando&apos;s Nutrition</h1>
+        <p class="page-hero__lead">Find a meal that fits your budget, calories and protein, or check every dish in the nutrition table.</p>
+      </div>
+      <HeroFeatured image={FEATURED['nandos-nutrition']} />
+    </div>
+  </section>
+
+  <section class="page-section">
+    <div class="container nu-wrap">
+      <!-- Meal Finder -->
+      <div class="mf" id="meal-finder" data-finder={finderPayload}>
+        <div class="mf-head">
+          <h2>Meal Finder</h2>
+          <span>1 main + up to 2 regular sides</span>
+        </div>
+
+        <form class="mf-controls" id="mf-form" onsubmit="return false">
+          <label class="mf-range">
+            <span>Budget <output id="mf-budget-out">£15</output></span>
+            <input type="range" id="mf-budget" min="6" max="30" step="0.5" value="15" />
+          </label>
+          <label class="mf-range">
+            <span>Max calories <output id="mf-kcal-out">900 kcal</output></span>
+            <input type="range" id="mf-kcal" min="300" max="1600" step="50" value="900" />
+          </label>
+          <label class="mf-range">
+            <span>Min protein <output id="mf-protein-out">30g</output></span>
+            <input type="range" id="mf-protein" min="0" max="90" step="5" value="30" />
+          </label>
+
+          <div class="mf-row">
+            <div class="mf-seg" role="group" aria-label="Diet">
+              <button type="button" data-diet="0" class="is-on">Any</button>
+              <button type="button" data-diet="1">Vegetarian</button>
+              <button type="button" data-diet="2">Vegan</button>
+            </div>
+            <label class="mf-select">
+              <span>Sort by</span>
+              <select id="mf-sort">
+                <option value="protein">Most protein</option>
+                <option value="kcal">Fewest calories</option>
+                <option value="price">Lowest price</option>
+              </select>
+            </label>
+          </div>
+
+          {allergenOptions.length > 0 && (
+            <div class="mf-allergens" role="group" aria-label="Allergens to avoid">
+              <span>Avoid:</span>
+              {allergenOptions.map((a) => (
+                <label class="mf-chip"><input type="checkbox" value={a.key} />{a.label.replace(/^No /, '')}</label>
+              ))}
+            </div>
+          )}
+        </form>
+
+        <p class="mf-count" id="mf-count" aria-live="polite"></p>
+        <ol class="mf-results" id="mf-results"></ol>
+        <p class="mf-foot">Meal prices use the dish&apos;s &quot;with sides&quot; price where listed. Allergen filter is a guide only: kitchens share grills and fryers.</p>
+      </div>
+
+      <!-- Nutrition table -->
+      <div class="nt" id="nutrition-table">
+        <div class="nt-head">
+          <h2>Nando&apos;s Nutrition Table</h2>
+          <p>Per standard portion. {withMacros} of {rows.length} items have full macros listed; the rest show calories only.</p>
+        </div>
+
+        <div class="nt-tools">
+          <input type="search" id="nt-search" placeholder="Search dishes…" aria-label="Search dishes" />
+          <select id="nt-cat" aria-label="Filter by category">
+            <option value="">All categories</option>
+            {tableCats.map((c) => <option value={c.id}>{c.shortTitle}</option>)}
+          </select>
+        </div>
+
+        <div class="data-table-wrap nt-scroll">
+          <table class="nt-table">
+            <thead>
+              <tr>
+                <th data-sort="name" data-type="text">Dish</th>
+                <th data-sort="kcal">Calories</th>
+                <th data-sort="protein">Protein</th>
+                <th data-sort="carbs">Carbs</th>
+                <th data-sort="fat">Fat</th>
+                <th data-sort="fibre">Fibre</th>
+                <th data-sort="salt">Salt</th>
+                <th data-sort="price">Price</th>
+              </tr>
+            </thead>
+            <tbody id="nt-body">
+              {
+                rows.map(({ item, m, cat }) => (
+                  <tr
+                    data-cat={item.categoryId}
+                    data-name={item.name.toLowerCase()}
+                    data-kcal={item.calories}
+                    data-protein={m?.protein ?? -1}
+                    data-carbs={m?.carbs ?? -1}
+                    data-fat={m?.fat ?? -1}
+                    data-fibre={m?.fibre ?? -1}
+                    data-salt={m?.salt ?? -1}
+                    data-price={item.priceNum || -1}
+                  >
+                    <td>
+                      <a href={getItemRoute(item)}>{item.name}</a>
+                      <small>{cat}</small>
+                    </td>
+                    <td class="num strong">{item.calories}</td>
+                    <td class="num">{m ? `${m.protein}g` : '—'}</td>
+                    <td class="num">{m ? `${m.carbs}g` : '—'}</td>
+                    <td class="num">{m ? `${m.fat}g` : '—'}</td>
+                    <td class="num">{m ? `${fmt(m.fibre)}g` : '—'}</td>
+                    <td class="num">{m ? `${fmt(m.salt)}g` : '—'}</td>
+                    <td class="num">{item.priceNum > 0 ? `£${item.priceNum.toFixed(2)}` : '—'}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="nt-foot">
+          Figures are this guide&apos;s menu data, not Nando&apos;s official tables. For allergies and exact values use the official guide at
+          <a href="https://www.nandos.co.uk" target="_blank" rel="noopener noreferrer">nandos.co.uk</a>. Build a custom tray in the
+          <a href="/nutrition-calculator/">Calorie Calculator</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // ---------- Meal Finder ----------
+  type Dish = { n: string; u: string; p: number; k: number; pr: number | null; d: number; a: string[] };
+  type Main = Dish & { m1: number | null; m2: number | null };
+
+  const root = document.getElementById('meal-finder');
+  if (root) {
+    const { mains, sides } = JSON.parse(root.dataset.finder || '{}') as { mains: Main[]; sides: Dish[] };
+    const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+    const budget = $('mf-budget');
+    const kcal = $('mf-kcal');
+    const protein = $('mf-protein');
+    const sort = document.getElementById('mf-sort') as HTMLSelectElement;
+    const results = document.getElementById('mf-results')!;
+    const count = document.getElementById('mf-count')!;
+    let dietMin = 0;
+
+    type Combo = { main: Main; sides: Dish[]; price: number; kcal: number; protein: number; partial: boolean; meal: boolean };
+    const combos: Combo[] = [];
+    for (const main of mains) {
+      const sets: Dish[][] = [[]];
+      sides.forEach((s, i) => {
+        sets.push([s]);
+        for (let j = i + 1; j < sides.length; j++) sets.push([s, sides[j]]);
+      });
+      for (const set of sets) {
+        const parts = [main, ...set];
+        const separate = parts.reduce((t, x) => t + x.p, 0);
+        const deal = set.length === 1 ? main.m1 : set.length === 2 ? main.m2 : null;
+        const price = deal && deal < separate ? deal : separate;
+        combos.push({
+          main,
+          sides: set,
+          price: Math.round(price * 100) / 100,
+          kcal: parts.reduce((t, x) => t + x.k, 0),
+          protein: Math.round(parts.reduce((t, x) => t + (x.pr ?? 0), 0) * 10) / 10,
+          partial: parts.some((x) => x.pr == null),
+          meal: Boolean(deal && deal < separate),
+        });
+      }
+    }
+
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+    const render = () => {
+      const maxP = Number(budget.value);
+      const maxK = Number(kcal.value);
+      const minPr = Number(protein.value);
+      const avoid = [...root.querySelectorAll<HTMLInputElement>('.mf-allergens input:checked')].map((i) => i.value);
+      $('mf-budget-out' as string).textContent = `£${maxP % 1 ? maxP.toFixed(2) : maxP}`;
+      $('mf-kcal-out' as string).textContent = `${maxK} kcal`;
+      $('mf-protein-out' as string).textContent = `${minPr}g`;
+
+      const ok = combos.filter((c) => {
+        if (c.price > maxP || c.kcal > maxK || c.protein < minPr) return false;
+        const parts = [c.main, ...c.sides];
+        if (parts.some((x) => x.d < dietMin)) return false;
+        if (avoid.length && parts.some((x) => x.a.includes('?') || x.a.some((a) => avoid.includes(a)))) return false;
+        return true;
+      });
+      const key = sort.value;
+      ok.sort((a, b) =>
+        key === 'kcal' ? a.kcal - b.kcal || b.protein - a.protein : key === 'price' ? a.price - b.price || b.protein - a.protein : b.protein - a.protein || a.kcal - b.kcal
+      );
+      // Variety: at most 2 results per main dish
+      const perMain = new Map<string, number>();
+      const top: Combo[] = [];
+      for (const c of ok) {
+        const n = perMain.get(c.main.n) || 0;
+        if (n >= 2) continue;
+        perMain.set(c.main.n, n + 1);
+        top.push(c);
+        if (top.length === 9) break;
+      }
+
+      count.textContent = ok.length ? `${ok.length} meals match · showing ${top.length}` : '';
+      results.innerHTML = top.length
+        ? top
+            .map(
+              (c) => `<li class="mf-card">
+                <div class="mf-card__dish">
+                  <a href="${c.main.u}">${esc(c.main.n)}</a>
+                  ${c.sides.map((s) => `<span>+ <a href="${s.u}">${esc(s.n)}</a></span>`).join('')}
+                </div>
+                <dl class="mf-card__stats">
+                  <div><dt>Price</dt><dd>£${c.price.toFixed(2)}${c.meal ? '<em>meal</em>' : ''}</dd></div>
+                  <div><dt>Calories</dt><dd>${c.kcal}</dd></div>
+                  <div><dt>Protein</dt><dd>${c.protein}g${c.partial ? '+' : ''}</dd></div>
+                </dl>
+              </li>`
+            )
+            .join('')
+        : `<li class="mf-empty">No meal fits all of these. Try a higher budget or calorie limit, or lower the protein.</li>`;
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-diet]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        dietMin = Number(btn.dataset.diet);
+        root.querySelectorAll('[data-diet]').forEach((b) => b.classList.toggle('is-on', b === btn));
+        render();
+      })
+    );
+    root.querySelector('#mf-form')!.addEventListener('input', render);
+    render();
+  }
+
+  // ---------- Nutrition table: search, category filter, sort ----------
+  const body = document.getElementById('nt-body');
+  if (body) {
+    const rows = [...body.querySelectorAll<HTMLTableRowElement>('tr')];
+    const search = document.getElementById('nt-search') as HTMLInputElement;
+    const cat = document.getElementById('nt-cat') as HTMLSelectElement;
+    const filter = () => {
+      const q = search.value.trim().toLowerCase();
+      rows.forEach((r) => {
+        r.hidden = Boolean((q && !r.dataset.name!.includes(q)) || (cat.value && r.dataset.cat !== cat.value));
+      });
+    };
+    search.addEventListener('input', filter);
+    cat.addEventListener('change', filter);
+
+    let current = '';
+    let dir = 1;
+    document.querySelectorAll<HTMLTableCellElement>('.nt-table th[data-sort]').forEach((th) =>
+      th.addEventListener('click', () => {
+        const key = th.dataset.sort!;
+        dir = current === key ? -dir : th.dataset.type === 'text' ? 1 : -1;
+        current = key;
+        document.querySelectorAll('.nt-table th').forEach((h) => h.removeAttribute('aria-sort'));
+        th.setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
+        const val = (r: HTMLTableRowElement) => (key === 'name' ? r.dataset.name! : Number(r.dataset[key]));
+        rows
+          .sort((a, b) => {
+            const va = val(a);
+            const vb = val(b);
+            if (typeof va === 'string') return va.localeCompare(vb as string) * dir;
+            // Missing values (-1) always go last
+            if (va < 0 || (vb as number) < 0) return va < 0 ? 1 : -1;
+            return (va - (vb as number)) * dir;
+          })
+          .forEach((r) => body.appendChild(r));
+      })
+    );
+  }
+</script>
+
+<style>
+  .nu-wrap {
+    display: grid;
+    gap: 36px;
+  }
+
+  /* Meal Finder */
+  .mf {
+    background: var(--bg-charcoal);
+    color: var(--ink-on-dark);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    display: grid;
+    gap: 18px;
+  }
+
+  .mf-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .mf-head h2 {
+    font-size: 24px;
+    color: #fff;
+  }
+
+  .mf-head span {
+    font-size: 13px;
+    color: var(--ink-on-dark-muted);
+  }
+
+  .mf-controls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 22px;
+  }
+
+  .mf-range {
+    display: grid;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-on-dark-muted);
+  }
+
+  .mf-range > span {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .mf-range output {
+    color: #fff;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mf-range input {
+    accent-color: var(--accent-amber);
+    width: 100%;
+  }
+
+  .mf-row {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .mf-seg {
+    display: inline-flex;
+    background: var(--bg-charcoal-soft);
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-pill);
+    padding: 3px;
+  }
+
+  .mf-seg button {
+    border: 0;
+    background: transparent;
+    color: var(--ink-on-dark-muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+  }
+
+  .mf-seg button.is-on {
+    background: var(--accent-amber);
+    color: var(--ink-primary);
+  }
+
+  .mf-select {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-on-dark-muted);
+  }
+
+  .mf-select select {
+    font: inherit;
+    font-size: 13px;
+    background: var(--bg-charcoal-soft);
+    color: #fff;
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+  }
+
+  .mf-allergens {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--ink-on-dark-muted);
+  }
+
+  .mf-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-pill);
+    padding: 4px 12px;
+    cursor: pointer;
+    color: #fff;
+  }
+
+  .mf-chip:has(input:checked) {
+    background: var(--brand-peri);
+    border-color: var(--brand-peri);
+  }
+
+  .mf-chip input {
+    accent-color: #fff;
+    margin: 0;
+  }
+
+  .mf-count {
+    font-size: 13px;
+    color: var(--ink-on-dark-muted);
+    margin: 0;
+  }
+
+  .mf-results {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .mf-results :global(.mf-card) {
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    display: grid;
+    gap: 12px;
+    align-content: space-between;
+  }
+
+  .mf-results :global(.mf-card__dish) {
+    display: grid;
+    gap: 3px;
+    font-size: 13px;
+    color: var(--ink-secondary);
+  }
+
+  .mf-results :global(.mf-card__dish > a) {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .mf-results :global(.mf-card__dish a) {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .mf-results :global(.mf-card__dish a:hover) {
+    text-decoration: underline;
+  }
+
+  .mf-results :global(.mf-card__stats) {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin: 0;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 10px;
+  }
+
+  .mf-results :global(.mf-card__stats dt) {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+  }
+
+  .mf-results :global(.mf-card__stats dd) {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mf-results :global(.mf-card__stats em) {
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 700;
+    margin-left: 4px;
+    padding: 1px 6px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-amber-soft);
+    color: var(--accent-amber-ink);
+    vertical-align: middle;
+  }
+
+  .mf-results :global(.mf-empty) {
+    grid-column: 1 / -1;
+    background: var(--bg-charcoal-soft);
+    border: 1px dashed var(--border-dark);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    font-size: 14px;
+    color: var(--ink-on-dark-muted);
+  }
+
+  .mf-foot {
+    font-size: 12px;
+    color: var(--ink-on-dark-muted);
+    margin: 0;
+  }
+
+  /* Nutrition table */
+  .nt {
+    display: grid;
+    gap: 14px;
+  }
+
+  .nt-head h2 {
+    font-size: 24px;
+  }
+
+  .nt-head p,
+  .nt-foot {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin: 4px 0 0;
+  }
+
+  .nt-foot a {
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+
+  .nt-tools {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .nt-tools input,
+  .nt-tools select {
+    font: inherit;
+    font-size: 14px;
+    padding: 9px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+  }
+
+  .nt-tools input {
+    flex: 1 1 240px;
+  }
+
+  .nt-scroll {
+    max-height: 640px;
+    overflow: auto;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+
+  .nt-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .nt-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--bg-charcoal);
+    color: #fff;
+    text-align: right;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 10px 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .nt-table th:first-child {
+    text-align: left;
+  }
+
+  .nt-table th::after {
+    content: '↕';
+    margin-left: 4px;
+    opacity: 0.35;
+  }
+
+  .nt-table th[aria-sort='ascending']::after {
+    content: '↑';
+    opacity: 1;
+  }
+
+  .nt-table th[aria-sort='descending']::after {
+    content: '↓';
+    opacity: 1;
+  }
+
+  .nt-table td {
+    padding: 9px 12px;
+    border-top: 1px solid var(--border-subtle);
+    vertical-align: middle;
+  }
+
+  .nt-table tbody tr:nth-child(even) {
+    background: var(--bg-canvas);
+  }
+
+  .nt-table td:first-child a {
+    font-weight: 600;
+    color: var(--ink-primary);
+    text-decoration: none;
+  }
+
+  .nt-table td:first-child a:hover {
+    text-decoration: underline;
+  }
+
+  .nt-table td small {
+    display: block;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+
+  .nt-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .nt-table .strong {
+    font-weight: 700;
+  }
+
+  @media (max-width: 900px) {
+    .mf-controls,
+    .mf-results {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .mf {
+      padding: 18px;
+    }
+
+    .mf-controls,
+    .mf-results {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

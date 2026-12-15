@@ -1,0 +1,214 @@
+---
+import { FOOTER_COLUMNS, FOOTER_MENU_LINKS, LEGAL_LINKS, SITE_INFO } from '../data/site';
+import BrandMark from './BrandMark.astro';
+---
+
+<footer class="site-footer no-print">
+  <div class="container site-footer__top">
+    <div class="footer-brand-col">
+      <a href="/" class="footer-logo" aria-label={`${SITE_INFO.brandName} home`}>
+        <BrandMark size={40} />
+        <strong>Nando&apos;s <span class="footer-logo__accent">Menu</span> UK</strong>
+      </a>
+      <p class="footer-about">
+        Independent guide to Nando&apos;s UK menu prices, calories and allergens. Not affiliated with Nando&apos;s.
+      </p>
+      <a class="footer-order" href={SITE_INFO.officialSite} target="_blank" rel="noopener noreferrer">
+        Order at nandos.co.uk &rarr;
+      </a>
+      <a class="footer-mail" href={`mailto:${SITE_INFO.email}`}>{SITE_INFO.email}</a>
+    </div>
+
+    <nav class="footer-links-col footer-menu-col" aria-label="Menu categories">
+      <h3 class="footer-col-title">Menu</h3>
+      <ul class="footer-list footer-list--two">
+        {FOOTER_MENU_LINKS.map((link) => (
+          <li><a href={link.href}>{link.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    {
+      FOOTER_COLUMNS.map((col) => (
+        <nav class="footer-links-col" aria-label={col.title}>
+          <h3 class="footer-col-title">{col.title}</h3>
+          <ul class="footer-list">
+            {col.links.map((link) => (
+              <li><a href={link.href}>{link.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
+  </div>
+
+  <div class="footer-bottom">
+    <div class="container footer-bottom__inner">
+      <p>
+        &copy; {SITE_INFO.year} {SITE_INFO.brandName} &middot; Nando&apos;s&reg; names and food photos &copy; Nando&apos;s Group
+      </p>
+      <nav class="footer-legal" aria-label="Legal">
+        {LEGAL_LINKS.map((link) => <a href={link.href}>{link.label}</a>)}
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--bg-charcoal);
+    color: var(--ink-on-dark);
+    margin-top: 48px;
+    border-top: 3px solid var(--brand-peri);
+  }
+
+  .site-footer__top {
+    padding-block: 48px 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 0.8fr);
+    gap: 40px;
+  }
+
+  /* Brand column */
+  .footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #FFFFFF;
+  }
+
+  .footer-logo strong {
+    font-family: var(--font-display);
+    font-size: 18px;
+    letter-spacing: -0.01em;
+  }
+  .footer-logo :global(svg) {
+    flex: none;
+    border-radius: 11px;
+  }
+  .footer-logo__accent {
+    color: var(--brand-peri-bright);
+  }
+
+  .footer-about {
+    margin-top: 14px;
+    color: var(--ink-on-dark-muted);
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 36ch;
+  }
+
+  .footer-order {
+    display: inline-flex;
+    margin-top: 18px;
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    background: var(--brand-peri);
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 700;
+    transition: filter 0.15s ease;
+  }
+
+  .footer-order:hover {
+    filter: brightness(1.1);
+  }
+
+  .footer-mail {
+    display: block;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--ink-on-dark-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .footer-mail:hover {
+    color: #FFFFFF;
+    text-decoration: underline;
+  }
+
+  /* Link columns */
+  .footer-col-title {
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .footer-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+
+  .footer-list--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+  }
+
+  .footer-list a {
+    font-size: 14px;
+    color: var(--ink-on-dark-muted);
+    transition: color 0.15s ease;
+  }
+
+  .footer-list a:hover {
+    color: #FFFFFF;
+  }
+
+  /* Bottom bar */
+  .footer-bottom {
+    border-top: 1px solid var(--border-dark);
+    padding-block: 18px;
+  }
+
+  .footer-bottom__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 24px;
+    font-size: 13px;
+    color: var(--ink-on-dark-muted);
+  }
+
+  .footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+
+  .footer-legal a:hover {
+    color: #FFFFFF;
+    text-decoration: underline;
+  }
+
+  @media (max-width: 1020px) {
+    .site-footer__top {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 36px 28px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .site-footer__top {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding-block: 40px 32px;
+    }
+    .footer-brand-col,
+    .footer-menu-col {
+      grid-column: 1 / -1;
+    }
+    .footer-bottom {
+      padding-bottom: 136px; /* keeps text clear of the fixed back-to-top button */
+    }
+    .footer-bottom__inner {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

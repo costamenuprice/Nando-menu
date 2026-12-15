@@ -1,0 +1,224 @@
+/* Home guide look (home page only). Category pages keep the shared guide.css style.
+   Chapters with a big outline number, alternating light and dark rows, arch photos
+   and round price stamps. */
+.hg--home {
+  background:
+    repeating-linear-gradient(135deg, rgba(211, 0, 26, 0.035) 0 2px, transparent 2px 22px),
+    var(--bg-surface-warm, #FFF8F0);
+}
+
+/* Chapter header with an outline number behind it */
+.hg--home .hg-part {
+  position: relative;
+}
+.hg--home .hg-part::before {
+  content: attr(data-no);
+  position: absolute;
+  top: -0.32em;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 0;
+  font-size: clamp(120px, 15vw, 200px);
+  font-weight: 900;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(211, 0, 26, 0.14);
+  pointer-events: none;
+}
+.hg--home .hg-part > * {
+  position: relative;
+  z-index: 1;
+}
+.hg--home .hg-head {
+  margin-bottom: 26px;
+}
+.hg--home .hg-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px;
+  background: var(--nandos-red);
+  font-size: 12px;
+  box-shadow: 0 8px 18px rgba(211, 0, 26, 0.25);
+}
+.hg--home .hg-kicker::before,
+.hg--home .hg-kicker::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+.hg--home .hg-head h2::after {
+  width: 96px;
+  height: 6px;
+  background: linear-gradient(90deg, var(--nandos-red) 0 50%, var(--nandos-black) 50% 100%);
+}
+
+.hg--home .hg-intro th {
+  background: var(--nandos-red);
+}
+
+/* Featured photo as a tilted print on a striped block */
+.hg--home .hg-featured::before {
+  inset: 22px -16px -16px 22px;
+  border-radius: 28px;
+  background: var(--nandos-red);
+  rotate: 2deg;
+}
+.hg--home .hg-featured img {
+  border: 10px solid #FFFFFF;
+  border-radius: 22px;
+  rotate: -1.5deg;
+}
+.hg--home .hg-featured figcaption {
+  margin-top: 30px;
+}
+
+/* Rows: big rounded cards, light and dark in turn */
+.hg--home .hg-row {
+  position: relative;
+  max-width: 1120px;
+  padding: clamp(40px, 4vw, 52px) clamp(20px, 3.4vw, 44px) clamp(28px, 3.4vw, 44px);
+  border: 0;
+  border-radius: 32px;
+  background:
+    radial-gradient(circle at 0% 0%, var(--nandos-red-soft) 0, transparent 38%),
+    var(--bg-surface);
+  box-shadow: 0 18px 44px rgba(17, 17, 17, 0.08);
+}
+.hg--home .hg-row + .hg-row {
+  margin-top: 40px;
+}
+.hg--home .hg-row__no {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 4px solid var(--bg-surface-warm, #FFF8F0);
+  background: var(--nandos-red);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.hg--home .hg-row--flip {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(211, 0, 26, 0.42) 0, transparent 46%),
+    radial-gradient(circle at 0% 100%, rgba(244, 163, 0, 0.14) 0, transparent 40%),
+    var(--nandos-black);
+  box-shadow: 0 22px 50px rgba(17, 17, 17, 0.25);
+}
+.hg--home .hg-row--flip .hg-row__no {
+  background: var(--accent-amber);
+  color: var(--nandos-black);
+}
+.hg--home .hg-row--flip h3 {
+  color: #FFFFFF;
+}
+.hg--home .hg-row--flip .hg-prose {
+  color: rgba(255, 255, 255, 0.84);
+}
+.hg--home .hg-row--flip .hg-prose a {
+  color: var(--accent-amber);
+}
+.hg--home .hg-row--flip .hg-prose a:hover {
+  color: #FFFFFF;
+}
+.hg--home .hg-row--flip .hg-prose ol li {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.hg--home .hg-row--flip .hg-prose strong {
+  color: #FFFFFF;
+}
+
+/* Arch photos with a dashed outline */
+.hg--home .hg-media,
+.hg--home .hg-row--flip .hg-media {
+  padding: 12px;
+}
+.hg--home .hg-media::before,
+.hg--home .hg-row--flip .hg-media::before {
+  inset: 0 0 auto 0;
+  height: calc(100% - 44px);
+  border: 2px dashed rgba(211, 0, 26, 0.45);
+  border-radius: 240px 240px 34px 34px;
+  background: none;
+  transform: none;
+}
+.hg--home .hg-row--flip .hg-media::before {
+  border-color: rgba(244, 163, 0, 0.6);
+}
+.hg--home .hg-media__frame {
+  aspect-ratio: 5 / 4;
+  border: 0;
+  border-radius: 220px 220px 26px 26px;
+  box-shadow: 0 16px 34px rgba(17, 17, 17, 0.22);
+}
+
+/* Round price stamp on the photo */
+.hg--home .hg-media__tag,
+.hg--home .hg-row--flip .hg-media__tag {
+  top: auto;
+  bottom: 36px;
+  right: -4px;
+  left: auto;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  padding: 10px;
+  border-radius: 50%;
+  border: 4px solid #FFFFFF;
+  background: var(--nandos-red);
+  color: #FFFFFF;
+  font-size: 13px;
+  line-height: 1.15;
+  text-align: center;
+  box-shadow: 0 10px 22px rgba(17, 17, 17, 0.3);
+}
+.hg--home .hg-row--flip .hg-media__tag {
+  right: auto;
+  left: -4px;
+  border-color: var(--nandos-black);
+  background: var(--accent-amber);
+  color: var(--nandos-black);
+}
+.hg--home .hg-media figcaption {
+  margin-top: 16px;
+}
+.hg--home .hg-row--flip .hg-media figcaption {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+@media (hover: hover) {
+  .hg--home .hg-row {
+    transition: translate 0.25s ease, box-shadow 0.25s ease;
+  }
+  .hg--home .hg-row:hover {
+    translate: 0 -4px;
+    box-shadow: 0 26px 56px rgba(17, 17, 17, 0.14);
+  }
+  .hg--home .hg-row--flip:hover {
+    box-shadow: 0 30px 60px rgba(17, 17, 17, 0.32);
+  }
+}
+
+@media (max-width: 599px) {
+  .hg--home .hg-row {
+    border-radius: 24px;
+  }
+  .hg--home .hg-media__tag,
+  .hg--home .hg-row--flip .hg-media__tag {
+    width: 78px;
+    height: 78px;
+    font-size: 12px;
+  }
+}

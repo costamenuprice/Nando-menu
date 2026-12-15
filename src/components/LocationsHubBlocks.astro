@@ -1,0 +1,275 @@
+---
+// /locations/ hub: nation blocks and city blocks (copy from src/data/locations-hub-copy.ts).
+import type { HubNation, HubCity } from '../data/locations-hub-copy';
+import { linkHtml } from '../data/mdLinks';
+import { LISTED_LOCATIONS } from '../data/published-locations';
+
+interface Props {
+  explore: { h: string; p: string[]; nations: HubNation[] };
+  popular: { h: string; p: string[]; cities: HubCity[] };
+}
+const { explore, popular } = Astro.props;
+const slugByBranch = new Map(LISTED_LOCATIONS.map((l) => [l.branch, l.slug]));
+const NATION_ICON: Record<string, string> = { England: 'EN', Scotland: 'SC', Wales: 'WA', 'Northern Ireland': 'NI' };
+---
+
+<section class="hb" aria-labelledby="hb-explore">
+  <header class="hb__head">
+    <span class="hb__eyebrow">Browse by nation</span>
+    <h2 id="hb-explore">{explore.h}</h2>
+    {explore.p.map((t) => <p set:html={linkHtml(t)} />)}
+  </header>
+  <div class="hb__grid hb__grid--nations">
+    {explore.nations.map((n) => (
+      <article class="hb__card">
+        <div class="hb__card-top">
+          <span class="hb__badge" aria-hidden="true">{NATION_ICON[n.nation] ?? n.nation.slice(0, 2).toUpperCase()}</span>
+          <span class="hb__count mono-num"><strong>{n.count}</strong> branches</span>
+        </div>
+        <h3>{n.h}</h3>
+        {n.p.map((t) => <p set:html={linkHtml(t)} />)}
+        <button type="button" class="hb__btn" data-hub-nation={n.nation}>Show {n.nation} branches</button>
+      </article>
+    ))}
+  </div>
+</section>
+
+{popular.cities.length > 0 && (
+  <section class="hb" aria-labelledby="hb-popular">
+    <header class="hb__head">
+      <span class="hb__eyebrow">Popular cities</span>
+      <h2 id="hb-popular">{popular.h}</h2>
+      {popular.p.map((t) => <p set:html={linkHtml(t)} />)}
+    </header>
+    <div class="hb__grid hb__grid--cities">
+      {popular.cities.map((c) => (
+        <article class="hb__card hb__card--city">
+          <div class="hb__card-top">
+            <span class="hb__badge hb__badge--city" aria-hidden="true">{c.city.slice(0, 1)}</span>
+            <span class="hb__count mono-num"><strong>{c.count}</strong> branches</span>
+          </div>
+          <h3>{c.h}</h3>
+          {c.p.map((t) => <p set:html={linkHtml(t)} />)}
+          <ul class="hb__chips" aria-label={`${c.city} branch guides`}>
+            {c.chips.map((name) => (
+              <li><a href={`/locations/${slugByBranch.get(name)}/`}>{name}</a></li>
+            ))}
+          </ul>
+          <button type="button" class="hb__btn" data-hub-city={c.city}>See all {c.city} branches</button>
+        </article>
+      ))}
+    </div>
+  </section>
+)}
+
+<script>
+  // Buttons drive the finder above: a nation button clicks its tab, a city button fills the search box.
+  const toFinder = () => document.getElementById('loc-search')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  // Start from a clean finder so an earlier nation, region or search never hides the result.
+  const resetFinder = () => document.getElementById('loc-clear-btn')?.click();
+  document.querySelectorAll<HTMLButtonElement>('[data-hub-nation]').forEach((b) =>
+    b.addEventListener('click', () => {
+      resetFinder();
+      document.querySelector<HTMLButtonElement>(`.loc-tab[data-nation="${b.dataset.hubNation}"]`)?.click();
+      toFinder();
+    })
+  );
+  document.querySelectorAll<HTMLButtonElement>('[data-hub-city]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const input = document.getElementById('loc-search') as HTMLInputElement | null;
+      if (!input) return;
+      resetFinder();
+      input.value = b.dataset.hubCity ?? '';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      toFinder();
+    })
+  );
+</script>
+
+<style>
+  .hb {
+    display: grid;
+    gap: 22px;
+    margin-top: clamp(28px, 4vw, 48px);
+  }
+  .hb__head {
+    max-width: 760px;
+  }
+  .hb__eyebrow {
+    display: inline-block;
+    padding: 4px 12px;
+    margin-bottom: 10px;
+    border-radius: var(--radius-pill, 999px);
+    background: var(--accent-amber-soft);
+    color: var(--accent-amber-ink);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .hb__head h2 {
+    margin: 0 0 12px;
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: var(--ink-primary);
+  }
+  .hb__head p {
+    margin: 0 0 8px;
+    font-size: 16.5px;
+    line-height: 1.75;
+    color: var(--ink-secondary);
+  }
+  .hb__grid {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 700px) {
+    .hb__grid--nations {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .hb__grid--cities {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1100px) {
+    .hb__grid--nations {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .hb__grid--cities {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .hb__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px 20px 20px;
+    border-radius: var(--radius-lg, 20px);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  .hb__card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--brand-peri) 0%, var(--accent-amber) 100%);
+  }
+  .hb__card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+    border-color: var(--border-strong);
+  }
+  .hb__card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .hb__badge {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: var(--bg-charcoal);
+    color: var(--ink-on-dark);
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+  }
+  .hb__badge--city {
+    background: var(--brand-peri);
+    font-size: 19px;
+  }
+  .hb__count {
+    padding: 5px 12px;
+    border-radius: var(--radius-pill, 999px);
+    background: var(--brand-peri-soft);
+    color: var(--brand-peri-dark);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .hb__count strong {
+    font-size: 15px;
+    font-weight: 900;
+  }
+  .hb__card h3 {
+    margin: 2px 0 0;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--ink-primary);
+  }
+  .hb__card p {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.7;
+    color: var(--ink-secondary);
+  }
+  .hb__card p:first-of-type {
+    color: var(--ink-primary);
+  }
+  .hb__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 2px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .hb__chips a {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: var(--radius-pill, 999px);
+    background: var(--accent-amber-soft);
+    border: 1px solid color-mix(in srgb, var(--accent-amber) 35%, transparent);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--accent-amber-ink);
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .hb__chips a:hover,
+  .hb__chips a:focus-visible {
+    background: var(--accent-amber);
+    color: var(--bg-charcoal);
+  }
+  .hb__btn {
+    margin-top: auto;
+    padding: 11px 16px;
+    border: 1.5px solid var(--brand-peri);
+    border-radius: var(--radius-md, 14px);
+    background: transparent;
+    color: var(--brand-peri);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .hb__btn:hover,
+  .hb__btn:focus-visible {
+    background: var(--brand-peri);
+    color: var(--ink-on-dark);
+  }
+  .hb__card :global(a) {
+    color: var(--brand-peri);
+    font-weight: 700;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hb__card {
+      transition: none;
+    }
+    .hb__card:hover {
+      transform: none;
+    }
+  }
+</style>

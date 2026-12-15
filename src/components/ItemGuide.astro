@@ -1,0 +1,452 @@
+---
+// Dish and branch page copy (src/data/item-copy, location-copy, location-articles): sections plus FAQs.
+// The intro paragraph is rendered in the page hero, not here.
+import type { ItemCopy } from '../data/item-copy';
+import { linkHtml } from '../data/mdLinks';
+
+interface Props {
+  copy: ItemCopy;
+  name: string;
+  label?: string;
+  faqTitle?: string;
+  /** Show only these sections (indexes into copy.sections), so a page can place them between its own blocks. */
+  only?: number[];
+  /** Number shown on the first card (when the guide is split into several parts). */
+  startNum?: number;
+  showSections?: boolean;
+  showFaq?: boolean;
+  /** Show an "In this guide" jump list of every section (and the FAQs) above the cards. */
+  toc?: boolean;
+}
+
+const { copy, name, label = 'Dish guide', faqTitle, only, startNum = 1, showSections = true, showFaq = true, toc = false } = Astro.props;
+// Stable anchor ids, so a jump list rendered in one part can point at cards rendered in another.
+const anchor = (h: string) => 'ig-' + h.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const body = showSections ? (only ? only.map((i) => copy.sections[i]).filter(Boolean) : copy.sections) : [];
+---
+
+<section class="ig" aria-label={label}>
+  {toc && (
+    <nav class="ig__toc" aria-label="In this guide">
+      <span class="ig__toc-label">In this guide</span>
+      <ol>
+        {copy.sections.map((s, i) => (
+          <li><a href={`#${anchor(s.h)}`}><span class="mono-num">{String(i + 1).padStart(2, '0')}</span>{s.h}</a></li>
+        ))}
+        {copy.faqs.length > 0 && <li><a href="#ig-faqs"><span aria-hidden="true">?</span>Questions and answers</a></li>}
+      </ol>
+    </nav>
+  )}
+  {body.length > 0 && <div class="ig__grid" data-count={body.length}>
+    {body.map((s, i) => (
+      <article class="ig__card" id={anchor(s.h)}>
+        <header class="ig__head">
+          <span class="ig__num mono-num" aria-hidden="true">{String(startNum + i).padStart(2, '0')}</span>
+          <h2>{s.h}</h2>
+        </header>
+        <div class="ig__body">
+          {s.p.map((t) => <p set:html={linkHtml(t)} />)}
+        </div>
+        {s.table && (
+          <div class="ig__table-wrap">
+            <table class="ig__table">
+              <thead>
+                <tr>{s.table.head.map((h) => <th scope="col">{h}</th>)}</tr>
+              </thead>
+              <tbody>
+                {s.table.rows.map((r) => (
+                  <tr>{r.map((c, ci) => (ci === 0 ? <th scope="row" set:html={linkHtml(c)} /> : <td class="mono-num" set:html={linkHtml(c)} />))}</tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {s.list && (
+          <ul class="ig__chips">
+            {s.list.map((li) => <li set:html={linkHtml(li)} />)}
+          </ul>
+        )}
+      </article>
+    ))}
+  </div>}
+
+  {showFaq && <div class="ig__faq" id="ig-faqs">
+    <header class="ig__faq-head">
+      <span class="ig__faq-icon" aria-hidden="true">?</span>
+      <h2>{faqTitle ?? `${name} FAQs`}</h2>
+    </header>
+    <div class="ig__faq-list">
+      {copy.faqs.map((f) => (
+        <details class="ig__q">
+          <summary><h3>{f.q}</h3><span class="ig__q-toggle" aria-hidden="true"></span></summary>
+          <p set:html={linkHtml(f.a)} />
+        </details>
+      ))}
+    </div>
+  </div>}
+</section>
+
+<style>
+  .ig {
+    display: grid;
+    gap: 22px;
+  }
+  .ig h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(21px, 2.4vw, 26px);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--ink-primary);
+  }
+  .ig p {
+    margin: 0 0 12px;
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--ink-secondary);
+  }
+  .ig p:last-child {
+    margin-bottom: 0;
+  }
+  .ig :global(a) {
+    color: var(--brand-peri);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--brand-peri) 35%, transparent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.2s ease;
+  }
+  .ig :global(a:hover) {
+    text-decoration-color: var(--brand-peri);
+  }
+
+  /* ---------- Jump list ---------- */
+  .ig__toc {
+    padding: clamp(18px, 2.4vw, 24px);
+    border-radius: var(--radius-lg, 20px);
+    background:
+      radial-gradient(120% 90% at 0% 0%, var(--brand-peri-soft) 0%, transparent 55%),
+      var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+  }
+  .ig__toc-label {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill, 999px);
+    background: var(--bg-charcoal);
+    color: var(--ink-on-dark);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .ig__toc ol {
+    display: grid;
+    gap: 6px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 760px) {
+    .ig__toc ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .ig__toc a,
+  .ig :global(.ig__toc a) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    color: var(--ink-primary);
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .ig__toc a span {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--brand-peri-soft);
+    color: var(--brand-peri);
+    font-size: 12px;
+    font-weight: 900;
+  }
+  .ig__toc a:hover,
+  .ig__toc a:focus-visible {
+    background: var(--brand-peri-soft);
+    color: var(--brand-peri-dark);
+  }
+  .ig__card,
+  .ig__faq {
+    scroll-margin-top: calc(var(--header-height, 70px) + 18px);
+  }
+  .ig__card:target {
+    border-color: var(--brand-peri);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-peri) 22%, transparent), var(--shadow-lift);
+  }
+  /* A full width card keeps its text to a comfortable line length. */
+  .ig__body {
+    max-width: 72ch;
+  }
+
+  /* ---------- Section cards ---------- */
+  .ig__grid {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 900px) {
+    .ig__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    /* An odd last card runs full width, so no gap is left beside it. */
+    .ig__grid > .ig__card:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+  .ig__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: clamp(22px, 2.6vw, 30px);
+    border-radius: var(--radius-lg, 20px);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  .ig__card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--brand-peri) 0%, var(--accent-amber) 100%);
+  }
+  .ig__card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+    border-color: var(--border-strong);
+  }
+  .ig__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .ig__card h2 {
+    font-size: clamp(19px, 2vw, 22px);
+    padding-top: 4px;
+  }
+  .ig__num {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--brand-peri-soft);
+    color: var(--brand-peri);
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--brand-peri) 22%, transparent);
+  }
+  .ig__card:hover .ig__num {
+    background: var(--brand-peri);
+    color: var(--ink-on-dark);
+  }
+  .ig__body p:first-child {
+    font-size: 16.5px;
+    color: var(--ink-primary);
+  }
+
+  /* ---------- Tables ---------- */
+  .ig__table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius-md, 14px);
+    border: 1px solid var(--border-subtle);
+  }
+  .ig__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14.5px;
+  }
+  .ig__table th,
+  .ig__table td {
+    padding: 11px 14px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .ig__table thead th {
+    background: var(--bg-charcoal);
+    color: var(--ink-on-dark);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .ig__table tbody tr:nth-child(even) {
+    background: var(--bg-canvas);
+  }
+  .ig__table tbody tr + tr th,
+  .ig__table tbody tr + tr td {
+    border-top: 1px solid var(--border-subtle);
+  }
+  .ig__table tbody th {
+    font-weight: 700;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+  .ig__table td {
+    color: var(--ink-secondary);
+  }
+
+  /* ---------- Chips ---------- */
+  .ig__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ig__chips li {
+    padding: 6px 14px;
+    border-radius: var(--radius-pill, 999px);
+    background: var(--accent-amber-soft);
+    border: 1px solid color-mix(in srgb, var(--accent-amber) 35%, transparent);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-amber-ink);
+  }
+
+  /* ---------- FAQs ---------- */
+  .ig__faq {
+    padding: clamp(22px, 3vw, 34px);
+    border-radius: var(--radius-lg, 20px);
+    background:
+      radial-gradient(120% 80% at 100% 0%, var(--brand-peri-soft) 0%, transparent 60%),
+      var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+  }
+  .ig__faq-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .ig__faq-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--brand-peri);
+    color: var(--ink-on-dark);
+    font-size: 22px;
+    font-weight: 900;
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--brand-peri) 30%, transparent);
+  }
+  .ig__faq-list {
+    display: grid;
+    gap: 10px;
+  }
+  .ig__q {
+    border-radius: var(--radius-md, 14px);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .ig__q:hover {
+    border-color: var(--border-strong);
+  }
+  .ig__q[open] {
+    border-color: color-mix(in srgb, var(--brand-peri) 45%, transparent);
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--brand-peri) 10%, transparent);
+  }
+  .ig__q summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 18px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .ig__q summary::-webkit-details-marker {
+    display: none;
+  }
+  .ig__q summary:focus-visible {
+    outline: 2px solid var(--brand-peri);
+    outline-offset: 2px;
+    border-radius: var(--radius-md, 14px);
+  }
+  .ig__q h3 {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--ink-primary);
+  }
+  .ig__q-toggle {
+    position: relative;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--brand-peri-soft);
+    transition: background 0.2s ease, transform 0.25s ease;
+  }
+  .ig__q-toggle::before,
+  .ig__q-toggle::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 12px;
+    height: 2px;
+    margin: -1px 0 0 -6px;
+    border-radius: 2px;
+    background: var(--brand-peri);
+  }
+  .ig__q-toggle::after {
+    transform: rotate(90deg);
+  }
+  .ig__q[open] .ig__q-toggle {
+    background: var(--brand-peri);
+    transform: rotate(45deg);
+  }
+  .ig__q[open] .ig__q-toggle::before,
+  .ig__q[open] .ig__q-toggle::after {
+    background: var(--ink-on-dark);
+  }
+  .ig__q p {
+    margin: 0;
+    padding: 0 18px 18px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ig__card,
+    .ig__q,
+    .ig__q-toggle {
+      transition: none;
+    }
+    .ig__card:hover {
+      transform: none;
+    }
+  }
+</style>

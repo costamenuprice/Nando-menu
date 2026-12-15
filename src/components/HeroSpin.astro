@@ -1,0 +1,173 @@
+---
+// Category hero visual: dish photos rotate on their own (no names shown) and the hero
+// background colour changes with each photo. Used inside every category page hero.
+// Drinks: soft drinks only with their own colours; Bottomless Coca-Cola (open question)
+// and alcohol are left out.
+import type { MenuItem } from '../data/menu';
+
+interface Props {
+  items: MenuItem[];
+  categoryId: string;
+}
+
+const { items, categoryId } = Astro.props;
+
+// Hero colours, all dark enough for the hero's white text.
+const PALETTE = ['#b8202f', '#c2185b', '#d0570c', '#6a35b0', '#3b7628', '#0f6e74', '#9a5a12', '#2b4fa8'];
+
+const DRINK_THEMES: [RegExp, string][] = [
+  [/strawberry/i, '#c2185b'],
+  [/tropical/i, '#d0570c'],
+  [/cloudy lemonade/i, '#9a7300'],
+  [/peach/i, '#c24a1a'],
+  [/berry/i, '#6a35b0'],
+  [/lemon iced/i, '#6b7a0c'],
+  [/gingerella/i, '#a0521a'],
+  [/elderflower/i, '#3b7628'],
+];
+
+let slides: { image: string; colour: string }[];
+if (categoryId === 'drinks') {
+  slides = DRINK_THEMES.map(([re, colour]) => {
+    const item = items.find((i) => re.test(i.name) && i.image);
+    return item ? { image: item.image as string, colour } : null;
+  }).filter((d): d is { image: string; colour: string } => Boolean(d));
+} else {
+  const seen = new Set<string>();
+  slides = [...items]
+    .sort((a, b) => (a.top10Rank ?? 99) - (b.top10Rank ?? 99))
+    .filter((i) => i.image && !seen.has(i.image) && seen.add(i.image))
+    .slice(0, 8)
+    .map((i, n) => ({ image: i.image as string, colour: PALETTE[n % PALETTE.length] }));
+}
+---
+
+{slides.length > 0 && (
+  <div class="dhero" data-hero-spin role="img" aria-label="Nando's menu photos">
+    <span class="dhero__ring" aria-hidden="true"></span>
+    <div class="dhero__stage" aria-hidden="true">
+      {slides.map((d, i) => (
+        <img
+          class="dhero__img"
+          src={d.image}
+          alt=""
+          data-colour={d.colour}
+          data-active={i === 0 ? '' : undefined}
+          width="600"
+          height="327"
+          loading={i === 0 ? 'eager' : 'lazy'}
+          fetchpriority={i === 0 ? 'high' : undefined}
+          decoding="async"
+        />
+      ))}
+    </div>
+    {slides.length > 1 && (
+      <div class="dhero__dots" aria-hidden="true">
+        {slides.map((_, i) => <span data-active={i === 0 ? '' : undefined}></span>)}
+      </div>
+    )}
+  </div>
+)}
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-hero-spin]');
+  const hero = box?.closest<HTMLElement>('.cat-hero2');
+  if (box && hero) {
+    const imgs = [...box.querySelectorAll<HTMLImageElement>('.dhero__img')];
+    const dots = [...box.querySelectorAll<HTMLElement>('.dhero__dots span')];
+    let current = 0;
+    const paint = (n: number) => {
+      imgs.forEach((img, i) => img.toggleAttribute('data-active', i === n));
+      dots.forEach((d, i) => d.toggleAttribute('data-active', i === n));
+      hero.style.setProperty('--spin', imgs[n].dataset.colour || '');
+      current = n;
+    };
+    paint(0);
+    if (imgs.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let paused = false;
+      hero.addEventListener('pointerenter', () => (paused = true));
+      hero.addEventListener('pointerleave', () => (paused = false));
+      setInterval(() => {
+        if (!paused && !document.hidden) paint((current + 1) % imgs.length);
+      }, 3200);
+    }
+  }
+</script>
+
+<style>
+  .dhero {
+    position: relative;
+    width: min(100%, 460px);
+    aspect-ratio: 1;
+    margin-inline: auto;
+    display: grid;
+    place-items: center;
+  }
+  .dhero__ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 3px dashed rgba(255, 255, 255, 0.55);
+    animation: dhero-spin 28s linear infinite;
+  }
+  .dhero__stage {
+    position: relative;
+    width: 82%;
+    aspect-ratio: 1;
+    display: grid;
+  }
+  .dhero__img {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 8px solid #fff;
+    box-shadow: 0 34px 70px -24px rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    transform: scale(0.8) rotate(-14deg);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .dhero__img[data-active] {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+    transition: opacity 0.5s ease 0.25s, transform 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.25) 0.25s;
+  }
+  .dhero__dots {
+    position: absolute;
+    bottom: -6px;
+    display: flex;
+    gap: 7px;
+  }
+  .dhero__dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.5);
+    transition: width 0.3s ease, background 0.3s ease;
+  }
+  .dhero__dots span[data-active] {
+    width: 24px;
+    background: #fff;
+  }
+  @keyframes dhero-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  /* Hero colour follows the current photo. */
+  :global(section.cat-hero2.cat-hero2--spin) {
+    background: var(--spin, var(--nandos-red));
+    transition: background-color 0.8s ease;
+  }
+  :global(section.cat-hero2--spin div.cat-hero2__blob) {
+    background: color-mix(in srgb, var(--spin, var(--nandos-red)) 72%, #000);
+    transition: background-color 0.8s ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dhero__ring {
+      animation: none;
+    }
+  }
+</style>

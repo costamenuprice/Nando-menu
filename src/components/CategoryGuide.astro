@@ -1,0 +1,519 @@
+---
+// Category page guide: text and photo zigzag rows, tip cards, FAQs and a conclusion.
+// Copy lives in src/data/category-copy/. Zigzag styles are shared with the home guide.
+import '../styles/guide.css';
+import FaqAccordion from './FaqAccordion.astro';
+import { getItemRoute, type MenuCategory, type MenuItem } from '../data/menu';
+import type { CategoryCopy } from '../data/category-copy';
+import { linkHtml, linkText } from '../data/mdLinks';
+
+interface Props {
+  category?: MenuCategory;
+  /** Overrides for non category pages (nutrition calculator). */
+  kicker?: string;
+  faqTitle?: string;
+  actions?: { href: string; label: string }[];
+  /** Extra class for a page specific look, e.g. 'cat-guide--calc'. */
+  variant?: string;
+  copy: CategoryCopy;
+  items: MenuItem[];
+  allItems: MenuItem[];
+}
+
+const {
+  category,
+  copy,
+  items,
+  allItems,
+  kicker = 'Menu guide',
+  variant = '',
+  faqTitle = `${category?.title} FAQs`,
+  actions = [
+    { href: '#cat-price-table', label: 'See the price table' },
+    { href: '/', label: "Full Nando's menu" },
+  ],
+} = Astro.props;
+
+// Snack dishes were not on the checked menu, so their photos carry no price.
+const priced = category?.id !== 'snack';
+
+const rows = copy.rows.map((row) => {
+  const match = (it: MenuItem) => getItemRoute(it).endsWith(`/${row.img}/`);
+  const item = items.find(match) ?? allItems.find(match);
+  if (!item) throw new Error(`Guide copy: no dish "${row.img}"`);
+  const alt = priced
+    ? `Nando's ${item.name}, ${item.calories} kcal, ${item.price} on its own`
+    : `Nando's ${item.name} from the snack menu`;
+  const tag = priced ? `${item.price} · ${item.calories} kcal` : 'Check your branch';
+  return { ...row, item, alt, tag };
+});
+
+const faqs = copy.faqs.map((f) => ({ question: f.question, answer: linkText(f.answer), answerHtml: linkHtml(f.answer) }));
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(faqLd)} />
+
+<section class={`home-guide cat-guide ${variant}`} id="cat-guide" aria-labelledby="cat-guide-title">
+  <div class="container">
+    <div class="hg-part">
+      <header class="hg-head" data-reveal>
+        <span class="hg-kicker">{kicker}</span>
+        <h2 id="cat-guide-title">{copy.guideTitle}</h2>
+      </header>
+      <div class="hg-intro hg-prose" data-reveal><p set:html={linkHtml(copy.guideIntro)} /></div>
+
+      {rows.map((row, i) => (
+        <article class:list={['hg-row', { 'hg-row--flip': i % 2 === 1 }]} data-reveal>
+          <header class="cg-row-head">
+            <span class="cg-row-no mono-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{row.h}</h3>
+          </header>
+          <div class="hg-row__grid">
+            <div class="hg-prose">
+              {row.p.map((p) => <p set:html={linkHtml(p)} />)}
+            </div>
+            <figure class="hg-media" data-reveal={i % 2 === 1 ? 'left' : 'right'} style="--d: 150ms">
+              <a href={getItemRoute(row.item)} class="hg-media__frame">
+                <img src={row.item.image} alt={row.alt} width="600" height="327" loading="lazy" decoding="async" />
+              </a>
+              <span class="hg-media__tag mono-num">{row.tag}</span>
+              <figcaption>{row.alt}</figcaption>
+            </figure>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="hg-part">
+      <header class="hg-head" data-reveal>
+        <span class="hg-kicker">Ordering tips</span>
+        <h2>{copy.tipsTitle}</h2>
+      </header>
+      <div class="hg-intro hg-prose" data-reveal><p set:html={linkHtml(copy.tipsIntro)} /></div>
+      <div class="cg-tips">
+        {copy.tips.map((tip, i) => (
+          <article class="cg-tip" data-reveal style={`--d: ${i * 90}ms`}>
+            <span class="cg-tip__no mono-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{tip.h}</h3>
+            <p class="hg-prose" set:html={linkHtml(tip.p)} />
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <div class="hg-part cg-faqs" id="cat-faqs">
+      <header class="hg-head" data-reveal>
+        <span class="hg-kicker">Questions</span>
+        <h2>{faqTitle}</h2>
+      </header>
+      <div data-reveal><FaqAccordion faqs={faqs} /></div>
+    </div>
+
+    <div class="cg-end" data-reveal="zoom">
+      <h2>Conclusion</h2>
+      <p set:html={linkHtml(copy.conclusion)} />
+      <div class="cg-end__actions">
+        {actions.map((a, i) => (
+          <a href={a.href} class:list={['btn', i === 0 ? 'btn--primary' : 'btn--outline']}>{a.label}</a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cg-tips {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: grid;
+    gap: 16px;
+  }
+  @media (min-width: 760px) {
+    .cg-tips {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .cg-tip {
+    position: relative;
+    overflow: hidden;
+    padding: 26px 24px 22px;
+    text-align: center;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .cg-tip::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--brand-peri), var(--accent-amber));
+  }
+  .cg-tip:hover {
+    translate: 0 -4px;
+    box-shadow: var(--shadow-lift);
+  }
+  .cg-tip__no {
+    display: inline-grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--brand-peri-soft);
+    color: var(--brand-peri-dark);
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .cg-tip h3 {
+    margin: 12px 0 8px;
+    font-size: 20px;
+  }
+  .cg-tip p {
+    margin: 0;
+    font-size: 15.5px;
+  }
+
+  .cg-faqs :global(.faq-list) {
+    max-width: 820px;
+    margin: 0 auto;
+  }
+  .cg-faqs :global(.faq-item__a a) {
+    color: var(--brand-peri);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .cg-end {
+    max-width: 900px;
+    margin: clamp(44px, 6vw, 72px) auto 0;
+    padding: clamp(28px, 4vw, 46px) clamp(20px, 4vw, 44px);
+    text-align: center;
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(circle at 100% 0%, rgba(244, 163, 0, 0.28) 0, transparent 42%),
+      radial-gradient(circle at 0% 100%, rgba(200, 16, 46, 0.45) 0, transparent 46%),
+      var(--bg-charcoal);
+    color: var(--ink-on-dark);
+    box-shadow: var(--shadow-lift);
+  }
+  .cg-end h2 {
+    margin: 0 0 14px;
+    color: var(--ink-on-dark);
+    font-size: clamp(24px, 3vw, 32px);
+  }
+  .cg-end p {
+    max-width: 68ch;
+    margin: 0 auto;
+    font-size: 16.5px;
+    line-height: 1.75;
+    color: var(--ink-on-dark);
+  }
+  .cg-end__actions {
+    margin-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .cg-end .btn--outline {
+    color: var(--ink-on-dark);
+    border-color: rgba(255, 255, 255, 0.5);
+  }
+
+  /* ===== Nando's brand theme ===== */
+  .cat-guide {
+    background: var(--bg-surface);
+  }
+  .hg-kicker {
+    background: var(--nandos-red);
+    color: var(--ink-on-dark);
+  }
+  .hg-head h2 {
+    color: var(--nandos-black);
+  }
+  .hg-head h2::after {
+    background: var(--nandos-red);
+  }
+  .hg-row {
+    border: 2px solid var(--nandos-black);
+    box-shadow: none;
+  }
+  .hg-media::before {
+    background: var(--nandos-red);
+  }
+  .hg-row--flip .hg-media::before {
+    background: var(--nandos-black);
+  }
+  .hg-media__tag {
+    background: var(--nandos-black);
+    color: var(--ink-on-dark);
+  }
+  .hg-row--flip .hg-media__tag {
+    background: var(--nandos-red);
+  }
+  .hg-prose :global(a) {
+    color: var(--nandos-red-dark);
+  }
+
+  .cg-tip {
+    border: 2px solid var(--nandos-black);
+    box-shadow: none;
+  }
+  .cg-tip::before {
+    content: none;
+  }
+  .cg-tip:hover {
+    box-shadow: 6px 6px 0 var(--nandos-red);
+  }
+  .cg-tip__no {
+    background: var(--nandos-red);
+    color: var(--ink-on-dark);
+  }
+
+  .cg-faqs :global(.faq-item) {
+    border: 2px solid var(--nandos-black);
+    box-shadow: none;
+  }
+  .cg-faqs :global(.faq-item[open]) {
+    border-left: 6px solid var(--nandos-red);
+  }
+
+  .cg-end {
+    background: var(--nandos-red);
+    border: 2px solid var(--nandos-black);
+    box-shadow: 10px 10px 0 var(--nandos-black);
+  }
+  .cg-end .btn--primary {
+    background: var(--nandos-black);
+    color: var(--ink-on-dark);
+    box-shadow: none;
+  }
+  .cg-end .btn--outline {
+    background: var(--bg-surface);
+    color: var(--nandos-black);
+    border-color: var(--bg-surface);
+  }
+
+  /* ===== Content v2 ===== */
+  .cat-guide {
+    position: relative;
+    background:
+      radial-gradient(var(--nandos-red-soft) 1.5px, transparent 1.5px) 0 0 / 22px 22px,
+      var(--bg-surface);
+  }
+  .hg-row {
+    position: relative;
+    overflow: hidden;
+    border-radius: 26px;
+    background: var(--bg-surface);
+    transition: box-shadow 0.25s ease, translate 0.25s ease;
+  }
+  .hg-row:hover {
+    translate: 0 -4px;
+    box-shadow: 10px 10px 0 var(--nandos-red);
+  }
+  .hg-row--flip:hover {
+    box-shadow: -10px 10px 0 var(--nandos-black);
+  }
+  .cg-row-no {
+    position: absolute;
+    top: -14px;
+    left: 18px;
+    font-size: clamp(64px, 8vw, 104px);
+    font-weight: 900;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--nandos-red);
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  .hg-row--flip .cg-row-no {
+    left: auto;
+    right: 18px;
+    -webkit-text-stroke-color: var(--nandos-black);
+  }
+  .hg-row h3 {
+    position: relative;
+    font-size: clamp(22px, 2.4vw, 28px);
+  }
+  @media (max-width: 599px) {
+    /* keep the outline number above the heading on narrow phones */
+    .cg-row-no {
+      top: -6px;
+      font-size: 40px;
+    }
+    .hg-row h3 {
+      margin-top: 22px;
+    }
+  }
+  .hg-row h3::after {
+    content: '';
+    display: block;
+    width: 44px;
+    height: 4px;
+    margin: 10px auto 0;
+    border-radius: var(--radius-pill);
+    background: var(--nandos-red);
+  }
+  .hg-row--flip h3::after {
+    background: var(--nandos-black);
+  }
+  .hg-media::before {
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hg-row:hover .hg-media::before {
+    transform: rotate(-5deg);
+  }
+  .hg-row--flip:hover .hg-media::before {
+    transform: rotate(5deg);
+  }
+  .hg-media__tag {
+    animation: catTagBob 3s ease-in-out infinite;
+  }
+  .cg-tip {
+    border-radius: 22px;
+    transition: translate 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+  .cg-tip__no {
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cg-tip:hover .cg-tip__no {
+    transform: rotate(-12deg) scale(1.15);
+  }
+  .cg-end {
+    border-radius: 28px;
+  }
+  .cg-end h2 {
+    font-size: clamp(28px, 3.6vw, 40px);
+  }
+
+  @keyframes catTagBob {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hg-media__tag {
+      animation: none;
+    }
+  }
+
+  /* ===== Content v3 (2026-12-15): same card language as dish and branch pages ===== */
+  .hg-row {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg, 20px);
+    box-shadow: var(--shadow-card);
+    padding-top: clamp(30px, 3.4vw, 40px);
+  }
+  .hg-row::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--brand-peri) 0%, var(--accent-amber) 100%);
+  }
+  .hg-row:hover,
+  .hg-row--flip:hover {
+    translate: 0 -3px;
+    box-shadow: var(--shadow-lift);
+    border-color: var(--border-strong);
+  }
+  .cg-row-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .cg-row-no,
+  .hg-row--flip .cg-row-no {
+    position: static;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: var(--brand-peri-soft);
+    color: var(--brand-peri);
+    -webkit-text-stroke: 0;
+    font-size: 17px;
+    font-weight: 900;
+    line-height: 1;
+    opacity: 1;
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--brand-peri) 22%, transparent);
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .hg-row:hover .cg-row-no {
+    background: var(--brand-peri);
+    color: var(--ink-on-dark);
+  }
+  .cg-row-head h3,
+  .hg-row .cg-row-head h3 {
+    margin: 0;
+    text-align: left;
+    font-size: clamp(21px, 2.3vw, 26px);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  .cg-row-head h3::after {
+    content: none;
+  }
+  .hg-row .hg-prose {
+    max-width: 66ch;
+  }
+  .hg-row .hg-prose p {
+    font-size: 16.5px;
+    line-height: 1.8;
+  }
+  .hg-row .hg-prose p:first-child {
+    color: var(--ink-primary);
+  }
+  @media (max-width: 599px) {
+    .cg-row-no,
+    .hg-row--flip .cg-row-no {
+      width: 40px;
+      height: 40px;
+      font-size: 15px;
+    }
+    .hg-row .cg-row-head h3 {
+      margin-top: 0;
+    }
+  }
+  .cg-tip {
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+  }
+  .cg-tip::before {
+    content: '';
+  }
+  .cg-tip:hover {
+    box-shadow: var(--shadow-lift);
+  }
+  .cg-faqs :global(.faq-item) {
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+  }
+  .cg-faqs :global(.faq-item[open]) {
+    border-color: color-mix(in srgb, var(--brand-peri) 45%, transparent);
+    border-left: 4px solid var(--brand-peri);
+  }
+  .cg-end {
+    border: 0;
+    box-shadow: var(--shadow-lift);
+    background:
+      radial-gradient(circle at 100% 0%, rgba(244, 163, 0, 0.32) 0, transparent 45%),
+      linear-gradient(135deg, var(--brand-peri) 0%, var(--brand-peri-dark) 100%);
+  }
+</style>

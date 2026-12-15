@@ -1,0 +1,397 @@
+---
+import FEATURED from '../data/featured.json';
+import HeroFeatured from '../components/HeroFeatured.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CategoryGuide from '../components/CategoryGuide.astro';
+import RevealScript from '../components/RevealScript.astro';
+import { ALLERGEN_COPY } from '../data/guide-copy/allergen';
+import { MENU_CATEGORIES, MENU_ITEMS, getItemsByCategory, getItemRoute } from '../data/menu';
+import { ALLERGEN_NAMES, getItemAllergenEntry } from '../data/guides';
+
+const categoryTables = MENU_CATEGORIES.map((cat) => {
+  const items = getItemsByCategory(cat.id).map((item) => {
+    const info = getItemAllergenEntry(item.id, item.allergens);
+    const lowerContains = info.contains.toLowerCase();
+    const tagClass =
+      lowerContains === 'none' || lowerContains.startsWith('none ')
+        ? 'tag--vegan'
+        : lowerContains.includes('vary') || lowerContains.includes('varies') || lowerContains.includes('check')
+          ? 'tag--amber'
+          : 'tag--peri';
+    return {
+      id: item.id,
+      name: item.name,
+      route: getItemRoute(item),
+      contains: info.contains,
+      mayContain: info.mayContain,
+      tagClass,
+    };
+  });
+  return { category: cat, items };
+});
+
+const totalItems = categoryTables.reduce((sum, g) => sum + g.items.length, 0);
+---
+
+<BaseLayout
+  title="Nando's Allergen Menu UK 2026 for All 14 Allergens"
+  description="Check the Nando's allergen menu UK for every dish across 12 menu sections. See which allergens each dish contains and filter out the ones you need to avoid."
+  featured={FEATURED['allergen-menu']}
+  canonicalPath="/allergen-menu/"
+>
+  <RevealScript />
+  <section class="page-hero page-hero--media">
+    <div class="container">
+      <div class="page-hero__text">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span>/</span>
+          <span>Allergen Menu</span>
+        </nav>
+        <span class="hero-kicker">14 UK Tracked Allergens &middot; 12 Menu Categories</span>
+        <h1>Nando&apos;s Allergen Menu UK 2026</h1>
+        {ALLERGEN_COPY.intro.map((p) => <p class="page-hero__lead">{p}</p>)}
+      </div>
+      <HeroFeatured image={FEATURED['allergen-menu']} />
+    </div>
+  </section>
+
+  <section class="page-section">
+    <div class="container allergen-stack">
+      <div class="callout">
+        <h2 style="font-size: 19px; margin-bottom: 6px;">Shared Kitchen Cross-Contamination Notice</h2>
+        <p style="font-size: 14.5px; color: var(--ink-secondary);">
+          Nando&apos;s kitchens prepare dishes using shared grills, fryers, and utensils, so no item can be guaranteed 100% trace-free. Tracked UK allergens: <strong>{ALLERGEN_NAMES.join(', ')}</strong>. For live batch checks or severe allergies, verify the digital allergen matrix with a manager on duty.
+        </p>
+      </div>
+
+      <!-- Category Jump Rail + Simple Filter Bar -->
+      <div class="panel allergen-toolbar">
+        <div class="allergen-controls">
+          <div>
+            <label for="alg-cat">Category</label>
+            <select id="alg-cat">
+              <option value="all">All 12 Categories ({totalItems})</option>
+              {
+                categoryTables.map(({ category, items }) => (
+                  <option value={category.id}>
+                    {category.title} ({items.length})
+                  </option>
+                ))
+              }
+            </select>
+          </div>
+          <div>
+            <label for="alg-avoid">Exclude &ldquo;Contains&rdquo; Allergen</label>
+            <select id="alg-avoid">
+              <option value="none">Show All Dishes</option>
+              <option value="gluten">Avoid Gluten / Wheat / Barley</option>
+              <option value="milk">Avoid Milk / Dairy</option>
+              <option value="eggs">Avoid Eggs</option>
+              <option value="soya">Avoid Soya</option>
+              <option value="mustard">Avoid Mustard</option>
+              <option value="sesame">Avoid Sesame</option>
+              <option value="nuts">Avoid Tree Nuts</option>
+              <option value="sulphites">Avoid Sulphites</option>
+              <option value="celery">Avoid Celery</option>
+            </select>
+          </div>
+          <div>
+            <label for="alg-search">Search Dish</label>
+            <input type="search" id="alg-search" placeholder="e.g. Butterfly, Chips, Wrap..." />
+          </div>
+        </div>
+
+        <div class="allergen-rail-row">
+          <nav class="allergen-pills" aria-label="Jump to category allergen table">
+            {
+              categoryTables.map(({ category }) => (
+                <a href={`#alg-${category.slug}`} class="alg-pill">
+                  {category.shortTitle}
+                </a>
+              ))
+            }
+          </nav>
+          <span class="alg-total mono-num" id="alg-total-count">{totalItems} items</span>
+        </div>
+      </div>
+
+      <div class="panel allergen-empty" id="alg-empty" hidden>
+        <h2 style="font-size: 20px;">No dishes match your allergen filter</h2>
+        <p style="font-size: 14.5px; color: var(--ink-secondary); margin-top: 6px;">
+          Reset your search or allergen filter to view all 12 categories again.
+        </p>
+        <button type="button" class="btn btn--primary" id="alg-reset" style="margin-top: 14px;">
+          Reset Allergen Filters
+        </button>
+      </div>
+
+      <!-- Category-Wise Simple Allergen Tables -->
+      {
+        categoryTables.map(({ category, items }) => (
+          <section class="allergen-cat-block" id={`alg-${category.slug}`} data-alg-section={category.id}>
+            <div class="section-header" style="margin-bottom: 14px;">
+              <div>
+                <div class="alg-cat-title-row">
+                  <h2 class="section-header__title" style="font-size: 24px;">
+                    {category.title}
+                  </h2>
+                  <span class="tag tag--neutral mono-num" data-alg-cat-count>
+                    {items.length} {items.length === 1 ? 'item' : 'items'}
+                  </span>
+                </div>
+                <p class="section-header__desc">{category.description}</p>
+              </div>
+              <a href={category.route} class="btn btn--outline">
+                View {category.shortTitle} &rarr;
+              </a>
+            </div>
+
+            <div class="data-table-wrap">
+              <table class="data-table allergen-cat-table">
+                <thead>
+                  <tr>
+                    <th>Menu Item</th>
+                    <th>Contains (Recipe)</th>
+                    <th>May Contain / Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((row) => (
+                    <tr
+                      data-alg-row
+                      data-cat={category.id}
+                      data-item={row.name.toLowerCase()}
+                      data-contains={row.contains.toLowerCase()}
+                    >
+                      <td>
+                        <a href={row.route} class="alg-item-link">
+                          {row.name}
+                        </a>
+                      </td>
+                      <td>
+                        <span class:list={['tag', row.tagClass]}>{row.contains}</span>
+                      </td>
+                      <td>{row.mayContain}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ))
+      }
+    </div>
+  </section>
+
+  <CategoryGuide
+    copy={ALLERGEN_COPY}
+    items={MENU_ITEMS}
+    allItems={MENU_ITEMS}
+    kicker="Allergen guide"
+    faqTitle="Nando's Allergen Menu FAQs"
+    actions={[
+      { href: '#alg-cat', label: 'Filter the tables' },
+      { href: '/nandos-gluten-free-menu/', label: 'Gluten free menu' },
+    ]}
+  />
+
+<script is:inline slot="scripts">
+  (() => {
+    const selCat = document.getElementById('alg-cat');
+    const selAvoid = document.getElementById('alg-avoid');
+    const search = document.getElementById('alg-search');
+    const resetBtn = document.getElementById('alg-reset');
+    const emptyBox = document.getElementById('alg-empty');
+    const totalEl = document.getElementById('alg-total-count');
+    const sections = document.querySelectorAll('[data-alg-section]');
+
+    function applyFilter() {
+      const catVal = selCat ? selCat.value : 'all';
+      const avoidVal = selAvoid ? selAvoid.value : 'none';
+      const query = (search?.value || '').trim().toLowerCase();
+
+      let totalVisible = 0;
+
+      sections.forEach((sec) => {
+        const secId = sec.getAttribute('data-alg-section');
+        const rows = sec.querySelectorAll('[data-alg-row]');
+        const badge = sec.querySelector('[data-alg-cat-count]');
+
+        if (catVal !== 'all' && secId !== catVal) {
+          sec.hidden = true;
+          return;
+        }
+
+        let visibleInCat = 0;
+        rows.forEach((row) => {
+          const itemText = row.getAttribute('data-item') || '';
+          const contText = row.getAttribute('data-contains') || '';
+
+          const matchAvoid = avoidVal === 'none' || !contText.includes(avoidVal);
+          const matchSearch = !query || itemText.includes(query) || contText.includes(query);
+          const show = matchAvoid && matchSearch;
+
+          row.hidden = !show;
+          if (show) {
+            visibleInCat++;
+            totalVisible++;
+          }
+        });
+
+        sec.hidden = visibleInCat === 0;
+        if (badge) {
+          badge.textContent = `${visibleInCat} ${visibleInCat === 1 ? 'item' : 'items'}`;
+        }
+      });
+
+      if (totalEl) {
+        totalEl.textContent = `${totalVisible} ${totalVisible === 1 ? 'item' : 'items'}`;
+      }
+      if (emptyBox) {
+        emptyBox.hidden = totalVisible > 0;
+      }
+    }
+
+    selCat?.addEventListener('change', applyFilter);
+    selAvoid?.addEventListener('change', applyFilter);
+    search?.addEventListener('input', applyFilter);
+    resetBtn?.addEventListener('click', () => {
+      if (selCat) selCat.value = 'all';
+      if (selAvoid) selAvoid.value = 'none';
+      if (search) search.value = '';
+      applyFilter();
+    });
+  })();
+</script>
+</BaseLayout>
+
+<style>
+  .allergen-stack {
+    display: grid;
+    gap: 28px;
+  }
+
+  .allergen-stack > * {
+    min-width: 0;
+  }
+
+  .allergen-toolbar {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .allergen-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+  }
+
+  .allergen-controls div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .allergen-controls label {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .allergen-controls select,
+  .allergen-controls input {
+    height: 42px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+  }
+
+  .allergen-controls input::placeholder {
+    color: var(--ink-muted);
+  }
+
+  .allergen-rail-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .allergen-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .alg-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .alg-pill:hover {
+    background: var(--brand-peri-soft);
+    border-color: var(--ink-primary);
+    color: var(--ink-primary);
+  }
+
+  .alg-total {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+
+  .allergen-cat-block {
+    scroll-margin-top: calc(var(--header-height) + 24px);
+  }
+
+  .alg-cat-title-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .alg-item-link {
+    color: var(--ink-primary);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 2px;
+  }
+
+  .alg-item-link:hover {
+    color: var(--ink-primary);
+    text-decoration-color: var(--ink-primary);
+  }
+
+  .allergen-cat-table th:nth-child(1),
+  .allergen-cat-table td:nth-child(1) {
+    width: 34%;
+  }
+
+  .allergen-cat-table th:nth-child(2),
+  .allergen-cat-table td:nth-child(2) {
+    width: 28%;
+  }
+
+  .allergen-empty {
+    padding: 28px 24px;
+    text-align: center;
+  }
+</style>

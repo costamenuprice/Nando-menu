@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import InfoPage from '../components/InfoPage.astro';
+import { SITE_INFO } from '../data/site';
+import { ABOUT_LEAD, ABOUT_SECTIONS } from '../data/info-copy';
+---
+
+<BaseLayout
+  title={`About ${SITE_INFO.brandName} | Independent Menu Guide`}
+  description={`${SITE_INFO.brandName} is an independent guide to UK menu prices and calories. Learn where our allergen and branch data comes from and where it has limits.`}
+  canonicalPath="/about-nandos-menu-uk/"
+>
+  <InfoPage title={`About ${SITE_INFO.brandName}`} lead={ABOUT_LEAD} sections={ABOUT_SECTIONS} />
+</BaseLayout>

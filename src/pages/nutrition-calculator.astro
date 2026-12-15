@@ -1,0 +1,2752 @@
+---
+import FEATURED from '../data/featured.json';
+import CategoryGuide from '../components/CategoryGuide.astro';
+import RevealScript from '../components/RevealScript.astro';
+import { CALCULATOR_COPY } from '../data/calculatorCopy';
+import '../styles/reveal.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { MENU_CATEGORIES, MENU_ITEMS, getItemRoute, type MenuItem } from '../data/menu';
+import { HEAT_LEVELS } from '../data/site';
+import { CALC_EXTRA_MACROS, COOK_AT_HOME_ITEMS, getItemAllergenEntry, type NutritionMacroSet } from '../data/guides';
+
+const byId = Object.fromEntries(MENU_ITEMS.map((m) => [m.id, m]));
+const whole = byId['whole-chicken']?.macros;
+const butterfly = byId['chicken-butterfly']?.macros;
+const thighs4 = byId['4-boneless-chicken-thighs']?.macros;
+const wings10 = byId['10-chicken-wings']?.macros;
+
+const scaleMacros = (m: NutritionMacroSet, factor: number): NutritionMacroSet => ({
+  protein: Number((m.protein * factor).toFixed(1)),
+  fat: Number((m.fat * factor).toFixed(1)),
+  carbs: Number((m.carbs * factor).toFixed(1)),
+  fibre: Number((m.fibre * factor).toFixed(1)),
+  salt: Number((m.salt * factor).toFixed(1)),
+});
+
+const derivedPlatterMacros: Record<string, NutritionMacroSet> = {
+  ...(whole ? { 'all-in-platter': whole, 'full-platter': whole, 'family-platter': scaleMacros(whole, 2) } : {}),
+  ...(butterfly && thighs4
+    ? {
+        'boneless-platter': {
+          protein: Number((butterfly.protein + thighs4.protein).toFixed(1)),
+          fat: Number((butterfly.fat + thighs4.fat).toFixed(1)),
+          carbs: Number((butterfly.carbs + thighs4.carbs).toFixed(1)),
+          fibre: Number((butterfly.fibre + thighs4.fibre).toFixed(1)),
+          salt: Number((butterfly.salt + thighs4.salt).toFixed(1)),
+        },
+      }
+    : {}),
+  ...(wings10 ? { 'xl-wing-platter': scaleMacros(wings10, 1.5) } : {}),
+};
+
+function resolveNutrition(item: MenuItem): { macros: NutritionMacroSet; exact: boolean } {
+  if (item.macros) return { macros: item.macros, exact: true };
+  if (CALC_EXTRA_MACROS[item.id]) return { macros: CALC_EXTRA_MACROS[item.id], exact: true };
+  if (derivedPlatterMacros[item.id]) return { macros: derivedPlatterMacros[item.id], exact: true };
+
+  if (item.calories <= 10) {
+    return { macros: { protein: 0, fat: 0, carbs: Number((item.calories / 4).toFixed(1)), fibre: 0, salt: 0 }, exact: false };
+  }
+  if (item.categoryId === 'drinks') {
+    return { macros: { protein: 0.3, fat: 0, carbs: Number(((item.calories * 0.6) / 4).toFixed(1)), fibre: 0, salt: 0 }, exact: false };
+  }
+  if (item.dietary?.includes('protein')) {
+    return {
+      macros: {
+        protein: Number(((item.calories * 0.45) / 4).toFixed(1)),
+        fat: Number(((item.calories * 0.38) / 9).toFixed(1)),
+        carbs: Number(((item.calories * 0.17) / 4).toFixed(1)),
+        fibre: 1.0,
+        salt: 1.2,
+      },
+      exact: false,
+    };
+  }
+  return {
+    macros: {
+      protein: Number(((item.calories * 0.12) / 4).toFixed(1)),
+      fat: Number(((item.calories * 0.38) / 9).toFixed(1)),
+      carbs: Number(((item.calories * 0.5) / 4).toFixed(1)),
+      fibre: 1.5,
+      salt: 0.8,
+    },
+    exact: false,
+  };
+}
+
+const catMap = Object.fromEntries(MENU_CATEGORIES.map((c) => [c.id, c]));
+
+const calcItems = MENU_ITEMS.map((item) => {
+  const { macros, exact } = resolveNutrition(item);
+  const allergen = getItemAllergenEntry(item.id, item.allergens);
+  const validSizes = (item.sizes || []).filter((sz) => !sz.caloriesLabel.includes('+'));
+  const sizes =
+    validSizes.length > 1
+      ? validSizes.map((sz) => {
+          const factor = item.calories > 0 ? sz.calories / item.calories : 1;
+          return {
+            label: sz.label,
+            price: sz.price,
+            priceNum: sz.priceNum,
+            calories: sz.calories,
+            macros: scaleMacros(macros, factor),
+          };
+        })
+      : [
+          {
+            label: item.sizeBadge || 'Standard',
+            price: item.price,
+            priceNum: item.priceNum,
+            calories: item.calories,
+            macros,
+          },
+        ];
+
+  return {
+    id: item.id,
+    name: item.name,
+    categoryId: item.categoryId,
+    categoryTitle: catMap[item.categoryId]?.shortTitle || item.categoryId,
+    route: getItemRoute(item),
+    image: item.image,
+    price: item.price,
+    priceNum: item.priceNum,
+    calories: item.calories,
+    description: item.description,
+    dietary: item.dietary || [],
+    spiceCustomizable: Boolean(item.spiceCustomizable),
+    macros,
+    hasExactMacros: exact,
+    allergens: allergen,
+    sizes,
+  };
+});
+
+const categoryTabs = MENU_CATEGORIES.map((c) => ({
+  id: c.id,
+  shortTitle: c.shortTitle,
+  count: calcItems.filter((i) => i.categoryId === c.id).length,
+}));
+
+
+// Hero label: a real dish from our data, with UK adult reference intakes (RI).
+const labelItem = calcItems.find((i) => i.id === 'half-chicken') ?? calcItems[0];
+const lm = labelItem.macros;
+const RI = { energy: 2000, fat: 70, carbs: 260, protein: 50, salt: 6 };
+const riPct = (v: number, ri: number) => Math.round((v / ri) * 100);
+const labelRows = [
+  { name: 'Protein', value: lm.protein, ri: riPct(lm.protein, RI.protein) },
+  { name: 'Fat', value: lm.fat, ri: riPct(lm.fat, RI.fat) },
+  { name: 'Carbs', value: lm.carbs, ri: riPct(lm.carbs, RI.carbs) },
+  { name: 'Fibre', value: lm.fibre, ri: null },
+  { name: 'Salt', value: lm.salt, ri: riPct(lm.salt, RI.salt) },
+];
+const eP = lm.protein * 4, eF = lm.fat * 9, eC = lm.carbs * 4;
+const eT = eP + eF + eC || 1;
+const ring = {
+  p: Math.round((eP / eT) * 100),
+  f: Math.round((eF / eT) * 100),
+  c: Math.max(0, 100 - Math.round((eP / eT) * 100) - Math.round((eF / eT) * 100)),
+};
+const heroBubbles = ['spicy-rice', 'long-stem-broccoli', 'one-pastel-de-nata']
+  .map((id) => calcItems.find((i) => i.id === id))
+  .filter((i): i is (typeof calcItems)[number] => Boolean(i));
+---
+
+<BaseLayout
+  title="Nando's Nutrition Calculator UK 2026 for Calories"
+  description="Add your Nando's dishes to see total calories and macros for the whole meal. The calculator also shows salt and an estimated cost before you order."
+  featured={FEATURED['nutrition-calculator']}
+  canonicalPath="/nutrition-calculator/"
+>
+  <RevealScript />
+  <section class="calc-hero">
+    <div class="container calc-hero__grid">
+      <div class="calc-hero__copy">
+        <nav class="breadcrumbs calc-hero__crumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span>/</span>
+          <span>Nutrition Calculator</span>
+        </nav>
+        <span class="calc-hero__kicker"><span aria-hidden="true"></span>Full UK menu &middot; {calcItems.length} dishes</span>
+        <h1>Nando&apos;s Nutrition Calculator UK: <span>Calories and Macros</span></h1>
+        {CALCULATOR_COPY.intro.map((p) => <p class="calc-hero__lead">{p}</p>)}
+        <div class="calc-hero__actions">
+          <a href="#calc-grid" class="btn calc-hero__go">Start building your meal <span aria-hidden="true">&darr;</span></a>
+          <a href="#cat-guide" class="btn calc-hero__ghost">How it works</a>
+        </div>
+        <ul class="calc-hero__facts mono-num">
+          <li><strong>{calcItems.length}</strong> dishes</li>
+          <li><strong>{MENU_CATEGORIES.length}</strong> categories</li>
+          <li><strong>kcal &middot; kJ</strong> + 5 macros</li>
+        </ul>
+      </div>
+
+      <div class="calc-hero__visual">
+        <figure class="calc-label" aria-label={`Example nutrition label: Nando's ${labelItem.name} on its own`}>
+          <span class="calc-label__stamp mono-num" aria-hidden="true">{labelItem.price}</span>
+          <div class="calc-label__top">
+            <div>
+              <strong class="calc-label__title">Nutrition</strong>
+              <span class="calc-label__dish">Nando&apos;s {labelItem.name}, on its own</span>
+            </div>
+            <svg class="calc-ring" viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="calc-ring__bg" cx="50" cy="50" r="40" pathLength="100" />
+              <circle class="calc-ring__arc calc-ring__arc--p" cx="50" cy="50" r="40" pathLength="100" style={`stroke-dasharray: ${ring.p} ${100 - ring.p}; stroke-dashoffset: 0`} />
+              <circle class="calc-ring__arc calc-ring__arc--f" cx="50" cy="50" r="40" pathLength="100" style={`stroke-dasharray: ${ring.f} ${100 - ring.f}; stroke-dashoffset: -${ring.p}`} />
+              <circle class="calc-ring__arc calc-ring__arc--c" cx="50" cy="50" r="40" pathLength="100" style={`stroke-dasharray: ${ring.c} ${100 - ring.c}; stroke-dashoffset: -${ring.p + ring.f}`} />
+            </svg>
+          </div>
+          <div class="calc-label__energy">
+            <span>Calories</span>
+            <strong class="mono-num"><span data-count={labelItem.calories}>{labelItem.calories}</span></strong>
+            <small class="mono-num">{Math.round(labelItem.calories * 4.184).toLocaleString('en-GB')} kJ &middot; {riPct(labelItem.calories, RI.energy)}% RI</small>
+          </div>
+          <ul class="calc-label__rows mono-num">
+            {labelRows.map((r) => (
+              <li>
+                <span class="calc-label__name">{r.name}</span>
+                <span class="calc-label__val"><span data-count={r.value} data-dec="1">{r.value}</span>g</span>
+                <span class="calc-label__ri">{r.ri === null ? '' : `${r.ri}%`}</span>
+                <span class="calc-label__bar" aria-hidden="true"><i style={`--w: ${Math.min(100, r.ri ?? 0)}%`}></i></span>
+              </li>
+            ))}
+          </ul>
+          <figcaption class="calc-label__legend">
+            <span><i class="lg-p"></i>Protein {ring.p}%</span>
+            <span><i class="lg-f"></i>Fat {ring.f}%</span>
+            <span><i class="lg-c"></i>Carbs {ring.c}%</span>
+            <small>Energy split. % RI uses UK adult reference intakes.</small>
+          </figcaption>
+        </figure>
+
+        {heroBubbles.map((b, i) => (
+          <a href={b.route} class={`calc-bubble calc-bubble--${i + 1}`} aria-label={`Nando's ${b.name}, ${b.calories} kcal`}>
+            <img src={b.image} alt="" width="120" height="120" loading="eager" decoding="async" />
+            <span class="mono-num"><strong>{b.name}</strong>{b.calories} kcal</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section calc-page-wrap">
+    <div class="container calc-shell">
+      <!-- Top Filter, Search & Presets Toolbar -->
+      <div class="panel calc-toolbar">
+        <div class="calc-presets-bar">
+          <span class="calc-bar-label">Try a sample meal:</span>
+          <div class="calc-presets-list">
+            <button type="button" class="preset-btn" data-preset="gym">High Protein Plate</button>
+            <button type="button" class="preset-btn" data-preset="classic">Classic 1/2 Chicken Meal</button>
+            <button type="button" class="preset-btn" data-preset="vegan">Vegan Meal</button>
+            <button type="button" class="preset-btn" data-preset="light">Light Meal Under 600 kcal</button>
+            <button type="button" class="preset-btn preset-btn--clear" data-preset="reset">Clear Tray</button>
+          </div>
+        </div>
+
+        <div class="calc-search-row">
+          <div class="calc-search-box">
+            <input
+              type="search"
+              id="calc-search"
+              placeholder="Search dishes (e.g. Butterfly, Halloumi, Spicy Rice, Garlic Bread)..."
+              aria-label="Search menu items for nutrition calculator"
+            />
+          </div>
+
+          <div class="calc-diet-chips" role="group" aria-label="Dietary and calorie filters">
+            <button type="button" class="c-chip is-active" data-diet="all">All</button>
+            <button type="button" class="c-chip" data-diet="vegan">Vegan</button>
+            <button type="button" class="c-chip" data-diet="veg">Vegetarian</button>
+            <button type="button" class="c-chip" data-diet="gf">Gluten-Free*</button>
+            <button type="button" class="c-chip" data-diet="protein">High Protein</button>
+            <button type="button" class="c-chip" data-diet="under400">Under 400 kcal</button>
+          </div>
+
+          <span class="calc-count mono-num" id="calc-visible-count">{calcItems.length} items</span>
+        </div>
+
+        <div class="calc-cat-tabs" role="tablist" aria-label="Filter items by category">
+          <button type="button" class="cat-tab is-active" role="tab" aria-selected="true" data-cat-tab="all">
+            All Categories ({calcItems.length})
+          </button>
+          {
+            categoryTabs.map((c) => (
+              <button type="button" class="cat-tab" role="tab" aria-selected="false" data-cat-tab={c.id}>
+                {c.shortTitle} ({c.count})
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Two-Column Workbench: Dish Catalog Left + Sticky Nutrition Summary Right -->
+      <div class="calc-workbench">
+        <div class="calc-catalog-col">
+          <div class="calc-empty panel" id="calc-empty" hidden>
+            <h2>No dishes match your search</h2>
+            <p>Clear your search text or switch back to All Categories to browse all {calcItems.length} UK menu items.</p>
+            <button type="button" class="btn btn--primary" id="calc-filter-reset">Reset Catalog Filters</button>
+          </div>
+
+          <div class="calc-grid" id="calc-grid">
+            {
+              calcItems.map((item) => (
+                <article
+                  class="panel c-card"
+                  data-calc-card
+                  data-id={item.id}
+                  data-cat={item.categoryId}
+                  data-name={item.name.toLowerCase()}
+                  data-desc={item.description.toLowerCase()}
+                  data-diet={item.dietary.join(',')}
+                  data-cal={item.calories}
+                >
+                  <button type="button" class="c-card__media" data-open-nutrition={item.id} aria-label={`View nutrition facts for ${item.name}`}>
+                    <img src={item.image} alt={item.name} width="320" height="200" loading="lazy" decoding="async" />
+                    <span class="c-card__cat">{item.categoryTitle}</span>
+                    <span class="c-card__price mono-num" data-card-price>{item.price}</span>
+                  </button>
+
+                  <div class="c-card__body">
+                    <div class="c-card__title-row">
+                      <button type="button" class="c-card__title-btn" data-open-nutrition={item.id}>
+                        {item.name}
+                      </button>
+                      {item.dietary.includes('vegan') && <span class="tag tag--vegan">Vegan</span>}
+                      {!item.dietary.includes('vegan') && item.dietary.includes('veg') && <span class="tag tag--veg">Veg</span>}
+                      {item.dietary.includes('gf') && <span class="tag tag--gf">GF*</span>}
+                      {!item.hasExactMacros && <span class="tag tag--amber" title="Grams worked out from calories">Estimate</span>}
+                    </div>
+
+                    <div class="c-card__macros mono-num">
+                      <div class="cm-box cm-box--kcal">
+                        <span>Calories</span>
+                        <strong data-card-cal>{item.calories} kcal</strong>
+                      </div>
+                      <div class="cm-box">
+                        <span>Protein</span>
+                        <strong data-card-pro>{item.macros.protein}g</strong>
+                      </div>
+                      <div class="cm-box">
+                        <span>Fat</span>
+                        <strong data-card-fat>{item.macros.fat}g</strong>
+                      </div>
+                      <div class="cm-box">
+                        <span>Carbs</span>
+                        <strong data-card-carb>{item.macros.carbs}g</strong>
+                      </div>
+                    </div>
+
+                    {(item.sizes.length > 1 || item.spiceCustomizable) && (
+                      <div class="c-card__options">
+                        {item.sizes.length > 1 && (
+                          <select class="c-opt-select" aria-label={`Select size for ${item.name}`} data-card-size>
+                            {item.sizes.map((sz, idx) => (
+                              <option value={idx}>
+                                {sz.label} ({sz.price})
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                        {item.spiceCustomizable && (
+                          <select class="c-opt-select" aria-label={`Select spice for ${item.name}`} data-card-spice>
+                            <option value="0" data-spice-name="">
+                              Spice level (optional)
+                            </option>
+                            {HEAT_LEVELS.map((h) => (
+                              <option value="0" data-spice-name={h.name}>
+                                {h.name}
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                      </div>
+                    )}
+
+                    <div class="c-card__actions">
+                      <button type="button" class="btn btn--outline c-btn-info" data-open-nutrition={item.id}>
+                        Nutrition Facts
+                      </button>
+                      <button type="button" class="btn btn--primary c-btn-add" data-add-item={item.id}>
+                        + Add to Meal
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- Sticky Live Meal & Nutrition Summary Sidebar -->
+        <aside class="calc-summary-col" id="calc-summary">
+          <div class="summary-card">
+            <div class="summary-head">
+              <div>
+                <span class="eyebrow eyebrow--dark">Live meal total</span>
+                <h2 style="color: #FFFFFF; font-size: 22px; margin-top: 8px;">Your Nando&apos;s Meal</h2>
+              </div>
+              <span class="summary-count mono-num" id="tray-count">0 items</span>
+            </div>
+
+            <div class="summary-headline">
+              <div>
+                <span>Total Energy</span>
+                <strong class="mono-num" id="tot-cal">0 kcal</strong>
+                <small class="mono-num" id="tot-kj">0 kJ</small>
+              </div>
+              <div style="text-align: right;">
+                <span>Est. UK Cost</span>
+                <strong class="mono-num" id="tot-price">£0.00</strong>
+                <small class="mono-num" id="tot-ri-label">0% Daily RI</small>
+              </div>
+            </div>
+
+            <div class="ri-bar-wrap">
+              <div class="ri-bar-track">
+                <div class="ri-bar-fill" id="tot-ri-bar" style="width: 0%;"></div>
+              </div>
+              <span class="ri-bar-note">Based on 2,000 kcal UK Adult Reference Intake</span>
+            </div>
+
+            <div class="summary-macros">
+              <div class="s-macro">
+                <span>Protein</span>
+                <strong class="mono-num" id="tot-protein">0.0g</strong>
+              </div>
+              <div class="s-macro">
+                <span>Fat</span>
+                <strong class="mono-num" id="tot-fat">0.0g</strong>
+              </div>
+              <div class="s-macro">
+                <span>Carbs</span>
+                <strong class="mono-num" id="tot-carbs">0.0g</strong>
+              </div>
+              <div class="s-macro">
+                <span>Fibre</span>
+                <strong class="mono-num" id="tot-fibre">0.0g</strong>
+              </div>
+              <div class="s-macro">
+                <span>Salt</span>
+                <strong class="mono-num" id="tot-salt">0.0g</strong>
+              </div>
+            </div>
+
+            <!-- Macro Calorie Split Bar -->
+            <div class="macro-split-box">
+              <div class="macro-split-labels mono-num">
+                <span id="split-pro-lbl">Protein 0%</span>
+                <span id="split-carb-lbl">Carbs 0%</span>
+                <span id="split-fat-lbl">Fat 0%</span>
+              </div>
+              <div class="macro-split-track">
+                <span id="split-pro-bar" style="width: 0%; background: var(--ok-bright);"></span>
+                <span id="split-carb-bar" style="width: 0%; background: var(--accent-amber);"></span>
+                <span id="split-fat-bar" style="width: 0%; background: var(--brand-peri);"></span>
+              </div>
+            </div>
+
+            <!-- Live Allergen Summary -->
+            <div class="tray-allergens">
+              <div class="tray-allergens__head">
+                <strong>Meal Recipe Allergens</strong>
+                <a href="/allergen-menu/">Full Allergen Matrix &rarr;</a>
+              </div>
+              <div class="tray-allergens__tags" id="tot-allergens">
+                <span class="tag tag--neutral">Add items to check combined allergens</span>
+              </div>
+            </div>
+
+            <!-- Meal Tray Items -->
+            <div class="tray-section">
+              <div class="tray-section__head">
+                <strong>Items in Your Meal</strong>
+                <button type="button" class="tray-clear-btn" id="tray-clear-btn">Clear all</button>
+              </div>
+              <div class="tray-list" id="tray-list"></div>
+            </div>
+
+            <p class="summary-note" id="tot-accuracy-note">
+              Gram figures come from our menu data. Dishes marked Estimate use grams worked out from calories, so check Nando&apos;s for exact figures.
+            </p>
+
+            <div class="summary-footer-btns">
+              <button type="button" class="btn btn--outline-dark" id="calc-print-btn">Print Meal Summary</button>
+              <a href="#cat-guide" class="btn btn--amber">How it works &darr;</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sauce bottles sold in restaurants -->
+  <section class="page-section no-print" id="sauce-bottles" style="padding-top: 0;">
+    <div class="container" style="display: grid; gap: 36px;">
+      <div>
+        <div class="section-header">
+          <div>
+            <h2 class="section-header__title">Nando&apos;s Sauce Bottle Prices and Calories</h2>
+            <p class="section-header__desc">Bottles you can buy in Nando&apos;s restaurants, with the price and calories Nando&apos;s lists on its own order menu (non-London branch, checked 4 December 2026).</p>
+          </div>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Price (&pound;)</th>
+                <th>Calories</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                COOK_AT_HOME_ITEMS.map((c) => (
+                  <tr>
+                    <td>{c.name}</td>
+                    <td class="mono-num">{c.price}</td>
+                    <td class="mono-num">{c.calories} kcal</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="no-print">
+    <CategoryGuide
+      copy={CALCULATOR_COPY}
+      items={MENU_ITEMS}
+      allItems={MENU_ITEMS}
+      kicker="Calculator guide"
+      variant="cat-guide--calc"
+      faqTitle="Nando's Nutrition Calculator FAQs"
+      actions={[
+        { href: '#calc-grid', label: 'Use the calculator' },
+        { href: '/allergen-menu/', label: 'Check allergens' },
+      ]}
+    />
+  </div>
+
+  <!-- Mobile Sticky Mini Meal Bar -->
+  <div class="mobile-tray-bar no-print" id="mobile-tray-bar" hidden>
+    <div class="mobile-tray-bar__meta">
+      <strong class="mono-num" id="mob-tot-cal">0 kcal</strong>
+      <span class="mono-num" id="mob-tot-price">£0.00</span>
+    </div>
+    <a href="#calc-summary" class="btn btn--amber mobile-tray-bar__btn">View Meal Breakdown &uarr;</a>
+  </div>
+
+  <!-- Full Item Nutrition Facts Modal -->
+  <dialog class="calc-dialog" id="calc-nutrition-dialog" aria-labelledby="dlg-title">
+    <div class="calc-dialog__card">
+      <button type="button" class="calc-dialog__close" id="dlg-close" aria-label="Close nutrition modal">&times;</button>
+
+      <div class="calc-dialog__head">
+        <img src="" alt="" id="dlg-img" width="120" height="90" />
+        <div>
+          <span class="tag tag--peri" id="dlg-cat">Category</span>
+          <h2 id="dlg-title" style="font-size: 23px; margin-top: 6px;">Dish Name</h2>
+          <p id="dlg-desc" style="font-size: 13.5px; color: var(--ink-secondary); margin-top: 4px;"></p>
+        </div>
+      </div>
+
+      <div class="calc-dialog__hero-stats mono-num">
+        <div>
+          <span>UK Price</span>
+          <strong style="color: var(--ink-primary);" id="dlg-price">£0.00</strong>
+        </div>
+        <div>
+          <span>Energy</span>
+          <strong id="dlg-cal">0 kcal</strong>
+        </div>
+        <div>
+          <span>Kilojoules</span>
+          <strong id="dlg-kj">0 kJ</strong>
+        </div>
+        <div>
+          <span>% Daily RI</span>
+          <strong id="dlg-ri">0%</strong>
+        </div>
+      </div>
+
+      <div>
+        <div class="dlg-section-head">
+          <h3>Full Nutrition Breakdown</h3>
+          <span class="tag tag--neutral" id="dlg-accuracy">Published Macros</span>
+        </div>
+        <div class="dlg-macro-grid mono-num">
+          <div class="dlg-m"><span>Protein</span><strong id="dlg-pro">0g</strong></div>
+          <div class="dlg-m"><span>Fat</span><strong id="dlg-fat">0g</strong></div>
+          <div class="dlg-m"><span>Carbs</span><strong id="dlg-carb">0g</strong></div>
+          <div class="dlg-m"><span>Fibre</span><strong id="dlg-fib">0g</strong></div>
+          <div class="dlg-m"><span>Salt</span><strong id="dlg-salt">0g</strong></div>
+        </div>
+      </div>
+
+      <div class="callout" style="padding: 12px 14px;">
+        <strong style="font-size: 13px; display: block; margin-bottom: 4px;">Allergens &amp; Shared Kitchen Notice</strong>
+        <p style="font-size: 13px; color: var(--ink-secondary);" id="dlg-allergens"></p>
+      </div>
+
+      <div class="calc-dialog__actions">
+        <a href="/" class="btn btn--outline" id="dlg-page-link">Open Full Dish Page</a>
+        <button type="button" class="btn btn--primary" id="dlg-add-btn">+ Add to Meal Tray</button>
+      </div>
+    </div>
+  </dialog>
+
+<script
+  is:inline
+  slot="scripts"
+  define:vars={{
+    catalogJson: JSON.stringify(calcItems),
+  }}
+>
+  (() => {
+    const items = JSON.parse(catalogJson);
+    const byId = Object.fromEntries(items.map((i) => [i.id, i]));
+
+    // Interactive State
+    let activeCat = 'all';
+    let activeDiet = 'all';
+    let searchQuery = '';
+    const tray = []; // Array of { key, id, sizeIdx, spiceKcal, spiceName, qty }
+
+    // Catalog DOM refs
+    const cards = document.querySelectorAll('[data-calc-card]');
+    const catTabs = document.querySelectorAll('[data-cat-tab]');
+    const dietChips = document.querySelectorAll('[data-diet]');
+    const searchInput = document.getElementById('calc-search');
+    const countLabel = document.getElementById('calc-visible-count');
+    const emptyBox = document.getElementById('calc-empty');
+    const resetCatalogBtn = document.getElementById('calc-filter-reset');
+
+    // Summary DOM refs
+    const elTrayCount = document.getElementById('tray-count');
+    const elTotCal = document.getElementById('tot-cal');
+    const elTotKj = document.getElementById('tot-kj');
+    const elTotPrice = document.getElementById('tot-price');
+    const elTotRiLabel = document.getElementById('tot-ri-label');
+    const elTotRiBar = document.getElementById('tot-ri-bar');
+    const elPro = document.getElementById('tot-protein');
+    const elFat = document.getElementById('tot-fat');
+    const elCarb = document.getElementById('tot-carbs');
+    const elFib = document.getElementById('tot-fibre');
+    const elSalt = document.getElementById('tot-salt');
+    const elSplitProBar = document.getElementById('split-pro-bar');
+    const elSplitCarbBar = document.getElementById('split-carb-bar');
+    const elSplitFatBar = document.getElementById('split-fat-bar');
+    const elSplitProLbl = document.getElementById('split-pro-lbl');
+    const elSplitCarbLbl = document.getElementById('split-carb-lbl');
+    const elSplitFatLbl = document.getElementById('split-fat-lbl');
+    const elAllergens = document.getElementById('tot-allergens');
+    const elTrayList = document.getElementById('tray-list');
+    const elAccuracyNote = document.getElementById('tot-accuracy-note');
+    const mobileBar = document.getElementById('mobile-tray-bar');
+    const mobCal = document.getElementById('mob-tot-cal');
+    const mobPrice = document.getElementById('mob-tot-price');
+
+    // Modal DOM refs
+    const dialog = document.getElementById('calc-nutrition-dialog');
+    const dlgClose = document.getElementById('dlg-close');
+    const dlgImg = document.getElementById('dlg-img');
+    const dlgCat = document.getElementById('dlg-cat');
+    const dlgTitle = document.getElementById('dlg-title');
+    const dlgDesc = document.getElementById('dlg-desc');
+    const dlgPrice = document.getElementById('dlg-price');
+    const dlgCal = document.getElementById('dlg-cal');
+    const dlgKj = document.getElementById('dlg-kj');
+    const dlgRi = document.getElementById('dlg-ri');
+    const dlgAccuracy = document.getElementById('dlg-accuracy');
+    const dlgPro = document.getElementById('dlg-pro');
+    const dlgFat = document.getElementById('dlg-fat');
+    const dlgCarb = document.getElementById('dlg-carb');
+    const dlgFib = document.getElementById('dlg-fib');
+    const dlgSalt = document.getElementById('dlg-salt');
+    const dlgAllergens = document.getElementById('dlg-allergens');
+    const dlgPageLink = document.getElementById('dlg-page-link');
+    const dlgAddBtn = document.getElementById('dlg-add-btn');
+    let modalItemId = null;
+
+    function getCardSelection(card) {
+      const id = card.getAttribute('data-id');
+      const item = byId[id];
+      const sizeSel = card.querySelector('[data-card-size]');
+      const spiceSel = card.querySelector('[data-card-spice]');
+      const sizeIdx = sizeSel ? Number(sizeSel.value || 0) : 0;
+      const sizeObj = item.sizes[sizeIdx] || item.sizes[0];
+      const spiceKcal = spiceSel ? Number(spiceSel.value || 0) : 0;
+      const spiceOpt = spiceSel ? spiceSel.options[spiceSel.selectedIndex] : null;
+      const spiceName = spiceOpt ? spiceOpt.getAttribute('data-spice-name') || '' : '';
+      return { item, sizeIdx, sizeObj, spiceKcal, spiceName };
+    }
+
+    function refreshCardDisplay(card) {
+      const { sizeObj, spiceKcal } = getCardSelection(card);
+      const totalCal = sizeObj.calories + spiceKcal;
+      const elP = card.querySelector('[data-card-price]');
+      const elC = card.querySelector('[data-card-cal]');
+      const elPr = card.querySelector('[data-card-pro]');
+      const elFa = card.querySelector('[data-card-fat]');
+      const elCa = card.querySelector('[data-card-carb]');
+      if (elP) elP.textContent = sizeObj.price;
+      if (elC) elC.textContent = `${totalCal.toLocaleString()} kcal`;
+      if (elPr) elPr.textContent = `${sizeObj.macros.protein}g`;
+      if (elFa) elFa.textContent = `${sizeObj.macros.fat}g`;
+      if (elCa) elCa.textContent = `${sizeObj.macros.carbs}g`;
+    }
+
+    function addToTray(id, sizeIdx = 0, spiceKcal = 0, spiceName = '') {
+      const item = byId[id];
+      if (!item) return;
+      const key = `${id}::${sizeIdx}::${spiceKcal}::${spiceName}`;
+      const existing = tray.find((t) => t.key === key);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        tray.push({ key, id, sizeIdx, spiceKcal, spiceName, qty: 1 });
+      }
+      renderTray();
+    }
+
+    function renderTray() {
+      let totalQty = 0, cal = 0, price = 0, pro = 0, fat = 0, carb = 0, fib = 0, salt = 0;
+      let estCount = 0;
+      const allergenTokens = new Set();
+
+      const lines = tray.map((entry) => {
+        const item = byId[entry.id];
+        if (!item) return '';
+        const sz = item.sizes[entry.sizeIdx] || item.sizes[0];
+        const lineCal = (sz.calories + entry.spiceKcal) * entry.qty;
+        const linePrice = sz.priceNum * entry.qty;
+
+        totalQty += entry.qty;
+        cal += lineCal;
+        price += linePrice;
+        pro += (sz.macros.protein || 0) * entry.qty;
+        fat += (sz.macros.fat || 0) * entry.qty;
+        carb += (sz.macros.carbs || 0) * entry.qty;
+        fib += (sz.macros.fibre || 0) * entry.qty;
+        salt += (sz.macros.salt || 0) * entry.qty;
+        if (!item.hasExactMacros) estCount++;
+
+        const cont = item.allergens?.contains || '';
+        if (cont && !cont.toLowerCase().startsWith('none') && !cont.toLowerCase().includes('check') && !cont.toLowerCase().includes('vary')) {
+          cont.split(',').forEach((part) => {
+            const cleaned = part.trim();
+            if (cleaned) allergenTokens.add(cleaned);
+          });
+        }
+
+        const metaParts = [];
+        if (item.sizes.length > 1) metaParts.push(sz.label);
+        if (entry.spiceName) metaParts.push(entry.spiceName);
+
+        return `
+          <div class="tray-row">
+            <img src="${item.image}" alt="${item.name}" width="48" height="36" />
+            <div class="tray-row__info">
+              <strong>${item.name}</strong>
+              ${metaParts.length ? `<small>${metaParts.join(' · ')}</small>` : ''}
+              <span class="mono-num">£${linePrice.toFixed(2)} · ${lineCal.toLocaleString()} kcal</span>
+            </div>
+            <div class="tray-qty">
+              <button type="button" aria-label="Decrease quantity" data-qty-dec="${entry.key}">&minus;</button>
+              <span class="mono-num">${entry.qty}</span>
+              <button type="button" aria-label="Increase quantity" data-qty-inc="${entry.key}">+</button>
+            </div>
+          </div>
+        `;
+      });
+
+      const kj = Math.round(cal * 4.184);
+      const riPct = Math.min(100, Math.round((cal / 2000) * 100));
+
+      elTrayCount.textContent = `${totalQty} ${totalQty === 1 ? 'item' : 'items'}`;
+      elTotCal.textContent = `${cal.toLocaleString()} kcal`;
+      elTotKj.textContent = `${kj.toLocaleString()} kJ`;
+      elTotPrice.textContent = `£${price.toFixed(2)}`;
+      elTotRiLabel.textContent = `${riPct}% Daily RI`;
+      elTotRiBar.style.width = `${riPct}%`;
+      elPro.textContent = `${pro.toFixed(1)}g`;
+      elFat.textContent = `${fat.toFixed(1)}g`;
+      elCarb.textContent = `${carb.toFixed(1)}g`;
+      elFib.textContent = `${fib.toFixed(1)}g`;
+      elSalt.textContent = `${salt.toFixed(1)}g`;
+
+      // Macro energy percentages
+      const pCal = pro * 4;
+      const cCal = carb * 4;
+      const fCal = fat * 9;
+      const mTot = pCal + cCal + fCal;
+      if (mTot > 0) {
+        const pPct = Math.round((pCal / mTot) * 100);
+        const cPct = Math.round((cCal / mTot) * 100);
+        const fPct = Math.max(0, 100 - pPct - cPct);
+        elSplitProBar.style.width = `${pPct}%`;
+        elSplitCarbBar.style.width = `${cPct}%`;
+        elSplitFatBar.style.width = `${fPct}%`;
+        elSplitProLbl.textContent = `Protein ${pPct}%`;
+        elSplitCarbLbl.textContent = `Carbs ${cPct}%`;
+        elSplitFatLbl.textContent = `Fat ${fPct}%`;
+      } else {
+        elSplitProBar.style.width = '0%';
+        elSplitCarbBar.style.width = '0%';
+        elSplitFatBar.style.width = '0%';
+        elSplitProLbl.textContent = 'Protein 0%';
+        elSplitCarbLbl.textContent = 'Carbs 0%';
+        elSplitFatLbl.textContent = 'Fat 0%';
+      }
+
+      if (totalQty === 0) {
+        elAllergens.innerHTML = '<span class="tag tag--neutral">Add items to check combined allergens</span>';
+        elTrayList.innerHTML = '<p class="tray-empty-msg">Your tray is empty. Click <strong>+ Add to Meal</strong> on any dish to calculate totals.</p>';
+        mobileBar.hidden = true;
+      } else {
+        if (allergenTokens.size === 0) {
+          elAllergens.innerHTML = '<span class="tag tag--vegan">No declared recipe allergens among current items (check traces)</span>';
+        } else {
+          elAllergens.innerHTML = [...allergenTokens]
+            .map((a) => `<span class="tag tag--peri">${a}</span>`)
+            .join('');
+        }
+        elTrayList.innerHTML = lines.join('');
+        mobCal.textContent = `${cal.toLocaleString()} kcal`;
+        mobPrice.textContent = `£${price.toFixed(2)} (${totalQty})`;
+        mobileBar.hidden = false;
+      }
+
+      if (estCount > 0) {
+        elAccuracyNote.textContent = `${estCount} ${estCount === 1 ? 'item uses' : 'items use'} estimated grams worked out from calories. Check Nando's for exact figures.`;
+      } else {
+        elAccuracyNote.textContent = 'Gram figures for these dishes come from our menu data. Check Nando\'s for exact figures and allergen advice.';
+      }
+    }
+
+    function openNutritionModal(id) {
+      const item = byId[id];
+      if (!item || !dialog) return;
+      modalItemId = id;
+      const card = document.querySelector(`[data-calc-card][data-id="${id}"]`);
+      const sel = card ? getCardSelection(card) : { sizeObj: item.sizes[0], spiceKcal: 0, spiceName: '' };
+      const cal = sel.sizeObj.calories + sel.spiceKcal;
+      const kj = Math.round(cal * 4.184);
+      const ri = Math.min(100, Math.round((cal / 2000) * 100));
+
+      dlgImg.src = item.image;
+      dlgImg.alt = item.name;
+      dlgCat.textContent = item.categoryTitle;
+      dlgTitle.textContent = item.name + (item.sizes.length > 1 ? ` (${sel.sizeObj.label})` : '');
+      dlgDesc.textContent = item.description;
+      dlgPrice.textContent = sel.sizeObj.price;
+      dlgCal.textContent = `${cal.toLocaleString()} kcal`;
+      dlgKj.textContent = `${kj.toLocaleString()} kJ`;
+      dlgRi.textContent = `${ri}%`;
+      dlgAccuracy.textContent = item.hasExactMacros ? 'From our menu data' : 'Estimate from calories';
+      dlgAccuracy.className = item.hasExactMacros ? 'tag tag--vegan' : 'tag tag--amber';
+      dlgPro.textContent = `${sel.sizeObj.macros.protein}g`;
+      dlgFat.textContent = `${sel.sizeObj.macros.fat}g`;
+      dlgCarb.textContent = `${sel.sizeObj.macros.carbs}g`;
+      dlgFib.textContent = `${sel.sizeObj.macros.fibre}g`;
+      dlgSalt.textContent = `${sel.sizeObj.macros.salt}g`;
+      dlgAllergens.textContent = `Contains: ${item.allergens.contains}. May contain / Notes: ${item.allergens.mayContain}.`;
+      dlgPageLink.href = item.route;
+
+      dialog.showModal();
+    }
+
+    function filterCatalog() {
+      let visible = 0;
+      cards.forEach((card) => {
+        const cat = card.getAttribute('data-cat');
+        const name = card.getAttribute('data-name') || '';
+        const desc = card.getAttribute('data-desc') || '';
+        const diet = (card.getAttribute('data-diet') || '').split(',');
+        const cal = Number(card.getAttribute('data-cal') || '0');
+
+        const matchCat = activeCat === 'all' || cat === activeCat;
+        const matchSearch = !searchQuery || name.includes(searchQuery) || desc.includes(searchQuery);
+        let matchDiet = true;
+        if (activeDiet === 'vegan') matchDiet = diet.includes('vegan');
+        else if (activeDiet === 'veg') matchDiet = diet.includes('veg') || diet.includes('vegan');
+        else if (activeDiet === 'gf') matchDiet = diet.includes('gf');
+        else if (activeDiet === 'protein') matchDiet = diet.includes('protein');
+        else if (activeDiet === 'under400') matchDiet = cal > 0 && cal <= 400;
+
+        const show = matchCat && matchSearch && matchDiet;
+        card.hidden = !show;
+        if (show) visible++;
+      });
+
+      countLabel.textContent = `${visible} ${visible === 1 ? 'item' : 'items'}`;
+      emptyBox.hidden = visible > 0;
+    }
+
+    // Event bindings
+    catTabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        catTabs.forEach((b) => {
+          b.classList.remove('is-active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-selected', 'true');
+        activeCat = btn.getAttribute('data-cat-tab') || 'all';
+        filterCatalog();
+      });
+    });
+
+    dietChips.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        dietChips.forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        activeDiet = btn.getAttribute('data-diet') || 'all';
+        filterCatalog();
+      });
+    });
+
+    searchInput?.addEventListener('input', (e) => {
+      searchQuery = (e.target.value || '').trim().toLowerCase();
+      filterCatalog();
+    });
+
+    resetCatalogBtn?.addEventListener('click', () => {
+      activeCat = 'all';
+      activeDiet = 'all';
+      searchQuery = '';
+      if (searchInput) searchInput.value = '';
+      catTabs.forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-cat-tab') === 'all'));
+      dietChips.forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-diet') === 'all'));
+      filterCatalog();
+    });
+
+    document.addEventListener('change', (e) => {
+      const card = e.target.closest('[data-calc-card]');
+      if (card && (e.target.matches('[data-card-size]') || e.target.matches('[data-card-spice]'))) {
+        refreshCardDisplay(card);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const addBtn = e.target.closest('[data-add-item]');
+      if (addBtn) {
+        const card = addBtn.closest('[data-calc-card]');
+        if (card) {
+          card.classList.remove('is-added');
+          void card.offsetWidth;
+          card.classList.add('is-added');
+          setTimeout(() => card.classList.remove('is-added'), 900);
+          const { item, sizeIdx, spiceKcal, spiceName } = getCardSelection(card);
+          addToTray(item.id, sizeIdx, spiceKcal, spiceName);
+          const orig = addBtn.textContent;
+          addBtn.textContent = 'Added!';
+          setTimeout(() => {
+            addBtn.textContent = orig;
+          }, 700);
+        }
+        return;
+      }
+
+      const infoBtn = e.target.closest('[data-open-nutrition]');
+      if (infoBtn) {
+        openNutritionModal(infoBtn.getAttribute('data-open-nutrition'));
+        return;
+      }
+
+      const incBtn = e.target.closest('[data-qty-inc]');
+      if (incBtn) {
+        const key = incBtn.getAttribute('data-qty-inc');
+        const found = tray.find((t) => t.key === key);
+        if (found) found.qty += 1;
+        renderTray();
+        return;
+      }
+
+      const decBtn = e.target.closest('[data-qty-dec]');
+      if (decBtn) {
+        const key = decBtn.getAttribute('data-qty-dec');
+        const idx = tray.findIndex((t) => t.key === key);
+        if (idx >= 0) {
+          if (tray[idx].qty > 1) tray[idx].qty -= 1;
+          else tray.splice(idx, 1);
+          renderTray();
+        }
+      }
+    });
+
+    document.getElementById('tray-clear-btn')?.addEventListener('click', () => {
+      tray.length = 0;
+      renderTray();
+    });
+
+    document.getElementById('calc-print-btn')?.addEventListener('click', () => window.print());
+    dlgClose?.addEventListener('click', () => dialog.close());
+    dialog?.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dlgAddBtn?.addEventListener('click', () => {
+      if (!modalItemId) return;
+      const card = document.querySelector(`[data-calc-card][data-id="${modalItemId}"]`);
+      if (card) {
+        const { item, sizeIdx, spiceKcal, spiceName } = getCardSelection(card);
+        addToTray(item.id, sizeIdx, spiceKcal, spiceName);
+      } else {
+        addToTray(modalItemId, 0, 0, '');
+      }
+      dialog.close();
+    });
+
+    // Presets
+    const presets = {
+      gym: [
+        { id: 'chicken-butterfly', spiceName: 'Medium' },
+        { id: 'spicy-rice' },
+        { id: 'long-stem-broccoli' },
+        { id: 'grilled-chicken-breast-extra' },
+        { id: 'bottomless-coke-zero' },
+      ],
+      classic: [
+        { id: 'half-chicken', spiceName: 'Medium' },
+        { id: 'peri-salted-chips' },
+        { id: 'corn-on-the-cob' },
+        { id: 'perinaise-dip' },
+        { id: 'bottomless-coca-cola' },
+      ],
+      vegan: [
+        { id: 'great-imitator-wrap', spiceName: 'Lemon & Herb' },
+        { id: 'spicy-rice' },
+        { id: 'rainbow-slaw' },
+        { id: 'garlic-perinaise-dip' },
+        { id: 'mango-gelado' },
+      ],
+      light: [
+        { id: 'quarter-chicken', spiceName: 'Lemon & Herb' },
+        { id: 'long-stem-broccoli' },
+        { id: 'rainbow-slaw' },
+        { id: 'cloudy-lemonade' },
+      ],
+      reset: [],
+    };
+
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-preset');
+        const list = presets[key] || [];
+        tray.length = 0;
+        list.forEach((p) => addToTray(p.id, 0, p.spiceKcal || 0, p.spiceName || ''));
+        renderTray();
+      });
+    });
+
+    // Load ?item=<id> if passed from dish page, otherwise pre-seed Classic Feast
+    const urlItem = new URLSearchParams(window.location.search).get('item');
+    if (urlItem && byId[urlItem]) {
+      addToTray(urlItem, 0, 0, '');
+    } else {
+      presets.classic.forEach((p) => addToTray(p.id, 0, p.spiceKcal || 0, p.spiceName || ''));
+    }
+
+  })();
+</script>
+<script is:inline slot="scripts">
+  (() => {
+    const els = document.querySelectorAll('.calc-label [data-count]');
+    if (!els.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const start = performance.now();
+    const dur = 1400;
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / dur);
+      els.forEach((el) => {
+        const end = Number(el.dataset.count);
+        const dec = Number(el.dataset.dec || 0);
+        el.textContent = (end * ease(t)).toFixed(dec);
+      });
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  })();
+</script>
+</BaseLayout>
+
+<style>
+  .calc-shell {
+    display: grid;
+    gap: 24px;
+  }
+
+  .calc-shell > * {
+    min-width: 0;
+  }
+
+  .calc-toolbar {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .calc-presets-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .calc-bar-label {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-primary);
+  }
+
+  .calc-presets-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .preset-btn {
+    padding: 6px 13px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface-warm);
+    color: var(--ink-primary);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .preset-btn:hover {
+    background: var(--brand-peri);
+    border-color: var(--brand-peri);
+    color: #FFFFFF;
+  }
+
+  .preset-btn--clear {
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+  }
+
+  .calc-search-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+
+  .calc-search-box {
+    position: relative;
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+
+  .calc-search-box input {
+    width: 100%;
+    height: 42px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--border-strong);
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-size: 14px;
+  }
+
+  .calc-search-box input::placeholder {
+    color: var(--ink-muted);
+  }
+
+  .calc-diet-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .c-chip {
+    padding: 7px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .c-chip:hover {
+    border-color: var(--ink-primary);
+    color: var(--ink-primary);
+  }
+
+  .c-chip.is-active {
+    background: var(--bg-charcoal);
+    border-color: var(--bg-charcoal);
+    color: #FFFFFF;
+  }
+
+  .calc-count {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    margin-left: auto;
+  }
+
+  .calc-cat-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 7px;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+
+  .cat-tab {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+
+  .cat-tab:hover {
+    border-color: var(--ink-primary);
+    color: var(--ink-primary);
+  }
+
+  .cat-tab.is-active {
+    background: var(--brand-peri);
+    border-color: var(--brand-peri);
+    color: #FFFFFF;
+  }
+
+  /* Two-Column Workbench */
+  .calc-workbench {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.9fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .calc-catalog-col,
+  .calc-summary-col {
+    min-width: 0;
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+  }
+
+  .c-card {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .c-card[hidden] {
+    display: none;
+  }
+
+  .c-card__media {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    aspect-ratio: 16 / 10;
+    background: var(--bg-charcoal-soft);
+    overflow: hidden;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .c-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.25s ease;
+  }
+
+  .c-card__media:hover img {
+    transform: scale(1.04);
+  }
+
+  .c-card__cat {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    background: rgba(17, 17, 17, 0.85);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .c-card__price {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    background: var(--brand-peri);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .c-card__body {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .c-card__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .c-card__title-btn {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--ink-primary);
+    cursor: pointer;
+  }
+
+  .c-card__title-btn:hover {
+    color: var(--ink-primary);
+    text-decoration: underline;
+  }
+
+  .c-card__macros {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .cm-box {
+    padding: 6px 4px;
+    border-radius: 6px;
+    background: var(--bg-surface-warm);
+    text-align: center;
+  }
+
+  .cm-box--kcal {
+    background: var(--brand-peri-soft);
+  }
+
+  .cm-box span {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+
+  .cm-box strong {
+    display: block;
+    font-size: 11.5px;
+    color: var(--ink-primary);
+  }
+
+  .cm-box--kcal strong {
+    color: var(--ink-primary);
+  }
+
+  .c-card__options {
+    display: grid;
+    gap: 6px;
+  }
+
+  .c-opt-select {
+    width: 100%;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .c-card__actions {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 8px;
+    padding-top: 4px;
+  }
+
+  .c-btn-info,
+  .c-btn-add {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .calc-empty {
+    padding: 36px 24px;
+    text-align: center;
+  }
+
+  /* Summary Sidebar */
+  .calc-summary-col {
+    position: sticky;
+    top: calc(var(--header-height) + 16px);
+    scroll-margin-top: calc(var(--header-height) + 16px);
+  }
+
+  .summary-card {
+    background: var(--bg-charcoal);
+    color: var(--ink-on-dark);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-lift);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .summary-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .summary-count {
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .summary-headline {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-dark);
+  }
+
+  .summary-headline span {
+    display: block;
+    font-size: 11.5px;
+    color: var(--ink-on-dark-muted);
+  }
+
+  .summary-headline strong {
+    display: block;
+    font-size: 28px;
+    line-height: 1.1;
+    color: #FFFFFF;
+  }
+
+  .summary-headline small {
+    font-size: 11.5px;
+    color: var(--ink-on-dark-muted);
+  }
+
+  .ri-bar-wrap {
+    display: grid;
+    gap: 5px;
+  }
+
+  .ri-bar-track {
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+
+  .ri-bar-fill {
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(90deg, var(--accent-amber), var(--brand-peri));
+    transition: width 0.2s ease;
+  }
+
+  .ri-bar-note {
+    font-size: 12px;
+    color: var(--ink-on-dark-muted);
+  }
+
+  .summary-macros {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .s-macro {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-dark);
+    border-radius: 8px;
+    padding: 8px 4px;
+    text-align: center;
+  }
+
+  .s-macro span {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-on-dark-muted);
+    font-weight: 600;
+  }
+
+  .s-macro strong {
+    font-size: 13.5px;
+    color: #FFFFFF;
+  }
+
+  .macro-split-box {
+    display: grid;
+    gap: 6px;
+  }
+
+  .macro-split-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--ink-on-dark-muted);
+  }
+
+  .macro-split-track {
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    display: flex;
+  }
+
+  .macro-split-track span {
+    transition: width 0.2s ease;
+  }
+
+  .tray-allergens {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-dark);
+    display: grid;
+    gap: 8px;
+  }
+
+  .tray-allergens__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .tray-allergens__head a {
+    color: #FFFFFF;
+    text-decoration: underline;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .tray-allergens__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .tray-section {
+    display: grid;
+    gap: 8px;
+  }
+
+  .tray-section__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+
+  .tray-clear-btn {
+    border: 0;
+    background: transparent;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .tray-list {
+    display: grid;
+    gap: 8px;
+    max-height: 290px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  :global(.tray-row) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  :global(.tray-row img) {
+    width: 48px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+
+  :global(.tray-row__info) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  :global(.tray-row__info strong) {
+    display: block;
+    font-size: 12.5px;
+    color: #FFFFFF;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :global(.tray-row__info small) {
+    display: block;
+    font-size: 12px;
+    color: #FFFFFF;
+  }
+
+  :global(.tray-row__info span) {
+    font-size: 12px;
+    color: var(--ink-on-dark-muted);
+  }
+
+  :global(.tray-qty) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  :global(.tray-qty button) {
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  :global(.tray-qty button:hover) {
+    background: var(--brand-peri);
+    border-color: var(--brand-peri);
+  }
+
+  :global(.tray-empty-msg) {
+    font-size: 13px;
+    color: var(--ink-on-dark-muted);
+    padding: 10px 0;
+  }
+
+  .summary-note {
+    font-size: 12px;
+    color: var(--ink-on-dark-muted);
+    line-height: 1.45;
+  }
+
+  .summary-footer-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .summary-footer-btns .btn {
+    min-height: 38px;
+    padding: 7px 10px;
+    font-size: 12.5px;
+  }
+
+  /* Mobile Tray Quick Bar */
+  .mobile-tray-bar {
+    display: none;
+  }
+
+  /* Item Nutrition Dialog */
+  .calc-dialog {
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    box-shadow: var(--shadow-modal);
+    width: min(560px, calc(100vw - 24px));
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .calc-dialog::backdrop {
+    background: rgba(17, 17, 17, 0.68);
+    backdrop-filter: blur(4px);
+  }
+
+  .calc-dialog__card {
+    position: relative;
+    padding: 22px;
+    display: grid;
+    gap: 16px;
+  }
+
+  .calc-dialog__close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    border-radius: 9999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface-warm);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .calc-dialog__head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-right: 32px;
+  }
+
+  .calc-dialog__head img {
+    width: 108px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  .calc-dialog__hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--bg-surface-warm);
+    text-align: center;
+  }
+
+  .calc-dialog__hero-stats span {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-weight: 700;
+  }
+
+  .calc-dialog__hero-stats strong {
+    font-size: 15px;
+    color: var(--ink-primary);
+  }
+
+  .dlg-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .dlg-section-head h3 {
+    font-size: 16px;
+  }
+
+  .dlg-macro-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .dlg-m {
+    padding: 10px 6px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-canvas);
+    text-align: center;
+  }
+
+  .dlg-m span {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .dlg-m strong {
+    font-size: 14.5px;
+    color: var(--ink-primary);
+  }
+
+  .calc-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  @media (max-width: 980px) {
+    .calc-workbench {
+      grid-template-columns: 1fr;
+    }
+
+    .calc-summary-col {
+      position: static;
+    }
+
+    .mobile-tray-bar:not([hidden]) {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-charcoal);
+      color: #FFFFFF;
+      border: 1px solid rgba(244, 163, 0, 0.45);
+      box-shadow: var(--shadow-modal);
+    }
+
+    .mobile-tray-bar__meta strong {
+      display: block;
+      font-size: 15px;
+    }
+
+    .mobile-tray-bar__meta span {
+      font-size: 12px;
+      color: #FFFFFF;
+    }
+
+    .mobile-tray-bar__btn {
+      min-height: 36px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .summary-macros {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .summary-footer-btns,
+    .calc-dialog__hero-stats {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .dlg-macro-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media print {
+    .calc-toolbar,
+    .calc-catalog-col,
+    .mobile-tray-bar,
+    .summary-footer-btns {
+      display: none !important;
+    }
+
+    .calc-workbench {
+      grid-template-columns: 1fr !important;
+    }
+
+    .summary-card {
+      background: #FFFFFF !important;
+      color: var(--ink-primary) !important;
+      border: 1px solid var(--border-strong) !important;
+      box-shadow: none !important;
+    }
+  }
+
+  /* ================= Calculator v2: "nutrition label" look ================= */
+
+  /* ---------- Hero ---------- */
+  .calc-hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(28px, 4vw, 56px) clamp(40px, 5vw, 72px);
+    background:
+      radial-gradient(circle at 88% 18%, var(--nandos-red-soft) 0, transparent 38%),
+      linear-gradient(rgba(17, 17, 17, 0.045) 1px, transparent 1px) 0 0 / 28px 28px,
+      linear-gradient(90deg, rgba(17, 17, 17, 0.045) 1px, transparent 1px) 0 0 / 28px 28px,
+      var(--bg-surface);
+    border-bottom: 3px solid var(--nandos-black);
+  }
+  .calc-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(28px, 5vw, 64px);
+    align-items: center;
+  }
+  .calc-hero__crumbs {
+    color: var(--ink-secondary);
+  }
+  .calc-hero__crumbs a {
+    color: var(--ink-primary);
+  }
+  .calc-hero__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--nandos-black);
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .calc-hero__kicker span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--nandos-red);
+    animation: calcPulse 1.6s ease-in-out infinite;
+  }
+  .calc-hero h1 {
+    margin: 14px 0 16px;
+    color: var(--nandos-black);
+    font-size: clamp(32px, 4.6vw, 56px);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+  }
+  .calc-hero h1 span {
+    position: relative;
+    display: inline-block;
+    color: var(--nandos-red);
+  }
+  .calc-hero h1 span::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.02em;
+    height: 0.16em;
+    border-radius: var(--radius-pill);
+    background: var(--accent-amber);
+    opacity: 0.55;
+    z-index: -1;
+    transform-origin: left;
+    animation: calcSwipe 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
+  }
+  .calc-hero__lead {
+    max-width: 60ch;
+    margin: 0 0 12px;
+    color: var(--ink-secondary);
+    font-size: 16.5px;
+    line-height: 1.7;
+  }
+  .calc-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .calc-hero__go {
+    background: var(--nandos-red);
+    color: #FFFFFF;
+    border: 2px solid var(--nandos-black);
+    box-shadow: 5px 5px 0 var(--nandos-black);
+    transition: translate 0.15s ease, box-shadow 0.15s ease;
+  }
+  .calc-hero__go:hover {
+    color: #FFFFFF;
+    translate: 2px 2px;
+    box-shadow: 3px 3px 0 var(--nandos-black);
+  }
+  .calc-hero__ghost {
+    background: var(--bg-surface);
+    color: var(--nandos-black);
+    border: 2px solid var(--nandos-black);
+  }
+  .calc-hero__ghost:hover {
+    background: var(--nandos-black);
+    color: #FFFFFF;
+  }
+  .calc-hero__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 22px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .calc-hero__facts li {
+    padding: 7px 12px;
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 10px;
+    background: var(--bg-surface);
+    color: var(--ink-secondary);
+    font-size: 13px;
+  }
+  .calc-hero__facts strong {
+    color: var(--nandos-black);
+  }
+
+  /* The label card */
+  .calc-hero__visual {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 18px 8px 26px;
+  }
+  .calc-label {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 420px);
+    margin: 0;
+    padding: 18px 20px 16px;
+    background: #FFFFFF;
+    color: var(--nandos-black);
+    border: 3px solid var(--nandos-black);
+    border-radius: 6px;
+    box-shadow: 14px 14px 0 var(--nandos-red);
+    rotate: -2deg;
+    animation: calcLabelIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .calc-label__stamp {
+    position: absolute;
+    top: -22px;
+    left: -22px;
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--accent-amber);
+    color: var(--nandos-black);
+    border: 3px solid var(--nandos-black);
+    font-size: 16px;
+    font-weight: 900;
+    rotate: -14deg;
+    animation: calcStamp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.8s both;
+  }
+  .calc-label__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: 10px solid var(--nandos-black);
+  }
+  .calc-label__title {
+    display: block;
+    font-size: clamp(30px, 3.4vw, 40px);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .calc-label__dish {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-secondary);
+  }
+  .calc-ring {
+    flex-shrink: 0;
+    width: 74px;
+    height: 74px;
+    rotate: -90deg;
+  }
+  .calc-ring circle {
+    fill: none;
+    stroke-width: 14;
+  }
+  .calc-ring__bg {
+    stroke: var(--bg-canvas);
+  }
+  .calc-ring__arc {
+    animation: calcRing 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.3s backwards;
+  }
+  .calc-ring__arc--p { stroke: var(--nandos-red); }
+  .calc-ring__arc--f { stroke: var(--nandos-black); }
+  .calc-ring__arc--c { stroke: var(--accent-amber); }
+
+  .calc-label__energy {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 0 10px;
+    padding: 8px 0 10px;
+    border-bottom: 5px solid var(--nandos-black);
+  }
+  .calc-label__energy > span {
+    font-size: 15px;
+    font-weight: 900;
+  }
+  .calc-label__energy strong {
+    grid-row: span 2;
+    font-size: clamp(44px, 5vw, 58px);
+    font-weight: 900;
+    line-height: 0.9;
+    color: var(--nandos-red);
+  }
+  .calc-label__energy small {
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+  }
+  .calc-label__rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .calc-label__rows li {
+    display: grid;
+    grid-template-columns: 1fr auto 46px;
+    align-items: center;
+    gap: 4px 10px;
+    padding: 7px 0 6px;
+    border-bottom: 1px solid var(--nandos-black);
+    font-size: 14.5px;
+  }
+  .calc-label__name {
+    font-weight: 800;
+  }
+  .calc-label__val {
+    font-weight: 700;
+  }
+  .calc-label__ri {
+    text-align: right;
+    font-weight: 800;
+    color: var(--nandos-red);
+  }
+  .calc-label__bar {
+    grid-column: 1 / -1;
+    height: 5px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-canvas);
+    overflow: hidden;
+  }
+  .calc-label__bar i {
+    display: block;
+    width: var(--w);
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent-amber), var(--nandos-red));
+    transform-origin: left;
+    animation: calcBar 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.5s backwards;
+  }
+  .calc-label__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    padding-top: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .calc-label__legend i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 5px;
+    border-radius: 3px;
+    vertical-align: -1px;
+  }
+  .calc-label__legend .lg-p { background: var(--nandos-red); }
+  .calc-label__legend .lg-f { background: var(--nandos-black); }
+  .calc-label__legend .lg-c { background: var(--accent-amber); }
+  .calc-label__legend small {
+    flex-basis: 100%;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+
+  /* Dish bubbles around the label */
+  .calc-bubble {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px 5px 5px;
+    border-radius: var(--radius-pill);
+    background: var(--nandos-black);
+    color: #FFFFFF;
+    box-shadow: 0 12px 26px rgba(17, 17, 17, 0.25);
+    animation:
+      calcBubbleIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) calc(0.9s + var(--k, 0) * 0.18s) both,
+      calcBob 4s ease-in-out calc(1.6s + var(--k, 0) * 0.5s) infinite alternate;
+    transition: scale 0.2s ease;
+  }
+  .calc-bubble:hover {
+    color: #FFFFFF;
+    scale: 1.06;
+  }
+  .calc-bubble img {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #FFFFFF;
+  }
+  .calc-bubble span {
+    font-size: 12px;
+    line-height: 1.2;
+    color: var(--accent-amber);
+  }
+  .calc-bubble strong {
+    display: block;
+    font-size: 13px;
+    color: #FFFFFF;
+  }
+  .calc-bubble--1 { --k: 0; top: 2%; right: -2%; }
+  .calc-bubble--2 { --k: 1; top: 46%; left: -6%; }
+  .calc-bubble--3 { --k: 2; bottom: 0; right: 4%; }
+
+  /* ---------- Toolbar: black control deck ---------- */
+  .calc-toolbar.panel {
+    padding: 22px;
+    border: 0;
+    border-radius: 26px;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(211, 0, 26, 0.35) 0, transparent 40%),
+      var(--nandos-black);
+    color: #FFFFFF;
+    box-shadow: 0 22px 44px rgba(17, 17, 17, 0.18);
+  }
+  .calc-presets-bar {
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+    padding-bottom: 16px;
+  }
+  .calc-bar-label {
+    color: var(--accent-amber);
+  }
+  .preset-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.06);
+    color: #FFFFFF;
+    font-size: 13px;
+  }
+  .preset-btn::before {
+    content: '';
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--c, var(--nandos-red));
+  }
+  .preset-btn[data-preset='gym'] { --c: var(--nandos-red); }
+  .preset-btn[data-preset='classic'] { --c: var(--accent-amber); }
+  .preset-btn[data-preset='vegan'] { --c: var(--ok-bright, #2BB673); }
+  .preset-btn[data-preset='light'] { --c: #FFFFFF; }
+  .preset-btn:hover {
+    background: #FFFFFF;
+    border-color: #FFFFFF;
+    color: var(--nandos-black);
+    translate: 0 -2px;
+  }
+  .preset-btn--clear {
+    background: transparent;
+    border-style: dashed;
+    color: #FFFFFF;
+  }
+  .preset-btn--clear::before {
+    content: none;
+  }
+  .calc-search-box input {
+    height: 50px;
+    padding: 0 18px 0 46px;
+    border: 0;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") 16px 50% / 18px no-repeat,
+      #FFFFFF;
+    font-size: 16px;
+  }
+  .calc-search-box input:focus {
+    outline: 3px solid var(--accent-amber);
+    outline-offset: 2px;
+  }
+  .c-chip {
+    min-height: 38px;
+    border-color: rgba(255, 255, 255, 0.25);
+    background: transparent;
+    color: #FFFFFF;
+  }
+  .c-chip:hover {
+    border-color: #FFFFFF;
+    color: #FFFFFF;
+  }
+  .c-chip.is-active {
+    background: var(--accent-amber);
+    border-color: var(--accent-amber);
+    color: var(--nandos-black);
+  }
+  .calc-count {
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+  }
+  .cat-tab {
+    min-height: 40px;
+    border: 0;
+    background: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+  }
+  .cat-tab:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+  }
+  .cat-tab.is-active {
+    background: var(--nandos-red);
+    color: #FFFFFF;
+    box-shadow: 0 6px 16px rgba(211, 0, 26, 0.45);
+  }
+  .calc-cat-tabs {
+    scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+  }
+
+  /* ---------- Dish cards ---------- */
+  .c-card.panel {
+    border: 0;
+    border-radius: 22px;
+    box-shadow: 0 1px 0 rgba(17, 17, 17, 0.04), 0 12px 28px rgba(17, 17, 17, 0.08);
+    transition: translate 0.2s ease, box-shadow 0.2s ease;
+  }
+  .c-card.panel:hover {
+    translate: 0 -4px;
+    box-shadow: 0 22px 40px rgba(211, 0, 26, 0.16);
+  }
+  .c-card__cat {
+    background: #FFFFFF;
+    color: var(--nandos-black);
+  }
+  .c-card__price {
+    right: 10px;
+    bottom: 10px;
+    padding: 5px 12px;
+    border: 2px solid #FFFFFF;
+    background: var(--nandos-red);
+    font-size: 14px;
+    font-weight: 900;
+    rotate: -6deg;
+    box-shadow: 0 6px 14px rgba(211, 0, 26, 0.35);
+    transition: rotate 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .c-card:hover .c-card__price {
+    rotate: 3deg;
+  }
+  .c-card__title-btn {
+    font-size: 16.5px;
+  }
+  .cm-box {
+    border: 0;
+    border-radius: 12px;
+    background: var(--bg-canvas);
+  }
+  .cm-box--kcal {
+    background: var(--nandos-black);
+  }
+  .cm-box--kcal span {
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .cm-box--kcal strong {
+    color: #FFFFFF;
+  }
+  .c-btn-add {
+    background: var(--nandos-red);
+    border-color: var(--nandos-red);
+  }
+  .c-btn-add:hover {
+    background: var(--nandos-black);
+    border-color: var(--nandos-black);
+  }
+  .c-card.is-added {
+    animation: calcAdded 0.9s ease;
+  }
+
+  /* ---------- Meal panel: a receipt ---------- */
+  .summary-card {
+    position: relative;
+    gap: 14px;
+    padding: 0 20px 24px;
+    background: #FFFFFF;
+    color: var(--nandos-black);
+    border-radius: 20px 20px 0 0;
+    box-shadow: none;
+    filter: drop-shadow(0 18px 30px rgba(17, 17, 17, 0.16));
+  }
+  .summary-card::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -12px;
+    height: 12px;
+    background:
+      linear-gradient(135deg, #FFFFFF 6px, transparent 0) 0 0 / 12px 12px repeat-x,
+      linear-gradient(-135deg, #FFFFFF 6px, transparent 0) 0 0 / 12px 12px repeat-x;
+  }
+  .summary-head {
+    margin: 0 -20px;
+    padding: 18px 20px;
+    border-radius: 20px 20px 0 0;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(244, 163, 0, 0.35) 0, transparent 50%),
+      var(--nandos-red);
+  }
+  .summary-head .eyebrow {
+    background: rgba(255, 255, 255, 0.18);
+    color: #FFFFFF;
+    border-color: transparent;
+  }
+  .summary-count {
+    background: #FFFFFF;
+    color: var(--nandos-red);
+  }
+  .summary-headline {
+    padding: 4px 0 14px;
+    border-bottom: 2px dashed var(--border-strong);
+  }
+  .summary-headline span,
+  .summary-headline small {
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+  }
+  .summary-headline strong {
+    font-size: 34px;
+    font-weight: 900;
+    color: var(--nandos-red);
+  }
+  .summary-headline div + div strong {
+    color: var(--nandos-black);
+  }
+  .ri-bar-track {
+    height: 10px;
+    background: var(--bg-canvas);
+  }
+  .ri-bar-note {
+    color: var(--ink-muted);
+  }
+  .s-macro {
+    border: 1.5px dashed var(--border-strong);
+    background: transparent;
+  }
+  .s-macro span {
+    color: var(--ink-muted);
+  }
+  .s-macro strong {
+    color: var(--nandos-black);
+  }
+  .macro-split-labels {
+    color: var(--ink-secondary);
+    font-weight: 700;
+  }
+  .macro-split-track {
+    height: 10px;
+    background: var(--bg-canvas);
+  }
+  .tray-allergens {
+    border: 1.5px dashed var(--border-strong);
+    background: var(--bg-canvas);
+  }
+  .tray-allergens__head a,
+  .tray-clear-btn {
+    color: var(--nandos-red);
+  }
+  .tray-section {
+    padding-top: 10px;
+    border-top: 2px dashed var(--border-strong);
+  }
+  .tray-list {
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  :global(.summary-card .tray-row) {
+    background: var(--bg-canvas);
+    border: 0;
+    border-radius: 12px;
+    animation: calcRowIn 0.35s ease both;
+  }
+  :global(.summary-card .tray-row__info strong) {
+    color: var(--nandos-black);
+  }
+  :global(.summary-card .tray-row__info small) {
+    color: var(--ink-secondary);
+  }
+  :global(.summary-card .tray-row__info span) {
+    color: var(--nandos-red);
+    font-weight: 700;
+  }
+  :global(.summary-card .tray-qty button) {
+    width: 30px;
+    height: 30px;
+    border: 1.5px solid var(--nandos-black);
+    background: #FFFFFF;
+    color: var(--nandos-black);
+  }
+  :global(.summary-card .tray-qty button:hover) {
+    background: var(--nandos-red);
+    border-color: var(--nandos-red);
+    color: #FFFFFF;
+  }
+  :global(.summary-card .tray-empty-msg) {
+    color: var(--ink-muted);
+  }
+  .summary-note {
+    color: var(--ink-muted);
+  }
+  .summary-footer-btns .btn--outline-dark {
+    color: var(--nandos-black);
+    border-color: var(--nandos-black);
+    background: transparent;
+  }
+  .summary-footer-btns .btn--outline-dark:hover {
+    background: var(--nandos-black);
+    color: #FFFFFF;
+  }
+
+  /* ---------- Tables ---------- */
+  #sauce-bottles .data-table-wrap {
+    border: 2px solid var(--nandos-black);
+    border-radius: 20px;
+    box-shadow: 8px 8px 0 var(--nandos-red);
+    background: #FFFFFF;
+  }
+  #sauce-bottles :global(.data-table th) {
+    background: var(--nandos-black);
+    color: #FFFFFF;
+  }
+  #sauce-bottles :global(.data-table tbody tr) {
+    transition: background-color 0.15s ease;
+  }
+  #sauce-bottles :global(.data-table tbody tr:hover) {
+    background: var(--accent-amber-soft, #FFF4DA);
+  }
+
+  /* ---------- Guide (this page only) ---------- */
+  :global(.cat-guide.cat-guide--calc) {
+    background:
+      linear-gradient(rgba(17, 17, 17, 0.04) 1px, transparent 1px) 0 0 / 28px 28px,
+      linear-gradient(90deg, rgba(17, 17, 17, 0.04) 1px, transparent 1px) 0 0 / 28px 28px,
+      var(--bg-surface);
+  }
+  :global(.cat-guide.cat-guide--calc .hg-row) {
+    border: 3px solid var(--nandos-black);
+    border-top-width: 14px;
+    border-radius: 10px;
+  }
+  :global(.cat-guide.cat-guide--calc .hg-row--flip) {
+    border-top-color: var(--nandos-red);
+  }
+  :global(.cat-guide.cat-guide--calc .hg-row:hover) {
+    box-shadow: 10px 10px 0 var(--nandos-red);
+  }
+  :global(.cat-guide.cat-guide--calc .hg-row--flip:hover) {
+    box-shadow: -10px 10px 0 var(--nandos-black);
+  }
+  :global(.cat-guide.cat-guide--calc .cg-row-no) {
+    top: 10px;
+    -webkit-text-stroke-color: var(--nandos-black);
+    opacity: 0.18;
+  }
+  :global(.cat-guide.cat-guide--calc .hg-media::before) {
+    background: repeating-linear-gradient(45deg, var(--nandos-red) 0 10px, transparent 10px 20px);
+    opacity: 0.5;
+  }
+  :global(.cat-guide.cat-guide--calc .hg-row--flip .hg-media::before) {
+    background: repeating-linear-gradient(-45deg, var(--nandos-black) 0 10px, transparent 10px 20px);
+  }
+  :global(.cat-guide.cat-guide--calc .hg-media__tag) {
+    border: 2px solid var(--nandos-black);
+    border-radius: 6px;
+    background: #FFFFFF;
+    color: var(--nandos-black);
+    font-weight: 900;
+  }
+  /* Tips as tear off tickets */
+  :global(.cat-guide.cat-guide--calc .cg-tip) {
+    border: 2px dashed var(--nandos-black);
+    border-radius: 16px;
+    background: #FFFFFF;
+  }
+  :global(.cat-guide.cat-guide--calc .cg-tip::before),
+  :global(.cat-guide.cat-guide--calc .cg-tip::after) {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 26px;
+    height: 26px;
+    margin-top: -13px;
+    border-radius: 50%;
+    border: 2px dashed var(--nandos-black);
+    background: var(--bg-surface);
+  }
+  :global(.cat-guide.cat-guide--calc .cg-tip::before) {
+    inset: 50% auto auto -15px;
+  }
+  :global(.cat-guide.cat-guide--calc .cg-tip::after) {
+    inset: 50% -15px auto auto;
+  }
+  :global(.cat-guide.cat-guide--calc .cg-tip:hover) {
+    box-shadow: 0 16px 30px rgba(17, 17, 17, 0.12);
+    background: var(--nandos-red-soft);
+  }
+  :global(.cat-guide.cat-guide--calc .cg-faqs .faq-item) {
+    border-radius: 14px;
+  }
+  :global(.cat-guide.cat-guide--calc .cg-end) {
+    background:
+      radial-gradient(circle at 100% 0%, rgba(211, 0, 26, 0.5) 0, transparent 45%),
+      var(--nandos-black);
+    box-shadow: 10px 10px 0 var(--nandos-red);
+  }
+  :global(.cat-guide.cat-guide--calc .cg-end .btn--primary) {
+    background: var(--nandos-red);
+  }
+
+  /* ---------- Motion ---------- */
+  @keyframes calcPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(211, 0, 26, 0.6); }
+    50% { box-shadow: 0 0 0 6px rgba(211, 0, 26, 0); }
+  }
+  @keyframes calcSwipe {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes calcLabelIn {
+    from { translate: 0 40px; rotate: 4deg; }
+    to { translate: 0 0; rotate: -2deg; }
+  }
+  @keyframes calcStamp {
+    from { scale: 2.4; }
+    to { scale: 1; }
+  }
+  @keyframes calcRing {
+    from { stroke-dasharray: 0 100; }
+  }
+  @keyframes calcBar {
+    from { transform: scaleX(0); }
+  }
+  @keyframes calcBubbleIn {
+    from { scale: 0.3; }
+    to { scale: 1; }
+  }
+  @keyframes calcBob {
+    from { translate: 0 -6px; }
+    to { translate: 0 6px; }
+  }
+  @keyframes calcAdded {
+    0% { box-shadow: 0 0 0 0 rgba(211, 0, 26, 0.55); scale: 1; }
+    30% { scale: 1.03; }
+    100% { box-shadow: 0 0 0 18px rgba(211, 0, 26, 0); scale: 1; }
+  }
+  @keyframes calcRowIn {
+    from { translate: 12px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .calc-label,
+    .calc-label__stamp,
+    .calc-ring__arc,
+    .calc-label__bar i,
+    .calc-bubble,
+    .calc-hero__kicker span,
+    .calc-hero h1 span::after,
+    .c-card.is-added,
+    :global(.summary-card .tray-row) {
+      animation: none;
+    }
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 980px) {
+    .calc-hero__grid {
+      grid-template-columns: 1fr;
+    }
+    .calc-hero__visual {
+      padding-top: 30px;
+    }
+  }
+  @media (max-width: 600px) {
+    .calc-hero {
+      text-align: left;
+    }
+    .calc-label {
+      rotate: 0deg;
+      box-shadow: 8px 8px 0 var(--nandos-red);
+      animation-name: calcLabelInFlat;
+    }
+    .calc-label__stamp {
+      top: -18px;
+      left: auto;
+      right: -6px;
+      width: 60px;
+      height: 60px;
+      font-size: 14px;
+    }
+    .calc-bubble {
+      display: none;
+    }
+    .calc-toolbar.panel {
+      padding: 16px;
+      border-radius: 20px;
+    }
+    .summary-headline strong {
+      font-size: 28px;
+    }
+  }
+  @keyframes calcLabelInFlat {
+    from { translate: 0 30px; }
+    to { translate: 0 0; }
+  }
+</style>

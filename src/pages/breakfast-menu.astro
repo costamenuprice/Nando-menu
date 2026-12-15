@@ -1,0 +1,335 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GuideHero from '../components/GuideHero.astro';
+import CategoryGuide from '../components/CategoryGuide.astro';
+import RevealScript from '../components/RevealScript.astro';
+import type { MenuItem } from '../data/menu';
+import { BREAKFAST_BRANCHES, BREAKFAST_ITEMS, BREAKFAST_MORE, BREAKFAST_MENU_SOURCE } from '../data/guides';
+import { BREAKFAST_COPY } from '../data/guide-copy/breakfast';
+
+// Breakfast dishes in MenuItem shape so the shared hero and guide can link and price them.
+const items: MenuItem[] = BREAKFAST_ITEMS.map((b) => ({
+  id: b.id,
+  name: b.name,
+  categoryId: 'breakfast',
+  price: b.price,
+  priceNum: b.priceNum,
+  calories: b.calories,
+  caloriesLabel: `${b.calories.toLocaleString('en-GB')} kcal`,
+  description: b.description,
+  image: b.image,
+  dietary: b.dietary ? [b.dietary] : [],
+}));
+const byId = Object.fromEntries(items.map((i) => [i.id, i]));
+const heroDishes = ['the-works', 'the-daybreaker', 'chicken-benedict', 'buttermilk-pancakes', 'pastel-de-nata'].map((id) => byId[id]);
+const prices = BREAKFAST_ITEMS.map((b) => b.priceNum);
+const groups = [...new Set(BREAKFAST_MORE.map((m) => m.group))].map((g) => ({ g, rows: BREAKFAST_MORE.filter((m) => m.group === g) }));
+const branch = BREAKFAST_BRANCHES[0];
+---
+
+<BaseLayout
+  title="Nando's Breakfast Menu UK 2026 with Prices and Calories"
+  description="The Nando's breakfast menu UK is served at Gatwick South Terminal only. See prices and calories for the Big Breakfast at £15.95 and rolls from £8.95."
+  canonicalPath="/breakfast-menu/"
+>
+  <RevealScript />
+  <GuideHero
+    crumb="Breakfast Menu"
+    kicker="Gatwick South Terminal only"
+    title="Nando's Breakfast Menu UK"
+    accent="With Prices 2026"
+    intro={BREAKFAST_COPY.intro}
+    actions={[
+      { href: '#bf-dishes', label: 'See breakfast prices' },
+      { href: '#bf-branch', label: 'Times and location' },
+    ]}
+    facts={[
+      { n: String(BREAKFAST_ITEMS.length + BREAKFAST_MORE.length), label: 'dishes and drinks priced' },
+      { n: `£${Math.min(...prices).toFixed(2)}`, label: 'cheapest item' },
+      { n: '1', label: 'UK branch serves it' },
+    ]}
+    ticketTitle="Gatwick breakfast"
+    ticketNote={`Airport prices from the ${BREAKFAST_MENU_SOURCE.label}. Calories use poached eggs where you can choose.`}
+    dishes={heroDishes}
+    watermark="BREAKFAST"
+    tone="amber"
+  />
+
+  <section class="page-section">
+    <div class="container bf-stack">
+      <aside class="bf-branch" id="bf-branch" data-reveal>
+        <div>
+          <span class="bf-branch__tag">Where and when</span>
+          <h2>{branch.name}</h2>
+          <p class="bf-branch__hours mono-num">{branch.hours}</p>
+          <p>{branch.notes} The restaurant is airside, so you need to pass security to reach it.</p>
+        </div>
+        <a class="btn bf-branch__btn" href="/locations/">Branch finder</a>
+      </aside>
+
+      <header class="bf-head" id="bf-dishes" data-reveal>
+        <h2>Nando&apos;s Breakfast Prices and Calories</h2>
+        <p>Every breakfast dish with its own page. Tap a dish for calories, dietary tags and more.</p>
+      </header>
+
+      <div class="bf-grid">
+        {items.map((item, i) => {
+          const b = BREAKFAST_ITEMS[i];
+          return (
+            <article class="bf-card" data-reveal style={`--d: ${(i % 3) * 80}ms`}>
+              <a href={`/breakfast-menu/${item.id}/`}>
+                <figure>
+                  <img src={item.image} alt={`Nando's ${item.name} breakfast, ${item.price}, ${item.caloriesLabel}`} loading="lazy" width="460" height="280" />
+                  <span class="bf-card__price mono-num">{item.price}</span>
+                </figure>
+                <div class="bf-card__body">
+                  <h3>{item.name}</h3>
+                  <p>{item.description}</p>
+                  <p class="bf-card__kcal mono-num">
+                    <b>{item.caloriesLabel}</b>
+                    {b.kcalNote && <span>{b.kcalNote}</span>}
+                  </p>
+                  {b.dietary === 'veg' && <span class="tag tag--veg">Vegetarian</span>}
+                </div>
+              </a>
+            </article>
+          );
+        })}
+      </div>
+
+      <section class="bf-more" data-reveal aria-labelledby="bf-more-title">
+        <h2 id="bf-more-title">More on the Nando&apos;s Breakfast Menu</h2>
+        <div class="bf-more__grid">
+          {groups.map(({ g, rows }) => (
+            <div class="bf-more__group">
+              <h3>{g}</h3>
+              <ul>
+                {rows.map((r) => (
+                  <li>
+                    <span>{r.name}</span>
+                    <span class="mono-num"><b>{r.price}</b> {r.kcal}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <p class="bf-source">
+          Source: {BREAKFAST_MENU_SOURCE.label}, checked {BREAKFAST_MENU_SOURCE.checked}. Gatwick is an airport branch,
+          so its prices are higher than our standard high street prices.
+        </p>
+      </section>
+    </div>
+  </section>
+
+  <CategoryGuide
+    copy={BREAKFAST_COPY}
+    items={items}
+    allItems={items}
+    kicker="Breakfast guide"
+    faqTitle="Nando's Breakfast Menu FAQs"
+    actions={[
+      { href: '#bf-dishes', label: 'Breakfast prices' },
+      { href: '/', label: 'Main menu with prices' },
+    ]}
+  />
+</BaseLayout>
+
+<style>
+  .bf-stack {
+    display: grid;
+    gap: 30px;
+  }
+  .bf-branch {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 22px 24px;
+    border: 2px solid var(--nandos-black);
+    border-left: 10px solid var(--accent-amber);
+    border-radius: 20px;
+    background: var(--accent-amber-soft);
+  }
+  .bf-branch__tag {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-amber-ink);
+  }
+  .bf-branch h2 {
+    margin: 4px 0 6px;
+    font-size: 21px;
+  }
+  .bf-branch__hours {
+    margin: 0 0 6px;
+    font-weight: 800;
+  }
+  .bf-branch p {
+    margin: 0;
+    max-width: 70ch;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--ink-secondary);
+  }
+  .bf-branch__btn {
+    min-height: 46px;
+    background: var(--nandos-black);
+    color: var(--ink-on-dark);
+  }
+  .bf-head {
+    max-width: 760px;
+    margin: 12px auto 0;
+    text-align: center;
+  }
+  .bf-head h2,
+  .bf-more h2 {
+    margin: 0 0 10px;
+    font-size: clamp(26px, 3.4vw, 36px);
+    text-align: center;
+  }
+  .bf-head p {
+    margin: 0;
+    font-size: 16px;
+    color: var(--ink-secondary);
+  }
+  .bf-grid {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+  .bf-card {
+    overflow: hidden;
+    border: 2px solid var(--nandos-black);
+    border-radius: 20px;
+    background: var(--bg-surface);
+    transition: translate 0.2s ease, box-shadow 0.2s ease;
+  }
+  .bf-card:hover {
+    translate: 0 -4px;
+    box-shadow: 6px 6px 0 var(--accent-amber);
+  }
+  .bf-card a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+  .bf-card figure {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-bottom: 2px solid var(--nandos-black);
+    background: var(--bg-charcoal);
+  }
+  .bf-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bf-card:hover img {
+    scale: 1.06;
+  }
+  .bf-card__price {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-amber);
+    color: var(--nandos-black);
+    border: 2px solid var(--nandos-black);
+    font-weight: 900;
+    font-size: 15px;
+  }
+  .bf-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    padding: 16px 18px 18px;
+  }
+  .bf-card h3 {
+    margin: 0;
+    font-size: 19px;
+  }
+  .bf-card__body > p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-secondary);
+  }
+  .bf-card__kcal {
+    display: grid;
+    gap: 2px;
+    margin-top: auto !important;
+  }
+  .bf-card__kcal b {
+    color: var(--nandos-black);
+    font-size: 15px;
+  }
+  .bf-card__kcal span {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+  .bf-card .tag {
+    align-self: flex-start;
+  }
+  .bf-more {
+    padding: clamp(20px, 3vw, 30px);
+    border-radius: 22px;
+    background: var(--bg-charcoal);
+    color: var(--ink-on-dark);
+    border: 2px solid var(--nandos-black);
+    box-shadow: 8px 8px 0 var(--accent-amber);
+  }
+  .bf-more h2 {
+    color: var(--ink-on-dark);
+  }
+  .bf-more__grid {
+    display: grid;
+    gap: 18px 28px;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    margin-top: 14px;
+  }
+  .bf-more h3 {
+    margin: 0 0 6px;
+    padding-bottom: 6px;
+    border-bottom: 2px dashed rgba(255, 255, 255, 0.3);
+    font-size: 17px;
+    color: var(--accent-amber);
+  }
+  .bf-more ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bf-more li {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 0;
+    font-size: 14.5px;
+  }
+  .bf-more li .mono-num {
+    white-space: nowrap;
+    color: var(--ink-on-dark-muted);
+    font-size: 13px;
+  }
+  .bf-more li b {
+    margin-right: 6px;
+    color: var(--ink-on-dark);
+    font-size: 15px;
+  }
+  .bf-source {
+    margin: 18px 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ink-on-dark-muted);
+  }
+</style>

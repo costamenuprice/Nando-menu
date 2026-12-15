@@ -1,0 +1,289 @@
+---
+import { getItemRoute, type MenuItem } from '../data/menu';
+import { CALC_EXTRA_MACROS } from '../data/guides';
+
+interface Props {
+  item: MenuItem;
+  categoryLabel?: string;
+}
+
+const { item, categoryLabel = '' } = Astro.props;
+const itemRoute = getItemRoute(item);
+const cardMacros = item.macros || CALC_EXTRA_MACROS[item.id] || null;
+
+const tagConfig = {
+  vegan: { label: 'Vegan', cls: 'tag tag--vegan' },
+  veg: { label: 'V', cls: 'tag tag--veg' },
+  gf: { label: 'GF*', cls: 'tag tag--gf' },
+  protein: { label: 'High Protein', cls: 'tag tag--amber' },
+};
+
+const sizeSummary = item.sizeBadge || item.serves || 'Regular';
+
+const modalPayload = JSON.stringify({
+  id: item.id,
+  route: itemRoute,
+  name: item.name,
+  categoryLabel,
+  price: item.price,
+  priceAlt: item.priceAlt || '',
+  caloriesLabel: item.caloriesLabel,
+  description: item.description,
+  image: item.image,
+  dietary: item.dietary || [],
+  spiceCustomizable: Boolean(item.spiceCustomizable),
+  serves: item.serves || '',
+  macros: cardMacros,
+  allergens: item.allergens || '',
+  sizes: item.sizes || [],
+});
+---
+
+<article
+  class="menu-card"
+  data-menu-card
+  data-name={item.name.toLowerCase()}
+  data-desc={item.description.toLowerCase()}
+  data-category={item.categoryId}
+  data-price={item.priceNum}
+  data-calories={item.calories}
+  data-protein={cardMacros?.protein ?? 0}
+  data-dietary={(item.dietary || []).join(',')}
+>
+  <a class="menu-card__link" href={itemRoute}>
+    <figure class="menu-card__media">
+      <img
+        src={item.image}
+        alt={`Nando's ${item.name}`}
+        loading="lazy"
+        decoding="async"
+        width="480"
+        height="300"
+      />
+      <span class="menu-card__price mono-num">{item.price}</span>
+      {item.regional && <span class="menu-card__region">{item.regional}</span>}
+    </figure>
+
+    <div class="menu-card__body">
+      <h3 class="menu-card__title">{item.name}</h3>
+
+      <div class="menu-card__value-row">
+        <span class="menu-card__size">{sizeSummary}</span>
+        <span class="menu-card__val-cal mono-num">{item.caloriesLabel}</span>
+      </div>
+
+      <div class="menu-card__tags">
+        {(item.dietary || []).slice(0, 1).map((d) => {
+          const cfg = tagConfig[d];
+          return <span class={cfg.cls}>{cfg.label}</span>;
+        })}
+        {
+          cardMacros && cardMacros.protein >= 5 ? (
+            <span class="tag tag--neutral mono-num">{cardMacros.protein}g protein</span>
+          ) : item.spiceCustomizable ? (
+            <span class="tag tag--peri">PERi-ometer</span>
+          ) : null
+        }
+      </div>
+    </div>
+  </a>
+
+  <div class="menu-card__footer">
+    <button
+      type="button"
+      class="menu-card__peek"
+      data-item-trigger
+      data-item-json={modalPayload}
+      aria-label={`Quick view nutrition and macros for ${item.name}`}
+    >
+      <span>Quick View</span>
+    </button>
+    <a class="menu-card__cta" href={itemRoute}>
+      <span>Details</span>
+    </a>
+  </div>
+</article>
+
+<style>
+  .menu-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .menu-card:hover,
+  .menu-card:focus-within {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+    border-color: var(--border-strong);
+  }
+
+  .menu-card[hidden] {
+    display: none;
+  }
+
+  .menu-card__link {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .menu-card__media {
+    margin: 0;
+    position: relative;
+    aspect-ratio: 16 / 10;
+    width: 100%;
+    background: var(--bg-surface-warm);
+    border-bottom: 1px solid var(--border-subtle);
+    overflow: hidden;
+  }
+
+  .menu-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+  }
+
+  .menu-card:hover .menu-card__media img {
+    transform: scale(1.04);
+  }
+
+  .menu-card__price {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--ink-primary);
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 2px 8px rgba(17, 17, 17, 0.16);
+    border: 1px solid rgba(17, 17, 17, 0.08);
+  }
+
+  .menu-card__region {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-amber);
+    color: var(--ink-primary);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+
+  .menu-card__body {
+    padding: 14px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .menu-card__title {
+    font-size: 16px;
+    line-height: 1.28;
+    color: var(--ink-primary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: color 0.15s ease;
+  }
+
+  .menu-card__link:hover .menu-card__title {
+    color: var(--ink-primary);
+  }
+
+  .menu-card__value-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .menu-card__size {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .menu-card__val-cal {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    background: var(--bg-surface-warm);
+    border: 1px solid var(--border-subtle);
+    padding: 2px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .menu-card__tags {
+    margin-top: auto;
+    padding-top: 2px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .menu-card__footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-canvas);
+  }
+
+  .menu-card__peek,
+  .menu-card__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 38px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+
+  .menu-card__peek {
+    border: 0;
+    border-right: 1px solid var(--border-subtle);
+    background: transparent;
+    color: var(--ink-primary);
+  }
+
+  .menu-card__peek:hover {
+    background: var(--bg-surface-warm);
+    color: var(--ink-primary);
+  }
+
+  .menu-card__cta {
+    color: var(--ink-primary);
+  }
+
+  .menu-card__cta:hover,
+  .menu-card:hover .menu-card__cta {
+    background: var(--brand-peri);
+    color: #FFFFFF;
+  }
+</style>

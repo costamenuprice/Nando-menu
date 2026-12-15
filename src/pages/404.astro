@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { MENU_CATEGORIES } from '../data/menu';
+---
+
+<BaseLayout
+  title="Page Not Found | Nando's Menu UK"
+  description="This page could not be found. Browse the full Nando's UK menu with prices and calories or find your nearest UK branch."
+  canonicalPath="/404/"
+  noindex
+>
+  <section class="page-hero">
+    <div class="container">
+      <span class="hero-kicker">Error 404</span>
+      <h1>This page has left the grill</h1>
+      <p class="page-hero__lead">
+        The link may be old or mistyped. Search for a dish or jump straight to a menu below.
+      </p>
+      <div class="page-hero__actions" style="margin-top: 20px;">
+        <a href="/" class="btn btn--primary">Back to Full Menu</a>
+        <button type="button" class="btn btn--outline" data-open-search>Search Dishes</button>
+        <a href="/locations/" class="btn btn--outline">Find a Branch</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section">
+    <div class="container">
+      <h2 style="font-size: 20px; margin-bottom: 14px;">Popular menus</h2>
+      <div class="nf-links">
+        {MENU_CATEGORIES.map((c) => (
+          <a href={c.route} class="nf-link">{c.title}</a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .nf-link {
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .nf-link:hover {
+    border-color: var(--brand-peri);
+    color: var(--brand-peri);
+  }
+</style>

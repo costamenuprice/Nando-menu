@@ -1,0 +1,35 @@
+import fs from 'node:fs';
+import path from 'node:path';
+const dist = process.argv[2] || 'dist';
+const files = [];
+(function walk(d){ for (const e of fs.readdirSync(d,{withFileTypes:true})) { const p=path.join(d,e.name); e.isDirectory()?walk(p):p.endsWith('.html')&&files.push(p);} })(dist);
+const titles = new Map(), descs = new Map();
+const issues = {};
+const add = (k, f) => { (issues[k] ||= []).push(f); };
+let ld = 0;
+for (const f of files) {
+  const rel = '/' + path.relative(dist, f).replace(/\\/g,'/').replace(/index\.html$/,'');
+  const h = fs.readFileSync(f,'utf8');
+  const t = (h.match(/<title>([^<]*)<\/title>/)||[])[1]||'';
+  const d = (h.match(/<meta name="description" content="([^"]*)"/)||[])[1]||'';
+  const c = (h.match(/<link rel="canonical" href="([^"]*)"/)||[])[1]||'';
+  const h1 = (h.match(/<h1[\s>]/g)||[]).length;
+  const tl = t.replace(/&#39;|&amp;/g,'x').length, dl = d.replace(/&#39;|&amp;/g,'x').length;
+  titles.set(t, [...(titles.get(t)||[]), rel]);
+  descs.set(d, [...(descs.get(d)||[]), rel]);
+  if (!t) add('no title', rel);
+  if (tl > 65) add('title > 65 chars', rel + ' ('+tl+')');
+  if (tl < 25) add('title < 25 chars', rel + ' ('+tl+') '+t);
+  if (!d) add('no description', rel);
+  if (dl > 165) add('desc > 165', rel + ' ('+dl+')');
+  if (dl && dl < 70) add('desc < 70', rel + ' ('+dl+')');
+  if (h1 !== 1) add('h1 count != 1', rel + ' ('+h1+')');
+  if (!c.endsWith(rel)) add('canonical mismatch', rel + ' -> ' + c);
+  if (/application\/ld\+json/.test(h)) ld++; else add('no JSON-LD', rel);
+  if (/noindex/.test(h)) add('noindex', rel);
+}
+console.log('pages', files.length, 'with JSON-LD', ld);
+console.log('404 page exists:', fs.existsSync(path.join(dist,'404.html')));
+for (const [k,v] of Object.entries(issues)) console.log(`\n## ${k}: ${v.length}\n  ` + v.slice(0,6).join('\n  '));
+const dupT = [...titles].filter(([,v])=>v.length>1); console.log('\n## duplicate titles:', dupT.length); dupT.slice(0,5).forEach(([t,v])=>console.log('  ',t,'=>',v.slice(0,3).join(', ')));
+const dupD = [...descs].filter(([k,v])=>k&&v.length>1); console.log('## duplicate descriptions:', dupD.length); dupD.slice(0,5).forEach(([t,v])=>console.log('  ',t.slice(0,80),'=>',v.length, v.slice(0,3).join(', ')));

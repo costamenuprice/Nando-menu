@@ -1,0 +1,2030 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ItemGuide from '../../components/ItemGuide.astro';
+import { getLocationCopy } from '../../data/location-copy';
+import { LOCATION_ARTICLES } from '../../data/location-articles';
+import FEATURED_LOCATIONS from '../../data/featured-locations.json';
+import { linkHtml, linkText } from '../../data/mdLinks';
+import {
+  UK_LOCATIONS,
+  WEEKDAY_ORDER,
+  getNearbyLocations,
+  getSchemaOpeningHours,
+  distanceMiles,
+  type UkLocation,
+} from '../../data/locations';
+import { getItemById, getItemRoute, MENU_ITEMS } from '../../data/menu';
+import { SITE_INFO } from '../../data/site';
+
+export function getStaticPaths() {
+  return UK_LOCATIONS.map((loc) => ({
+    params: { slug: loc.slug },
+    props: { loc },
+  }));
+}
+
+interface Props {
+  loc: UkLocation;
+}
+
+const { loc } = Astro.props;
+const nearby = getNearbyLocations(loc, 6);
+
+const robboItem = loc.nation === 'Scotland' ? getItemById('the-robbo-scotland') : undefined;
+
+const nearestBackup = nearby[0]
+  ? {
+      branch: nearby[0].location.branch,
+      slug: nearby[0].location.slug,
+      miles: Number(nearby[0].miles.toFixed(1)),
+      halal: nearby[0].location.isVerifiedHalal,
+    }
+  : null;
+
+const telHref = `tel:${loc.phone.replace(/\s+/g, '')}`;
+const directionsHref =
+  loc.lat !== null && loc.lng !== null
+    ? `https://www.google.com/maps/dir/?api=1&destination=${loc.lat},${loc.lng}`
+    : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${loc.address}`)}`;
+const googleMapsHref =
+  loc.lat !== null && loc.lng !== null
+    ? `https://www.google.com/maps/search/?api=1&query=${loc.lat},${loc.lng}`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${loc.name} ${loc.address}`)}`;
+const appleMapsHref =
+  loc.lat !== null && loc.lng !== null
+    ? `https://maps.apple.com/?ll=${loc.lat},${loc.lng}&q=${encodeURIComponent(loc.name)}`
+    : `https://maps.apple.com/?q=${encodeURIComponent(`${loc.name} ${loc.address}`)}`;
+
+// Nearest halal branch, shown only when this branch is not on the halal list.
+const nearestHalal =
+  !loc.isVerifiedHalal && loc.lat !== null && loc.lng !== null
+    ? UK_LOCATIONS.filter((l) => l.isVerifiedHalal && l.lat !== null && l.lng !== null)
+        .map((l) => ({ location: l, miles: distanceMiles(loc.lat!, loc.lng!, l.lat!, l.lng!) }))
+        .sort((a, b) => a.miles - b.miles)[0] ?? null
+    : null;
+
+// Dishes to show: the site's UK Top 10 (non-regional) plus this nation's regional special.
+const regionalPick = robboItem ? [robboItem] : [];
+const topPicks = [
+  ...regionalPick,
+  ...MENU_ITEMS.filter((i) => i.top10Rank && !i.regional && i.image && i.priceNum > 0).sort((a, b) => (a.top10Rank ?? 99) - (b.top10Rank ?? 99)),
+].slice(0, 6);
+
+// Closing time per weekday for each nearby branch ("open later" hints are filled in by script).
+const closeByDay = (l: UkLocation) =>
+  JSON.stringify(Object.fromEntries(WEEKDAY_ORDER.map((d) => [d.key, l.weeklyHours[d.key]?.close ?? null])));
+
+const nearbyMarkersPayload = nearby
+  .filter((n) => n.location.lat !== null && n.location.lng !== null)
+  .map((n) => ({
+    s: n.location.slug,
+    b: n.location.branch,
+    p: n.location.phoneUk,
+    a: n.location.address,
+    m: Number(n.miles.toFixed(1)),
+    h: n.location.isVerifiedHalal ? 1 : 0,
+    la: n.location.lat,
+    ln: n.location.lng,
+  }));
+
+const branchGeo = {
+  s: loc.slug,
+  b: loc.branch,
+  a: loc.address,
+  p: loc.phoneUk,
+  t: loc.phone,
+  pc: loc.postcode,
+  n: loc.nation,
+  h: loc.isVerifiedHalal ? 1 : 0,
+  bf: loc.isBreakfastBranch ? 1 : 0,
+  bfHours: loc.breakfastHours || '',
+  wh: loc.weeklyHours,
+  tn: loc.temporaryNotice || '',
+  robboName: robboItem ? `${robboItem.name} (${robboItem.price})` : '',
+  backup: nearestBackup,
+  la: loc.lat,
+  ln: loc.lng,
+};
+
+
+const weekDaysView = WEEKDAY_ORDER.map((day) => {
+  const slot = loc.weeklyHours[day.key];
+  return {
+    ...day,
+    slot,
+  };
+});
+
+// Best time to visit: earliest/latest come from this branch's listed hours;
+// quiet/busy windows are the general UK restaurant pattern (no live crowd data).
+const toMins = (t: string) => {
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + (m || 0);
+};
+const closeMins = (t: string) => {
+  const m = toMins(t);
+  return m < 5 * 60 ? m + 24 * 60 : m; // after-midnight closes count as late
+};
+const fmtTime = (t: string) => {
+  const [h, m] = t.split(':').map(Number);
+  const suffix = h >= 12 && h < 24 ? 'pm' : 'am';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}${m ? `:${String(m).padStart(2, '0')}` : ''}${suffix}`;
+};
+const groupDays = (keys: string[]) => {
+  const idx = keys.map((k) => WEEKDAY_ORDER.findIndex((d) => d.key === k)).sort((a, b) => a - b);
+  const runs: number[][] = [];
+  for (const i of idx) {
+    const last = runs[runs.length - 1];
+    if (last && i === last[last.length - 1] + 1) last.push(i);
+    else runs.push([i]);
+  }
+  return runs
+    .map((r) => (r.length > 2 ? `${WEEKDAY_ORDER[r[0]].short}–${WEEKDAY_ORDER[r[r.length - 1]].short}` : r.map((i) => WEEKDAY_ORDER[i].short).join(', ')))
+    .join(', ');
+};
+const openDays = WEEKDAY_ORDER.filter((d) => loc.weeklyHours[d.key]);
+const bestTime = (() => {
+  if (openDays.length === 0) return null;
+  const slots = openDays.map((d) => ({ key: d.key, ...loc.weeklyHours[d.key]! }));
+  const earliest = Math.min(...slots.map((s) => toMins(s.open)));
+  const latest = Math.max(...slots.map((s) => closeMins(s.close)));
+  const earliestSlot = slots.find((s) => toMins(s.open) === earliest)!;
+  const latestSlot = slots.find((s) => closeMins(s.close) === latest)!;
+  const quietDays = slots
+    .filter((s) => ['mon', 'tue', 'wed', 'thu'].includes(s.key) && toMins(s.open) <= 15 * 60 && closeMins(s.close) >= 17 * 60)
+    .map((s) => s.key);
+  // Timeline bar: spans the widest opening window of the week.
+  const span = Math.max(latest - earliest, 60);
+  const pct = (m: number) => Math.min(100, Math.max(0, ((m - earliest) / span) * 100));
+  const zone = (from: number, to: number) => {
+    const left = pct(from);
+    const width = pct(to) - left;
+    return width > 0 ? { left, width } : null;
+  };
+  const ticks: { label: string; left: number }[] = [];
+  for (let m = Math.ceil((earliest + 60) / 180) * 180; m <= latest - 60; m += 180) {
+    if (pct(m) > 9 && pct(m) < 91) ticks.push({ label: fmtTime(`${Math.floor(m / 60) % 24}:00`), left: pct(m) });
+  }
+  return {
+    start: earliest,
+    end: latest,
+    startLabel: fmtTime(earliestSlot.open),
+    endLabel: fmtTime(latestSlot.close),
+    quietZone: zone(15 * 60, 17 * 60),
+    busyZone: zone(18 * 60, 20 * 60),
+    ticks,
+    earliest: { time: fmtTime(earliestSlot.open), days: groupDays(slots.filter((s) => toMins(s.open) === earliest).map((s) => s.key)) },
+    latest: { time: fmtTime(latestSlot.close), days: groupDays(slots.filter((s) => closeMins(s.close) === latest).map((s) => s.key)) },
+    quietDays: quietDays.length ? groupDays(quietDays) : '',
+    // Airport and services branches follow flight/travel times, not the high-street pattern.
+    typicalPattern: !/airport|terminal|airside|services/i.test(`${loc.branch} ${loc.address}`),
+  };
+})();
+
+const hoursCheckedOn = loc.hoursSource.match(/verified ([^)]+)/i)?.[1];
+const hoursLabel = hoursCheckedOn ? `Hours checked ${hoursCheckedOn}` : 'Opening Hours';
+
+// Branch copy (src/data/location-copy.ts): intro in the hero, then sections and FAQs.
+// A researched article (location-articles.ts) replaces the generated copy when one exists.
+const article = LOCATION_ARTICLES[loc.slug];
+const copy = article ?? getLocationCopy(loc.slug)!;
+
+// The guide is split so each feature block is followed by the sections on its topic:
+// map → address and travel, what to order → menu, halal note → halal, hours card → hours, nearby → nearby.
+// Article order (10 H2s): address, delivery, walking, bus, driving, parking, halal, hours, contact, nearby.
+// Generated order (8 H2s): hours, planning, where, getting there, calling, halal, menu, nearby.
+const partOrder = article
+  ? { map: [0, 2, 3, 4, 5], menu: [1], halal: [6], hours: [7, 8], nearby: [9] }
+  : { map: [2, 3, 4], menu: [6], halal: [5], hours: [0, 1], nearby: [7] };
+let shown = 1;
+const guideParts = Object.fromEntries(
+  (['map', 'menu', 'halal', 'hours', 'nearby'] as const).map((k) => {
+    const part = { only: partOrder[k], start: shown };
+    shown += partOrder[k].length;
+    return [k, part];
+  })
+) as Record<'map' | 'menu' | 'halal' | 'hours' | 'nearby', { only: number[]; start: number }>;
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: copy.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: linkText(f.a) },
+  })),
+};
+
+const openingSpecs = getSchemaOpeningHours(loc.weeklyHours);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: loc.name,
+  url: `${SITE_INFO.domain}/locations/${loc.slug}/`,
+  sameAs: loc.url,
+  telephone: loc.phone,
+  servesCuisine: ['Portuguese', 'PERi-PERi Chicken', 'Flame-Grilled'],
+  priceRange: '££',
+  ...(openingSpecs.length > 0 ? { openingHoursSpecification: openingSpecs } : {}),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: loc.address,
+    addressLocality: loc.city || loc.branch,
+    postalCode: loc.postcode,
+    addressCountry: 'GB',
+  },
+  ...(loc.lat !== null && loc.lng !== null
+    ? {
+        geo: {
+          '@type': 'GeoCoordinates',
+          latitude: loc.lat,
+          longitude: loc.lng,
+        },
+      }
+    : {}),
+};
+
+---
+
+<BaseLayout
+  title={[
+    `Nando's ${loc.branch} | Address and Opening Times`,
+    `Nando's ${loc.branch} | Opening Times`,
+  ].find((t) => t.length <= 60) ?? `Nando's ${loc.branch}`}
+  description={`Find Nando's ${loc.branch} at ${loc.postcode} with opening times for every day and the phone number ${loc.phoneUk}. Get directions${article ? ' and parking tips' : ''} plus the nearest branches.`}
+  canonicalPath={`/locations/${loc.slug}/`}
+  noindex={!article}
+  featured={(FEATURED_LOCATIONS as Record<string, { src: string; alt: string; width: number; height: number }>)[loc.slug]}
+>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />
+
+  <!-- Branch Hero Stage -->
+  <section class="page-hero loc-detail-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <a href="/locations/">Locations</a>
+        <span>/</span>
+        <span>{loc.branch}</span>
+      </nav>
+
+      <div class="loc-hero-badges">
+        <span
+          class="loc-hero-badge loc-hero-badge--live"
+          id="uk-live-status"
+          data-is-breakfast={loc.isBreakfastBranch ? '1' : '0'}
+        >
+          <span class="hero-live-dot" aria-hidden="true"></span>
+          <span id="uk-live-status-text">Checking UK time...</span>
+        </span>
+        {loc.isVerifiedHalal && <span class="loc-hero-badge loc-hero-badge--halal">Halal Chicken</span>}
+        {loc.isBreakfastBranch && <span class="loc-hero-badge loc-hero-badge--amber">Breakfast Menu</span>}
+      </div>
+
+      <h1>{article?.h1 ?? `Nando's ${loc.branch}`}</h1>
+      <p class="page-hero__lead">{loc.address}</p>
+      <p class="page-hero__lead loc-hero-intro" set:html={linkHtml(copy.intro)} />
+
+      <div class="loc-hero-ctas">
+        <a href={telHref} class="btn btn--primary">Call {loc.phoneUk}</a>
+        <a href={directionsHref} target="_blank" rel="noopener noreferrer" class="btn btn--outline-dark">Directions</a>
+        <a href={`/?branch=${loc.slug}#home-branch-bar`} class="btn btn--outline-dark" data-select-home={loc.slug}>Set as My Branch</a>
+        <button
+          type="button"
+          class="btn btn--outline-dark"
+          id="save-local-btn"
+          data-save-slug={loc.slug}
+          aria-pressed="false"
+        >
+          Save Branch
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section loc-detail-section">
+    <div class="container loc-detail-stack">
+      <!-- 1. Interactive Leaflet Neighborhood Map + Branch Quick Pass & Postcode Distance Checker -->
+      <div class="panel quickpass-stage">
+        <div class="quickpass-map">
+          <div id="branch-leaflet-map" class="branch-leaflet-map">
+            <div class="map-fallback-msg" id="branch-map-fallback">Loading street map...</div>
+          </div>
+          <div class="loc-map-links">
+            <a href={googleMapsHref} target="_blank" rel="noopener noreferrer" class="map-app-pill">Google Maps &rarr;</a>
+            <a href={appleMapsHref} target="_blank" rel="noopener noreferrer" class="map-app-pill">Apple Maps &rarr;</a>
+            <a href={loc.url} target="_blank" rel="noopener noreferrer" class="map-app-pill map-app-pill--peri">Official Branch Page &rarr;</a>
+          </div>
+        </div>
+
+        <div class="quickpass-card">
+          <div class="quickpass-head">
+            <div>
+              <span class="loc-kicker">Branch Quick Pass</span>
+              <h2>Contact, Postcode &amp; Distance</h2>
+            </div>
+          </div>
+
+          <div class="qp-rows">
+            <div class="qp-row">
+              <div>
+                <span class="qp-label">UK Phone</span>
+                <a href={telHref} class="qp-val qp-val--phone mono-num">{loc.phoneUk}</a>
+                <small class="qp-sub mono-num">Intl: {loc.phone}</small>
+              </div>
+              <button type="button" class="copy-mini-btn" data-copy-text={loc.phoneUk} data-copy-label="Copy">Copy</button>
+            </div>
+
+            <div class="qp-row">
+              <div>
+                <span class="qp-label">Street Address</span>
+                <strong class="qp-val">{loc.address}</strong>
+              </div>
+              <button type="button" class="copy-mini-btn" data-copy-text={loc.address} data-copy-label="Copy">Copy</button>
+            </div>
+
+            <div class="qp-row">
+              <div>
+                <span class="qp-label">Postcode (Sat Nav / Taxi)</span>
+                <strong class="qp-val mono-num">{loc.postcode}</strong>
+              </div>
+              <button type="button" class="copy-mini-btn" data-copy-text={loc.postcode} data-copy-label="Copy">Copy</button>
+            </div>
+          </div>
+
+          <form class="branch-dist-form" id="branch-dist-form">
+            <input
+              type="text"
+              id="branch-dist-pc"
+              placeholder="Distance from your postcode (e.g. SW1A 1AA)"
+              aria-label="Check distance from your UK postcode"
+              maxlength="10"
+            />
+            <button type="submit">Check Miles</button>
+          </form>
+          <p class="branch-dist-out mono-num" id="branch-dist-out" hidden></p>
+
+        </div>
+      </div>
+
+      <ItemGuide copy={copy} name={`Nando's ${loc.branch}`} label={`Guide to Nando's ${loc.branch}`} only={guideParts.map.only} startNum={guideParts.map.start} showFaq={false} toc />
+
+      <!-- 5b. What to order -->
+      {
+        topPicks.length > 0 && (
+          <div>
+            <div class="section-header" style="margin-bottom: 16px;">
+              <div>
+                <span class="eyebrow">What to Order</span>
+                <h2 class="section-header__title" style="margin-top: 8px;">Top Picks at Nando&apos;s {loc.branch}</h2>
+                <p class="section-header__desc">Standard UK menu prices; your branch may differ slightly.</p>
+              </div>
+              <a href="/" class="btn btn--outline">Full Menu &rarr;</a>
+            </div>
+            <div class="loc-picks">
+              {topPicks.map((it) => (
+                <a href={getItemRoute(it)} class="loc-pick">
+                  <img src={it.image} alt={it.name} width="160" height="120" loading="lazy" decoding="async" />
+                  <span class="loc-pick__name">{it.name}</span>
+                  <span class="loc-pick__meta mono-num">
+                    <strong>{it.price}</strong> · {it.caloriesLabel}
+                  </span>
+                  {it.regional && <span class="loc-pick__tag">{loc.nation} only</span>}
+                </a>
+              ))}
+            </div>
+          </div>
+        )
+      }
+
+      <ItemGuide copy={copy} name={`Nando's ${loc.branch}`} label={`Guide to Nando's ${loc.branch}`} only={guideParts.menu.only} startNum={guideParts.menu.start} showFaq={false} />
+
+      <!-- 4. Branch-Specific Halal / Regional Status (Only when branch has specific local offering) -->
+      {
+        (loc.isVerifiedHalal || loc.nation === 'Scotland' || loc.nation === 'Northern Ireland' || loc.isBreakfastBranch) && (
+          <div class="two-col-grid loc-callouts-grid">
+            {
+              loc.isVerifiedHalal && (
+                <div class="callout callout--halal">
+                  <h2>Halal Chicken Branch</h2>
+                  <p>
+                    {loc.branch} ({loc.postcode}) is on Nando&apos;s official list of restaurants serving halal chicken.{' '}
+                    <a href="/is-nandos-halal/" class="loc-inline-link">Is Nando&apos;s halal? &rarr;</a>
+                  </p>
+                </div>
+              )
+            }
+
+            {
+              loc.nation === 'Scotland' && robboItem ? (
+                <div class="callout callout--amber loc-callout-amber">
+                  <h2>Scotland Regional Specials</h2>
+                  <p>
+                    Available in Scotland branches: <a href={getItemRoute(robboItem)} class="loc-inline-link">{robboItem.name} ({robboItem.price})</a> and IRN-BRU fountain/bottle options.{' '}
+                    <a href="/nandos-takeaway-menu/" class="loc-inline-link">Takeaway Guide &rarr;</a>
+                  </p>
+                </div>
+              ) : loc.nation === 'Northern Ireland' ? (
+                <div class="callout callout--amber loc-callout-amber">
+                  <h2>Northern Ireland Menu Variants</h2>
+                  <p>
+                    Northern Ireland branches serve local variants including Spicy Rice (NI), Coleslaw (NI), and Bottomless Fanta (NI).{' '}
+                    <a href="/drinks-menu/bottomless-fanta-ni/" class="loc-inline-link">View NI drink info &rarr;</a>
+                  </p>
+                </div>
+              ) : loc.isBreakfastBranch ? (
+                <div class="callout callout--amber loc-callout-amber">
+                  <h2>Breakfast Served Here</h2>
+                  <p>
+                    The only UK Nando&apos;s with a breakfast menu. Breakfast has been reported around 4:55 to 10:30 AM; check the official branch page for today&apos;s times.{' '}
+                    <a href="/breakfast-menu/" class="loc-inline-link">Browse Breakfast Menu &rarr;</a>
+                  </p>
+                </div>
+              ) : null
+            }
+          </div>
+        )
+      }
+
+      <!-- 5. Nearest halal branch (only for non-halal branches) -->
+      {
+        nearestHalal && (
+          <div class="loc-halal-next">
+            <div>
+              <span class="loc-kicker">Looking for halal chicken?</span>
+              <p>
+                {loc.branch} is not on Nando&apos;s halal list. Nearest halal branch:{' '}
+                <a href={`/locations/${nearestHalal.location.slug}/`}><strong>{nearestHalal.location.branch}</strong></a>, {nearestHalal.miles.toFixed(1)} miles away.
+              </p>
+            </div>
+            <a href={`/locations/${nearestHalal.location.slug}/`} class="btn btn--outline">View branch &rarr;</a>
+          </div>
+        )
+      }
+
+      <ItemGuide copy={copy} name={`Nando's ${loc.branch}`} label={`Guide to Nando's ${loc.branch}`} only={guideParts.halal.only} startNum={guideParts.halal.start} showFaq={false} />
+
+      <!-- 2. Official Weekly Opening Hours Schedule & Live Branch Service Checker -->
+      <section class="panel hours-card" aria-label={`Official opening hours and service schedule for Nando's ${loc.branch}`}>
+        <div class="timeline-head">
+          <div>
+            <span class="loc-kicker">{hoursLabel}</span>
+            <h2>Weekly Opening Hours &amp; Live Status</h2>
+          </div>
+          <span class="timeline-uk-clock mono-num" id="timeline-clock">Checking UK time...</span>
+        </div>
+
+        {loc.temporaryNotice && (
+          <div class="hours-notice-box" role="note">
+            <strong>Official Schedule Notice:</strong> {loc.temporaryNotice}{' '}
+            <a href={loc.url} target="_blank" rel="noopener noreferrer">Open Official Nando&apos;s Page &rarr;</a>
+          </div>
+        )}
+
+        <div class="hours-live-banner" id="hours-live-banner">
+          <div class="hlb-left">
+            <span class="hlb-badge mono-num" id="hlb-badge">OFFICIAL SCHEDULE</span>
+            <strong id="hlb-title">Checking today&apos;s UK opening hours...</strong>
+            <p id="hlb-advice">Select any weekday below to inspect exact opening and closing times for Nando&apos;s {loc.branch}.</p>
+          </div>
+          <div class="hlb-actions">
+            <a href={loc.url} target="_blank" rel="noopener noreferrer" class="hlb-outline-pill">Official Page &rarr;</a>
+            {nearestBackup && (
+              <a href={`/locations/${nearestBackup.slug}/`} class="hlb-outline-pill">
+                Nearest Alt: {nearestBackup.branch} ({nearestBackup.miles} mi)
+              </a>
+            )}
+          </div>
+        </div>
+
+        <div class="hours-grid-7" id="hours-grid-7" role="group" aria-label="Monday to Sunday opening hours">
+          {
+            weekDaysView.map((day) => (
+              <button
+                type="button"
+                class="hours-day-btn"
+                data-hours-day={day.key}
+                data-hours-full={day.full}
+                data-open={day.slot?.open || ''}
+                data-close={day.slot?.close || ''}
+                aria-pressed="false"
+              >
+                <div class="hd-top">
+                  <span class="hd-day">{day.short}</span>
+                  <span class="hd-today" hidden>TODAY</span>
+                </div>
+                {day.slot ? (
+                  <div class="hd-times mono-num">
+                    <strong>{day.slot.open}</strong>
+                    <span>to {day.slot.close}</span>
+                  </div>
+                ) : (
+                  <div class="hd-times hd-times--check">
+                    <strong>Check</strong>
+                    <span>Official Page</span>
+                  </div>
+                )}
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="hours-facts-row">
+          <div class="hours-fact-box">
+            <span class="hf-label">Accepted At Till &amp; Table</span>
+            <strong>{loc.payments.join(' · ')}</strong>
+            <small>20% NHS, Police, Fire &amp; Forces discount (up to &pound;4.00) with work photo ID.</small>
+          </div>
+        </div>
+
+        {
+          bestTime && (
+            <div class="bt" data-bt-start={bestTime.start} data-bt-end={bestTime.end}>
+              <div class="bt-head">
+                <h3>Best Time to Visit</h3>
+                {bestTime.typicalPattern && <span class="bt-tag" title="Usual UK restaurant pattern, not live data for this branch">Typical pattern</span>}
+              </div>
+
+              <div class="bt-track" aria-hidden="true">
+                {bestTime.typicalPattern && bestTime.quietDays && bestTime.quietZone && (
+                  <span class="bt-zone bt-zone--quiet" style={`left:${bestTime.quietZone.left}%;width:${bestTime.quietZone.width}%`} />
+                )}
+                {bestTime.typicalPattern && bestTime.busyZone && (
+                  <span class="bt-zone bt-zone--busy" style={`left:${bestTime.busyZone.left}%;width:${bestTime.busyZone.width}%`} />
+                )}
+                <span class="bt-now" hidden><em>Now</em></span>
+              </div>
+              <div class="bt-scale" aria-hidden="true">
+                <span style="left:0%">{bestTime.startLabel}</span>
+                {bestTime.ticks.map((t) => <span style={`left:${t.left}%`}>{t.label}</span>)}
+                <span style="left:100%">{bestTime.endLabel}</span>
+              </div>
+
+              <ul class="bt-legend">
+                {bestTime.typicalPattern && bestTime.quietDays && (
+                  <li><i class="bt-dot bt-dot--quiet" />Quieter <b>{bestTime.quietDays} 3–5pm</b></li>
+                )}
+                {bestTime.typicalPattern && (
+                  <li><i class="bt-dot bt-dot--busy" />Busiest <b>Fri–Sat 6–8pm, Sun lunch</b></li>
+                )}
+                <li><i class="bt-dot bt-dot--open" />Opens <b>{bestTime.earliest.time}</b> <small>{bestTime.earliest.days}</small></li>
+                <li><i class="bt-dot bt-dot--late" />Latest <b>{bestTime.latest.time}</b> <small>{bestTime.latest.days}</small></li>
+              </ul>
+            </div>
+          )
+        }
+
+        <p class="timeline-note">
+          Opening times pulled from official branch listing metadata. Confirm Bank Holiday, stadium, or maintenance changes on the{' '}
+          <a href={loc.url} target="_blank" rel="noopener noreferrer">official Nando&apos;s {loc.branch} page</a>.
+        </p>
+      </section>
+
+      <ItemGuide copy={copy} name={`Nando's ${loc.branch}`} label={`Guide to Nando's ${loc.branch}`} only={guideParts.hours.only} startNum={guideParts.hours.start} showFaq={false} />
+
+      <!-- 6. Closest 6 Alternative Branches -->
+      {
+        nearby.length > 0 && (
+          <div>
+            <div class="section-header" style="margin-bottom: 18px;">
+              <div>
+                <span class="eyebrow">Nearby Alternatives</span>
+                <h2 class="section-header__title" style="margin-top: 8px;">6 Closest Branches to {loc.branch}</h2>
+                <p class="section-header__desc">Long queue here? Switch to any of the nearest UK restaurants sorted by straight-line distance.</p>
+              </div>
+              <a href="/locations/" class="btn btn--outline">All {UK_LOCATIONS.length} UK Branches &rarr;</a>
+            </div>
+
+            <div class="loc-nearby-grid" data-this-close={closeByDay(loc)}>
+              {nearby.map(({ location: nb, miles }) => (
+                <article class="panel loc-nb-card" data-close={closeByDay(nb)}>
+                  <div class="loc-nb-head">
+                    <span class="loc-nb-dist mono-num">{miles.toFixed(1)} mi away</span>
+                    {nb.isVerifiedHalal && <span class="tag tag--halal">Halal</span>}
+                  </div>
+                  <span class="loc-nb-today" data-nb-today hidden></span>
+                  <h3>
+                    <a href={`/locations/${nb.slug}/`}>{nb.branch}</a>
+                  </h3>
+                  <p class="loc-nb-addr">{nb.address}</p>
+                  <div class="loc-nb-foot">
+                    <a href={`tel:${nb.phone.replace(/\s+/g, '')}`} class="loc-nb-phone mono-num">{nb.phoneUk}</a>
+                    <a href={`/locations/${nb.slug}/`} class="loc-nb-link">View Branch &rarr;</a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        )
+      }
+
+      <ItemGuide copy={copy} name={`Nando's ${loc.branch}`} label={`Guide to Nando's ${loc.branch}`} only={guideParts.nearby.only} startNum={guideParts.nearby.start} showFaq={false} />
+
+      <!-- Branch FAQs -->
+      <ItemGuide copy={copy} name={`Nando's ${loc.branch}`} label={`Questions about Nando's ${loc.branch}`} faqTitle={article ? 'Frequently Asked Questions' : undefined} showSections={false} />
+    </div>
+  </section>
+
+  <!-- Phone quick actions -->
+  <nav class="loc-actionbar" aria-label={`Quick actions for Nando's ${loc.branch}`}>
+    <a href={telHref}><span aria-hidden="true">📞</span>Call</a>
+    <a href={directionsHref} target="_blank" rel="noopener noreferrer"><span aria-hidden="true">📍</span>Directions</a>
+    <a href={loc.url} target="_blank" rel="noopener noreferrer" class="is-primary"><span aria-hidden="true">🛍️</span>Order</a>
+  </nav>
+
+  <script is:inline>
+    // Nearby cards: show each branch's closing time today and flag the ones open later than this branch.
+    (() => {
+      const grid = document.querySelector('[data-this-close]');
+      if (!grid) return;
+      const keys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+      const wd = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short' }).format(new Date()).toLowerCase().slice(0, 3);
+      const day = keys.includes(wd) ? wd : 'mon';
+      const mins = (t) => {
+        if (!t) return null;
+        const [h, m] = t.split(':').map(Number);
+        const v = h * 60 + (m || 0);
+        return v < 300 ? v + 1440 : v;
+      };
+      const label = (t) => {
+        const [h, m] = t.split(':').map(Number);
+        const h12 = h % 12 === 0 ? 12 : h % 12;
+        return `${h12}${m ? ':' + String(m).padStart(2, '0') : ''}${h >= 12 && h < 24 ? 'pm' : 'am'}`;
+      };
+      let here = null;
+      try { here = mins(JSON.parse(grid.getAttribute('data-this-close'))[day]); } catch {}
+      grid.querySelectorAll('[data-close]').forEach((card) => {
+        const out = card.querySelector('[data-nb-today]');
+        if (!out) return;
+        let close = null;
+        try { close = JSON.parse(card.getAttribute('data-close'))[day]; } catch {}
+        out.hidden = false;
+        if (!close) { out.textContent = 'Hours: check branch page'; return; }
+        const later = here !== null && mins(close) > here;
+        out.textContent = `Open until ${label(close)} today${later ? ' · later than here' : ''}`;
+        if (later) out.classList.add('is-later');
+      });
+    })();
+  </script>
+
+<script
+  is:inline
+  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  crossorigin=""
+></script>
+
+<script is:inline define:vars={{ branchGeo, nearbyMarkersPayload }} slot="scripts">
+  (() => {
+    const SAVED_KEY = 'nandos_saved_branches_v1';
+    const ACTIVE_BRANCH_KEY = 'nandos_active_branch_v1';
+
+    document.querySelectorAll('[data-select-home]').forEach((link) => {
+      link.addEventListener('click', () => {
+        try {
+          localStorage.setItem(ACTIVE_BRANCH_KEY, branchGeo.s || '');
+        } catch {}
+      });
+    });
+
+    // 1. Copy utility with fallback
+    async function copyText(text, btn) {
+      if (!text || !btn) return;
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } catch {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          ok = document.execCommand('copy');
+          ta.remove();
+        } catch {}
+      }
+      if (!ok) return;
+      const orig = btn.getAttribute('data-copy-label') || btn.textContent;
+      if (btn.dataset.copyTimer) clearTimeout(Number(btn.dataset.copyTimer));
+      btn.textContent = 'Copied!';
+      btn.classList.add('is-copied');
+      const timer = setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('is-copied');
+      }, 1600);
+      btn.dataset.copyTimer = String(timer);
+    }
+
+    document.querySelectorAll('[data-copy-text]').forEach((btn) => {
+      btn.addEventListener('click', () => copyText(btn.getAttribute('data-copy-text') || '', btn));
+    });
+
+    // 2. Save Branch Bookmark
+    const saveBtn = document.getElementById('save-local-btn');
+    if (saveBtn) {
+      const slug = saveBtn.getAttribute('data-save-slug') || '';
+      const syncLabel = () => {
+        try {
+          const list = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+          const saved = Array.isArray(list) && list.includes(slug);
+          saveBtn.textContent = saved ? 'Saved Branch' : 'Save Branch';
+          saveBtn.classList.toggle('is-saved', saved);
+          saveBtn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+        } catch {}
+      };
+      syncLabel();
+      saveBtn.addEventListener('click', () => {
+        try {
+          const prev = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+          const arr = Array.isArray(prev) ? prev : [];
+          const next = arr.includes(slug) ? arr.filter((x) => x !== slug) : [slug, ...arr].slice(0, 8);
+          localStorage.setItem(SAVED_KEY, JSON.stringify(next));
+          syncLabel();
+        } catch {}
+      });
+    }
+
+    // 3. Interactive Leaflet Neighborhood Street Map
+    const mapEl = document.getElementById('branch-leaflet-map');
+    const fbEl = document.getElementById('branch-map-fallback');
+    let bMap = null;
+    if (mapEl && branchGeo.la !== null && branchGeo.ln !== null && typeof window.L !== 'undefined') {
+      if (fbEl) fbEl.remove();
+      bMap = window.L.map('branch-leaflet-map', {
+        center: [branchGeo.la, branchGeo.ln],
+        zoom: 15,
+        scrollWheelZoom: false,
+      });
+
+      bMap.on('click', () => {
+        if (bMap && !bMap.scrollWheelZoom.enabled()) {
+          bMap.scrollWheelZoom.enable();
+        }
+      });
+
+      window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
+        maxZoom: 19,
+      }).addTo(bMap);
+
+      nearbyMarkersPayload.forEach((nb) => {
+        const m = window.L.circleMarker([nb.la, nb.ln], {
+          radius: 7,
+          fillColor: nb.h ? '#0C625B' : '#111318',
+          color: '#FFFFFF',
+          weight: 2,
+          fillOpacity: 0.9,
+        }).addTo(bMap);
+        m.bindPopup(
+          `<div style="color:var(--ink-primary);font-family:var(--font-body);"><strong>${nb.b}</strong><br><span style="font-size:12px;color:var(--ink-secondary);">${nb.m} mi away · ${nb.p}</span><br><a href="/locations/${nb.s}/" style="color:var(--brand-peri);font-weight:700;font-size:12px;">Open Branch &rarr;</a></div>`
+        );
+      });
+
+      const mainPin = window.L.circleMarker([branchGeo.la, branchGeo.ln], {
+        radius: 10,
+        fillColor: '#C8102E',
+        color: '#FFFFFF',
+        weight: 3,
+        fillOpacity: 1,
+      }).addTo(bMap);
+      mainPin
+        .bindPopup(`<div style="color:var(--ink-primary);font-family:var(--font-body);"><strong>Nando's ${branchGeo.b}</strong><br><span style="font-size:12px;color:var(--ink-secondary);">${branchGeo.a}</span></div>`)
+        .openPopup();
+    } else if (fbEl) {
+      fbEl.textContent = `Map preview unavailable offline. Use the Google or Apple Maps links below for ${branchGeo.pc}.`;
+    }
+
+    // 4. Postcode Distance Checker
+    function haversineMiles(lat1, lng1, lat2, lng2) {
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const R = 3958.7613;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    const distForm = document.getElementById('branch-dist-form');
+    const distInput = document.getElementById('branch-dist-pc');
+    const distOut = document.getElementById('branch-dist-out');
+    distForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const raw = (distInput?.value || '').trim();
+      if (!raw || !distOut || branchGeo.la === null || branchGeo.ln === null) return;
+      distOut.hidden = false;
+      distOut.textContent = `Checking distance from ${raw.toUpperCase()}...`;
+      try {
+        const res = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(raw)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.result?.latitude && data?.result?.longitude) {
+            const miles = haversineMiles(data.result.latitude, data.result.longitude, branchGeo.la, branchGeo.ln);
+            distOut.textContent = `${miles.toFixed(1)} miles straight-line from ${data.result.postcode} to Nando's ${branchGeo.b}`;
+            if (bMap && typeof window.L !== 'undefined') {
+              const userPt = window.L.circleMarker([data.result.latitude, data.result.longitude], {
+                radius: 7,
+                fillColor: '#2563EB',
+                color: '#FFFFFF',
+                weight: 2,
+                fillOpacity: 0.95,
+              }).addTo(bMap).bindPopup(`Your Postcode: ${data.result.postcode}`);
+              bMap.fitBounds(
+                [
+                  [branchGeo.la, branchGeo.ln],
+                  [data.result.latitude, data.result.longitude],
+                ],
+                { padding: [36, 36] }
+              );
+              userPt.openPopup();
+            }
+            return;
+          }
+        }
+      } catch {}
+      distOut.textContent = 'Enter a valid UK postcode (e.g. SW1A 1AA or M4 3AQ) to measure distance.';
+    });
+
+    // Best-time bar: place a "Now" marker at the current UK time.
+    (() => {
+      const bt = document.querySelector('[data-bt-start]');
+      const pin = bt?.querySelector('.bt-now');
+      if (!bt || !pin) return;
+      const start = Number(bt.getAttribute('data-bt-start'));
+      const end = Number(bt.getAttribute('data-bt-end'));
+      const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+      let now = Number(parts.find((p) => p.type === 'hour')?.value) * 60 + Number(parts.find((p) => p.type === 'minute')?.value);
+      if (now < start && now + 1440 <= end) now += 1440;
+      if (now < start || now > end) return;
+      pin.style.left = `${((now - start) / (end - start)) * 100}%`;
+      pin.hidden = false;
+    })();
+
+    // 5. Real Official Opening Hours Engine & Live UK Open Status
+    const statusEl = document.getElementById('uk-live-status');
+    const statusTextEl = document.getElementById('uk-live-status-text');
+    const clockEl = document.getElementById('timeline-clock');
+    const dayBtns = Array.from(document.querySelectorAll('[data-hours-day]'));
+    const hlbBadge = document.getElementById('hlb-badge');
+    const hlbTitle = document.getElementById('hlb-title');
+    const hlbAdvice = document.getElementById('hlb-advice');
+
+    const DAY_SEQUENCE = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+    const DAY_NAMES = {
+      mon: 'Monday',
+      tue: 'Tuesday',
+      wed: 'Wednesday',
+      thu: 'Thursday',
+      fri: 'Friday',
+      sat: 'Saturday',
+      sun: 'Sunday',
+    };
+
+    function toMins(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return null;
+      const [h, m] = hhmm.split(':').map(Number);
+      return Number.isNaN(h) || Number.isNaN(m) ? null : h * 60 + m;
+    }
+
+    function formatDur(totalMins) {
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      if (hrs <= 0) return `${mins} mins`;
+      if (mins === 0) return `${hrs}h`;
+      return `${hrs}h ${mins}m`;
+    }
+
+    let currentUkState = { dayKey: 'mon', mins: 720, timeStr: '12:00', weekday: 'Mon' };
+
+    function selectScheduleDay(dayKey, isLiveInit = false) {
+      dayBtns.forEach((b) => {
+        const active = b.getAttribute('data-hours-day') === dayKey;
+        b.classList.toggle('is-selected', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      if (!hlbBadge || !hlbTitle || !hlbAdvice) return;
+
+      const slot = branchGeo.wh ? branchGeo.wh[dayKey] : null;
+      const fullDay = DAY_NAMES[dayKey] || 'Selected Day';
+
+      if (!slot) {
+        hlbBadge.textContent = `${fullDay.toUpperCase()} · CHECK OFFICIAL`;
+        hlbTitle.textContent = `Confirm ${fullDay} Hours Directly With ${branchGeo.b}`;
+        hlbAdvice.textContent = branchGeo.tn
+          ? branchGeo.tn
+          : `Live ${fullDay} times were unavailable in the latest snapshot. Check the official branch page or call ${branchGeo.p} before visiting.`;
+        return;
+      }
+
+      const openM = toMins(slot.open);
+      const closeM = toMins(slot.close);
+      const span = openM !== null && closeM !== null ? closeM - openM : null;
+
+      if (isLiveInit && dayKey === currentUkState.dayKey && openM !== null && closeM !== null) {
+        const nowM = currentUkState.mins;
+        if (nowM >= openM && nowM < closeM) {
+          const left = closeM - nowM;
+          hlbBadge.textContent = `OPEN NOW · ${currentUkState.timeStr} UK`;
+          hlbTitle.textContent = `Open Today (${fullDay}): ${slot.open} to ${slot.close}`;
+          hlbAdvice.textContent =
+            left <= 45
+              ? `Closing soon (${left}m remaining until ${slot.close}). Arrive soon or call ${branchGeo.p} for last kitchen orders.`
+              : `${formatDur(left)} remaining before closing at ${slot.close}.`;
+        } else if (nowM < openM) {
+          const untilOpen = openM - nowM;
+          hlbBadge.textContent = `OPENS AT ${slot.open} · ${currentUkState.timeStr} UK`;
+          hlbTitle.textContent = `Opens Today (${fullDay}) at ${slot.open} to ${slot.close}`;
+          hlbAdvice.textContent = `Opening in ${formatDur(untilOpen)}.`;
+        } else {
+          const idx = DAY_SEQUENCE.indexOf(dayKey);
+          const nextKey = DAY_SEQUENCE[(idx + 1) % 7];
+          const nextSlot = branchGeo.wh?.[nextKey];
+          hlbBadge.textContent = `CLOSED NOW · ${currentUkState.timeStr} UK`;
+          hlbTitle.textContent = `Closed Tonight (Closed at ${slot.close})`;
+          hlbAdvice.textContent = nextSlot
+            ? `Next opens ${DAY_NAMES[nextKey]} at ${nextSlot.open} (until ${nextSlot.close}).`
+            : `Check the official ${branchGeo.b} page or call ${branchGeo.p} for next opening time.`;
+        }
+        return;
+      }
+
+      hlbBadge.textContent = `${fullDay.toUpperCase()} SCHEDULE`;
+      hlbTitle.textContent = `${fullDay}: ${slot.open} to ${slot.close}`;
+      hlbAdvice.textContent = branchGeo.bf && dayKey === currentUkState.dayKey
+        ? branchGeo.bfHours
+        : `Doors open at ${slot.open} and main kitchen closes around ${slot.close}. Call ${branchGeo.p} if arriving late.`;
+    }
+
+    dayBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-hours-day');
+        if (key) selectScheduleDay(key, key === currentUkState.dayKey);
+      });
+    });
+
+    try {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/London',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+        weekday: 'short',
+      }).formatToParts(new Date());
+      const hour = Number(parts.find((p) => p.type === 'hour')?.value || '12') % 24;
+      const min = Number(parts.find((p) => p.type === 'minute')?.value || '0');
+      const weekday = parts.find((p) => p.type === 'weekday')?.value || 'Mon';
+      const wkLower = weekday.toLowerCase().slice(0, 3);
+      const dayKey = DAY_SEQUENCE.includes(wkLower) ? wkLower : 'mon';
+      const mins = hour * 60 + min;
+      const timeStr = `${String(hour).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+      currentUkState = { dayKey, mins, timeStr, weekday };
+
+      if (clockEl) clockEl.textContent = `UK Time: ${weekday} ${timeStr}`;
+
+      const todayBtn = dayBtns.find((b) => b.getAttribute('data-hours-day') === dayKey);
+      if (todayBtn) {
+        todayBtn.classList.add('is-today');
+        const pill = todayBtn.querySelector('.hd-today');
+        if (pill) pill.hidden = false;
+      }
+
+      const todaySlot = branchGeo.wh ? branchGeo.wh[dayKey] : null;
+      const openM = todaySlot ? toMins(todaySlot.open) : null;
+      const closeM = todaySlot ? toMins(todaySlot.close) : null;
+
+      if (statusEl && statusTextEl) {
+        if (!todaySlot || openM === null || closeM === null) {
+          statusTextEl.textContent = `${timeStr} UK · Check Official Hours`;
+          statusEl.classList.add('is-closed');
+        } else if (mins >= openM && mins < closeM) {
+          const left = closeM - mins;
+          if (left <= 45) {
+            statusTextEl.textContent = `${timeStr} UK · Closing at ${todaySlot.close}`;
+            statusEl.classList.add('is-soon');
+          } else {
+            statusTextEl.textContent = `${timeStr} UK · Open Until ${todaySlot.close}`;
+          }
+        } else if (mins < openM) {
+          statusTextEl.textContent = `${timeStr} UK · Opens at ${todaySlot.open}`;
+          statusEl.classList.add('is-soon');
+        } else {
+          const nextKey = DAY_SEQUENCE[(DAY_SEQUENCE.indexOf(dayKey) + 1) % 7];
+          const nextSlot = branchGeo.wh?.[nextKey];
+          statusTextEl.textContent = nextSlot
+            ? `${timeStr} UK · Closed (Opens ${DAY_NAMES[nextKey].slice(0, 3)} ${nextSlot.open})`
+            : `${timeStr} UK · Closed`;
+          statusEl.classList.add('is-closed');
+        }
+      }
+
+      selectScheduleDay(dayKey, true);
+    } catch {
+      selectScheduleDay('mon', false);
+    }
+
+  })();
+</script>
+</BaseLayout>
+
+<style>
+  .loc-detail-hero {
+    padding-block: clamp(24px, 3.6vw, 40px);
+  }
+
+  .loc-hero-intro {
+    max-width: 68ch;
+    margin-inline: auto;
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .loc-hero-intro :global(a) {
+    color: var(--accent-amber);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  .loc-hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .loc-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .loc-hero-badge--halal {
+    background: rgba(15, 118, 110, 0.35);
+    border-color: var(--ok-bright);
+  }
+
+  .loc-hero-badge--amber {
+    background: rgba(244, 163, 0, 0.2);
+    border-color: rgba(244, 163, 0, 0.55);
+  }
+
+  .loc-hero-badge--live {
+    background: rgba(21, 128, 61, 0.26);
+    border-color: rgba(134, 239, 172, 0.55);
+  }
+
+  .hero-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ok-bright);
+    flex-shrink: 0;
+  }
+
+  .loc-hero-badge--live.is-soon {
+    background: rgba(244, 163, 0, 0.2);
+    border-color: rgba(253, 224, 71, 0.5);
+  }
+
+  .loc-hero-badge--live.is-soon .hero-live-dot {
+    background: var(--accent-amber);
+  }
+
+  .loc-hero-badge--live.is-closed {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+
+  .loc-hero-badge--live.is-closed .hero-live-dot {
+    background: var(--ink-faint);
+  }
+
+  .loc-hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  #save-local-btn.is-saved {
+    background: rgba(244, 163, 0, 0.22);
+    border-color: var(--accent-amber);
+    color: #FFFFFF;
+  }
+
+  .loc-detail-section {
+    padding-block: clamp(22px, 3vw, 40px);
+  }
+
+  .loc-detail-stack {
+    display: grid;
+    gap: 24px;
+  }
+
+  .loc-detail-stack > * {
+    min-width: 0;
+  }
+
+  /* 1. Quick-Pass Split Stage */
+  .quickpass-stage {
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 22px;
+    align-items: stretch;
+  }
+
+  .quickpass-map {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .branch-leaflet-map {
+    flex: 1;
+    min-height: 300px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    background: var(--ui-soft);
+    z-index: 1;
+  }
+
+  .map-fallback-msg {
+    padding: 24px;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--ui-secondary);
+  }
+
+  .loc-map-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .map-app-pill {
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-canvas);
+    color: var(--ui-ink);
+    font-size: 12px;
+    font-weight: 700;
+    transition: all 0.14s ease;
+  }
+
+  .map-app-pill:hover {
+    background: var(--bg-charcoal);
+    border-color: var(--bg-charcoal);
+    color: #FFFFFF;
+  }
+
+  .map-app-pill--peri {
+    background: var(--brand-peri-soft);
+    border-color: rgba(200, 16, 46, 0.28);
+    color: var(--brand-peri-dark);
+  }
+
+  .map-app-pill--peri:hover {
+    background: var(--brand-peri);
+    border-color: var(--brand-peri);
+    color: #FFFFFF;
+  }
+
+  .quickpass-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .quickpass-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .loc-kicker {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--ui-muted);
+  }
+
+  .quickpass-head h2,
+  .timeline-head h2 {
+    font-size: 20px;
+    color: var(--ui-ink);
+    margin-top: 2px;
+  }
+
+  .qp-rows {
+    display: grid;
+    gap: 8px;
+  }
+
+  .qp-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .qp-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ui-muted);
+  }
+
+  .qp-val {
+    display: block;
+    margin-top: 2px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ui-ink);
+  }
+
+  .qp-val--phone {
+    font-size: 17px;
+    color: var(--ui-ink);
+    text-decoration: underline;
+    text-decoration-color: rgba(200, 16, 46, 0.35);
+    text-underline-offset: 2px;
+  }
+
+  .qp-val--phone:hover {
+    color: var(--brand-peri);
+  }
+
+  .qp-sub {
+    display: block;
+    font-size: 12px;
+    color: var(--ui-muted);
+  }
+
+  .copy-mini-btn {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--ui-ink);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .copy-mini-btn:hover {
+    border-color: var(--ui-ink);
+    background: var(--ui-soft);
+  }
+
+  .copy-mini-btn.is-copied {
+    background: var(--diet-vegan);
+    border-color: var(--diet-vegan);
+    color: #FFFFFF;
+  }
+
+  .branch-dist-form {
+    display: flex;
+    gap: 6px;
+    padding: 4px;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--border-strong);
+    background: var(--bg-canvas);
+  }
+
+  .branch-dist-form input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    padding: 0 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ui-ink);
+    outline: none;
+  }
+
+  .branch-dist-form input::placeholder {
+    color: var(--ui-muted);
+  }
+
+  .branch-dist-form button {
+    padding: 7px 14px;
+    border-radius: var(--radius-pill);
+    border: 0;
+    background: var(--bg-charcoal);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .branch-dist-form button:hover {
+    background: var(--brand-peri);
+  }
+
+  .branch-dist-out {
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--diet-vegan-bg);
+    color: var(--diet-vegan);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .branch-dist-out[hidden] {
+    display: none;
+  }
+
+  /* 2. Weekly Opening Hours & Live Status */
+  .hours-card {
+    padding: 20px 22px;
+    display: grid;
+    gap: 16px;
+  }
+
+  .timeline-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .timeline-uk-clock {
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--ui-soft);
+    border: 1px solid var(--border-subtle);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ui-ink);
+  }
+
+  .hours-notice-box {
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-amber-soft);
+    border: 1.5px solid var(--accent-amber);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ui-ink);
+  }
+
+  .hours-notice-box a {
+    font-weight: 700;
+    color: var(--ui-ink);
+    text-decoration: underline;
+  }
+
+  .hours-live-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: var(--radius-md);
+    background: var(--bg-charcoal);
+    color: #FFFFFF;
+  }
+
+  .hlb-left {
+    flex: 1 1 360px;
+    min-width: 0;
+  }
+
+  .hlb-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-amber);
+    color: var(--ink-primary);
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .hlb-left strong {
+    display: block;
+    margin-top: 7px;
+    font-size: 17px;
+    color: #FFFFFF;
+  }
+
+  .hlb-left p {
+    margin-top: 4px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.5;
+  }
+
+  .hlb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .hlb-outline-pill {
+    padding: 8px 13px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 700;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .hlb-outline-pill:hover {
+    border-color: var(--accent-amber);
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  .hours-grid-7 {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .hours-day-btn {
+    padding: 12px 10px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border-subtle);
+    background: var(--bg-canvas);
+    color: var(--ui-ink);
+    text-align: left;
+    display: grid;
+    gap: 6px;
+    cursor: pointer;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+  }
+
+  .hours-day-btn:hover {
+    background: var(--bg-surface);
+    border-color: var(--border-strong);
+  }
+
+  .hours-day-btn.is-selected {
+    background: var(--bg-surface);
+    border-color: var(--ui-ink);
+    box-shadow: var(--shadow-card);
+  }
+
+  .hours-day-btn.is-today {
+    background: #FFFFFF;
+    border-color: var(--brand-peri);
+  }
+
+  .hd-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .hd-day {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ui-ink);
+  }
+
+  .hd-today {
+    padding: 1px 6px;
+    border-radius: var(--radius-pill);
+    background: var(--brand-peri);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .hd-today[hidden] {
+    display: none;
+  }
+
+  .hd-times strong {
+    display: block;
+    font-size: 15px;
+    line-height: 1.2;
+    color: var(--ui-ink);
+  }
+
+  .hd-times span {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ui-secondary);
+  }
+
+  .hd-times--check strong,
+  .hd-times--check span {
+    font-size: 12px;
+  }
+
+  .hours-facts-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+
+  .hours-fact-box {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    display: grid;
+    gap: 4px;
+    align-content: start;
+  }
+
+  .hf-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ui-muted);
+  }
+
+  .hours-fact-box strong {
+    font-size: 14px;
+    color: var(--ui-ink);
+  }
+
+  .hours-fact-box small {
+    font-size: 12.5px;
+    line-height: 1.48;
+    color: var(--ui-secondary);
+  }
+
+  .bt {
+    display: grid;
+    gap: 10px;
+    padding: 16px 18px 14px;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--ink-primary);
+  }
+
+  .bt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .bt-head h3 {
+    font-size: 16px;
+  }
+
+  .bt-tag {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    background: var(--bg-surface-warm);
+    border-radius: var(--radius-pill);
+    padding: 3px 9px;
+    cursor: help;
+  }
+
+  .bt-track {
+    position: relative;
+    height: 12px;
+    margin-top: 20px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface-warm);
+    box-shadow: inset 0 0 0 1px var(--border-subtle);
+  }
+
+  .bt-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: var(--radius-pill);
+  }
+
+  .bt-zone--quiet {
+    background: var(--ok-bright);
+  }
+
+  .bt-zone--busy {
+    background: var(--brand-peri);
+    background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.22) 0 4px, transparent 4px 8px);
+  }
+
+  .bt-now {
+    position: absolute;
+    top: -6px;
+    bottom: -6px;
+    width: 3px;
+    margin-left: -1.5px;
+    background: var(--ink-primary);
+    border-radius: 2px;
+    box-shadow: 0 0 0 2px var(--bg-surface);
+  }
+
+  .bt-now em {
+    position: absolute;
+    bottom: calc(100% + 3px);
+    left: 50%;
+    transform: translateX(-50%);
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: var(--ink-primary);
+    color: var(--ink-on-dark);
+    padding: 1px 6px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+  }
+
+  .bt-scale {
+    position: relative;
+    height: 16px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bt-scale span {
+    position: absolute;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .bt-scale span:first-child {
+    transform: none;
+  }
+
+  .bt-scale span:last-child {
+    transform: translateX(-100%);
+  }
+
+  .bt-legend {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--border-subtle);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px 16px;
+    font-size: 13px;
+    color: var(--ink-secondary);
+  }
+
+  .bt-legend li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .bt-legend b {
+    color: var(--ink-primary);
+  }
+
+  .bt-legend small {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+
+  .bt-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .bt-dot--quiet { background: var(--ok-bright); }
+  .bt-dot--busy { background: var(--brand-peri); }
+  .bt-dot--open { background: var(--accent-amber); }
+  .bt-dot--late { background: var(--ink-primary); }
+
+  @media (max-width: 1000px) {
+    .bt-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 560px) {
+    .bt-tag { white-space: nowrap; }
+    /* Only opening and closing labels fit on a phone */
+    .bt-scale span:not(:first-child):not(:last-child) { display: none; }
+  }
+  @media (max-width: 560px) {
+    .bt-legend { grid-template-columns: 1fr; }
+  }
+
+  .timeline-note {
+    font-size: 12.5px;
+    color: var(--ui-muted);
+  }
+
+  .timeline-note a,
+  .loc-inline-link {
+    color: var(--ui-ink);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  /* 4. Callouts */
+  .loc-callouts-grid h2 {
+    font-size: 18px;
+    margin-bottom: 6px;
+    color: var(--ui-ink);
+  }
+
+  .loc-callouts-grid p {
+    font-size: 14px;
+    color: var(--ui-secondary);
+    line-height: 1.55;
+  }
+
+  .loc-callout-amber {
+    border-left-color: var(--accent-amber);
+  }
+
+  /* 6. Nearby Branches */
+  .loc-nearby-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+    gap: 14px;
+  }
+
+  .loc-nb-card {
+    padding: 16px 18px;
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+
+  .loc-nb-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+    border-color: var(--border-strong);
+  }
+
+  .loc-nb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .loc-nb-dist {
+    padding: 2px 9px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-amber-soft);
+    color: var(--accent-amber-ink);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .loc-nb-card h3 {
+    font-size: 17px;
+    color: var(--ui-ink);
+  }
+
+  .loc-nb-card h3 a:hover {
+    color: var(--brand-peri);
+  }
+
+  .loc-nb-addr {
+    font-size: 13px;
+    color: var(--ui-secondary);
+    line-height: 1.48;
+  }
+
+  .loc-nb-foot {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .loc-nb-phone {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ui-ink);
+  }
+
+  .loc-nb-link {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--brand-peri);
+  }
+
+  @media (max-width: 960px) {
+    .quickpass-stage {
+      grid-template-columns: 1fr;
+    }
+
+  }
+
+  @media (max-width: 820px) {
+    .hours-grid-7 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+
+  /* Nearest halal branch */
+  .loc-halal-next {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 16px 20px;
+    border-radius: var(--radius-md);
+    background: var(--diet-halal-bg);
+    border: 1px solid var(--diet-halal);
+    border-left-width: 4px;
+  }
+
+  .loc-halal-next p {
+    margin: 4px 0 0;
+    font-size: 14.5px;
+    color: var(--ink-secondary);
+  }
+
+  .loc-halal-next a:not(.btn) {
+    color: var(--diet-halal);
+    text-decoration: underline;
+  }
+
+  /* What to order */
+  .loc-picks {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .loc-pick {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    padding: 8px 8px 12px;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .loc-pick:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .loc-pick img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    margin-bottom: 4px;
+  }
+
+  .loc-pick__name {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--ink-primary);
+  }
+
+  .loc-pick__meta {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+
+  .loc-pick__meta strong {
+    color: var(--brand-peri);
+  }
+
+  .loc-pick__tag {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-amber);
+    color: var(--ink-primary);
+  }
+
+  /* Nearby: closing time today */
+  .loc-nb-today {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .loc-nb-today.is-later {
+    color: var(--ok);
+  }
+
+  /* Phone quick-action bar */
+  .loc-actionbar {
+    display: none;
+  }
+
+  @media (max-width: 1100px) {
+    .loc-picks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 760px) {
+    .loc-picks {
+      grid-template-columns: repeat(6, 150px);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 6px;
+    }
+
+    .loc-pick { scroll-snap-align: start; }
+
+    .loc-actionbar {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      z-index: 60;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 6px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-charcoal);
+      box-shadow: var(--shadow-modal);
+    }
+
+    .loc-actionbar a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      border-radius: var(--radius-pill);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-on-dark);
+    }
+
+    .loc-actionbar a.is-primary {
+      background: var(--brand-peri);
+    }
+
+    :global(body) {
+      padding-bottom: 76px;
+    }
+
+    :global(#back-to-top-btn) {
+      bottom: calc(80px + env(safe-area-inset-bottom)) !important;
+    }
+  }</style>

@@ -1,0 +1,223 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_INFO } from '../data/site';
+import { LEGAL_PAGES, LEGAL_UPDATED, type LegalPage } from '../data/legal-copy';
+
+export function getStaticPaths() {
+  return LEGAL_PAGES.map((page) => ({
+    params: { legal: page.slug },
+    props: { page },
+  }));
+}
+
+interface Props {
+  page: LegalPage;
+}
+
+const { page } = Astro.props;
+// Meta descriptions written without dashes, quotes, colons or commas (owner rule 2026-12-15).
+const LEGAL_SEO_DESC: Record<string, string> = {
+  'privacy-policy': "Learn how Nando's Menu UK handles visitor data and cookies. This notice also covers browser storage and outside services plus your rights under UK GDPR.",
+  'terms-and-conditions': "The rules for using Nando's Menu UK. This site is a reference guide to menu prices and calories and it does not take any orders.",
+  'dmca-policy': "How to report a copyright or content concern about Nando's Menu UK and what happens after you send us a notice.",
+  disclaimer: "Nando's Menu UK is not affiliated with Nando's. Read our notes on prices and allergies plus halal food and nutrition data before you order.",
+  credits: "Credits for the brands and menu sources behind Nando's Menu UK. This page also lists our maps and postcode data plus the fonts and open source tools we use.",
+};
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const sections = page.sections.map((s) => ({ ...s, id: slugify(s.h) }));
+const isExternal = (href: string) => /^https?:\/\//.test(href);
+const otherPages = LEGAL_PAGES.filter((p) => p.slug !== page.slug);
+---
+
+<BaseLayout
+  title={`${page.title} | ${SITE_INFO.brandName} Price Guide`}
+  description={LEGAL_SEO_DESC[page.slug] ?? page.lead}
+  canonicalPath={`/${page.slug}/`}
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <span>{page.title}</span>
+      </nav>
+      <h1>{page.title}</h1>
+      <p class="page-hero__lead">{page.lead}</p>
+      <p class="legal-updated">Last updated: <time datetime="2026-12-06">{LEGAL_UPDATED}</time></p>
+    </div>
+  </section>
+
+  <section class="page-section">
+    <div class="container legal-layout">
+      <nav class="legal-toc panel" aria-label={`${page.title} contents`}>
+        <h2>On This Page</h2>
+        <ol>
+          {sections.map((s) => <li><a href={`#${s.id}`}>{s.h}</a></li>)}
+        </ol>
+      </nav>
+
+      <article class="legal-body panel">
+        {
+          sections.map((s) => (
+            <section id={s.id} class="legal-section">
+              <h2>{s.h}</h2>
+              {s.p.map((para) => <p>{para}</p>)}
+              {s.list && (
+                <ul>
+                  {s.list.map((item) => <li>{item}</li>)}
+                </ul>
+              )}
+              {s.links && (
+                <p class="legal-links">
+                  {s.links.map((l) => (
+                    <a
+                      href={l.href}
+                      {...(isExternal(l.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    >
+                      {l.label} &rarr;
+                    </a>
+                  ))}
+                </p>
+              )}
+            </section>
+          ))
+        }
+
+        <footer class="legal-more">
+          <h2>More Legal Pages</h2>
+          <p>
+            {otherPages.map((p) => <a href={`/${p.slug}/`}>{p.title}</a>)}
+          </p>
+        </footer>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal-updated {
+    margin: 10px 0 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .legal-layout {
+    display: grid;
+    gap: 24px;
+    align-items: start;
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  }
+  .legal-toc {
+    position: sticky;
+    top: 92px;
+    padding: 20px;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+  }
+  .legal-toc h2 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+  }
+  .legal-toc ol {
+    margin: 0;
+    padding-left: 20px;
+    display: grid;
+    gap: 7px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .legal-toc a {
+    color: var(--ink-secondary);
+    text-decoration: none;
+  }
+  .legal-toc a:hover {
+    color: var(--brand-peri);
+    text-decoration: underline;
+  }
+  .legal-body {
+    padding: clamp(22px, 3vw, 36px);
+    display: grid;
+    gap: 28px;
+  }
+  .legal-section {
+    scroll-margin-top: 100px;
+  }
+  .legal-section h2 {
+    margin: 0 0 10px;
+    font-size: clamp(20px, 2.4vw, 25px);
+    line-height: 1.25;
+  }
+  .legal-section p,
+  .legal-more p {
+    margin: 0 0 12px;
+    max-width: 68ch;
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--ink-secondary);
+  }
+  .legal-section ul {
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+    max-width: 68ch;
+  }
+  .legal-section li {
+    position: relative;
+    padding: 10px 14px 10px 38px;
+    border-radius: 12px;
+    background: var(--bg-surface-warm);
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--ink-secondary);
+  }
+  .legal-section li::before {
+    content: '';
+    position: absolute;
+    left: 16px;
+    top: 19px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brand-peri);
+  }
+  .legal-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+  }
+  .legal-links a,
+  .legal-more a {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--brand-peri);
+    text-decoration: underline;
+  }
+  .legal-more {
+    padding-top: 22px;
+    border-top: 2px dashed var(--border-subtle);
+  }
+  .legal-more h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
+  }
+  .legal-more p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin: 0;
+  }
+  @media (max-width: 900px) {
+    .legal-layout {
+      grid-template-columns: 1fr;
+    }
+    .legal-toc {
+      position: static;
+      max-height: none;
+    }
+  }
+</style>

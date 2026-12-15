@@ -1,0 +1,402 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GuideHero from '../components/GuideHero.astro';
+import CategoryGuide from '../components/CategoryGuide.astro';
+import RevealScript from '../components/RevealScript.astro';
+import { MENU_ITEMS, getItemById, type MenuItem } from '../data/menu';
+import { HALAL_COPY } from '../data/guide-copy/halal';
+import { HALAL_REGIONS } from '../data/guides';
+import { UK_LOCATIONS } from '../data/locations';
+import { SITE_INFO } from '../data/site';
+
+const OFFICIAL_HALAL_URL = 'https://www.nandos.co.uk/halal';
+const halalCount = HALAL_REGIONS.reduce((n, grp) => n + grp.branches.length, 0);
+
+// Link each listed branch to its location page when we have one.
+const normPc = (s: string) => s.replace(/\s+/g, '').toUpperCase();
+const slugByPostcode = new Map(UK_LOCATIONS.map((l) => [normPc(l.postcode), l.slug]));
+const branchSlug = (address: string) => {
+  const m = address.match(/\b([A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})\b/i);
+  return m ? slugByPostcode.get(normPc(m[1])) : undefined;
+};
+
+const facts = [
+  { label: 'Is every Nando’s halal?', value: 'No. Only selected UK restaurants serve halal chicken.' },
+  { label: 'What is halal?', value: 'The chicken at those selected restaurants.' },
+  { label: 'Who authorises it?', value: 'Nando’s says “leading Halal Food Authorities” and does not name one body.' },
+  { label: 'Is the chicken stunned?', value: 'Yes. Nando’s says birds are stunned before hand slaughter.' },
+  { label: 'Pork?', value: 'No pork dishes on the UK menu.' },
+  { label: 'Alcohol?', value: 'Served, including at restaurants with halal chicken.' },
+];
+
+const heroDishes = ['half-chicken', 'quarter-chicken', 'chicken-butterfly', '10-chicken-wings', 'grilled-chicken-burger']
+  .map((id) => getItemById(id))
+  .filter((i): i is MenuItem => Boolean(i));
+---
+
+<BaseLayout
+  title="Is Nando's Halal? UK Halal Branches & Facts 2026"
+  description={`Is Nando's halal? Not every UK branch is. See what Nando's says about halal chicken and stunning plus ${halalCount} halal branches with their addresses.`}
+  canonicalPath="/is-nandos-halal/"
+>
+  <RevealScript />
+
+  <GuideHero
+    crumb="Is Nando's Halal?"
+    kicker="Halal guide UK"
+    title="Is Nando's Halal?"
+    accent="UK Halal Branches 2026"
+    intro={HALAL_COPY.intro}
+    actions={[
+      { href: '#halal-regions', label: 'Find a halal branch' },
+      { href: OFFICIAL_HALAL_URL, label: 'Official halal list' },
+    ]}
+    facts={[
+      { n: '100+', label: 'UK branches on the official list' },
+      { n: String(halalCount), label: 'branches listed here' },
+      { n: '0', label: 'pork dishes in our menu data' },
+    ]}
+    ticketTitle="Chicken dishes"
+    ticketNote="Halal only at listed branches. Prices are each dish on its own at a branch outside London."
+    dishes={heroDishes}
+    watermark="HALAL"
+    tone="green"
+  />
+
+  <section class="page-section">
+    <div class="container halal-wrap">
+      <div class="answer-box">
+        <span class="answer-box__tag">Short answer</span>
+        <p>
+          <strong>Only some branches.</strong> Halal status at Nando&apos;s covers the chicken at selected restaurants, not the whole chain. Check the
+          <a href={OFFICIAL_HALAL_URL} target="_blank" rel="noopener noreferrer">official Nando&apos;s halal list</a> before you go.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="halal-h2">What Nando&apos;s Says About Halal</h2>
+        <dl class="fact-grid">
+          {
+            facts.map((f) => (
+              <div class="fact">
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <div>
+        <h2 class="halal-h2">How to Check If Your Nando&apos;s Is Halal</h2>
+        <ol class="check-steps">
+          <li>
+            <strong>Check the official list.</strong>
+            <span>Nando&apos;s keeps it up to date at <a href={OFFICIAL_HALAL_URL} target="_blank" rel="noopener noreferrer">nandos.co.uk/halal</a>.</span>
+          </li>
+          <li>
+            <strong>Look at the entrance.</strong>
+            <span>Restaurants serving halal chicken show a halal notice by the door.</span>
+          </li>
+          <li>
+            <strong>Ask staff.</strong>
+            <span>They can show you the halal certificate before you order.</span>
+          </li>
+        </ol>
+      </div>
+
+      <div>
+        <div class="branch-head">
+          <div>
+            <h2 class="halal-h2">{halalCount} Halal Nando&apos;s Branches in the UK</h2>
+            <p class="branch-head__note">
+              All {halalCount} are on Nando&apos;s official halal list, which has more than 100 UK restaurants in total.
+            </p>
+          </div>
+          <input type="search" id="halal-search" placeholder="Search city or postcode" aria-label="Search halal branches" />
+        </div>
+
+        <div class="region-grid" id="halal-regions">
+          {
+            HALAL_REGIONS.map((grp) => (
+              <div class="region panel" data-halal-region>
+                <h3>{grp.region}</h3>
+                <ul>
+                  {grp.branches.map((b) => {
+                    const slug = branchSlug(b.address);
+                    return (
+                      <li data-halal-text={`${grp.region} ${b.name} ${b.address}`.toLowerCase()}>
+                        {slug ? <a href={`/locations/${slug}/`}>{b.name}</a> : <strong>{b.name}</strong>}
+                        <span>{b.address}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+        <p class="panel halal-empty" id="halal-empty" hidden>No branch matches. Try another city or postcode.</p>
+      </div>
+
+      <p class="halal-source">
+        Source: Nando&apos;s UK halal page. {SITE_INFO.brandName} is not affiliated with Nando&apos;s; if a branch has changed, tell us at
+        <a href={`mailto:${SITE_INFO.email}`}>{SITE_INFO.email}</a>.
+      </p>
+    </div>
+  </section>
+
+  <CategoryGuide
+    copy={HALAL_COPY}
+    items={MENU_ITEMS}
+    allItems={MENU_ITEMS}
+    kicker="Halal guide"
+    faqTitle="Is Nando's Halal? FAQs"
+    actions={[
+      { href: '#halal-regions', label: 'Halal branch list' },
+      { href: '/locations/', label: 'All UK branches' },
+    ]}
+  />
+
+  <script is:inline slot="scripts">
+    (() => {
+      const input = document.getElementById('halal-search');
+      const regions = document.querySelectorAll('[data-halal-region]');
+      const emptyEl = document.getElementById('halal-empty');
+      input?.addEventListener('input', (e) => {
+        const q = (e.target.value || '').trim().toLowerCase();
+        let total = 0;
+        regions.forEach((reg) => {
+          let visible = 0;
+          reg.querySelectorAll('[data-halal-text]').forEach((el) => {
+            const match = !q || (el.getAttribute('data-halal-text') || '').includes(q);
+            el.style.display = match ? '' : 'none';
+            if (match) visible++;
+          });
+          reg.style.display = visible ? '' : 'none';
+          total += visible;
+        });
+        if (emptyEl) emptyEl.hidden = total > 0;
+      });
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .halal-wrap {
+    display: grid;
+    gap: 40px;
+    max-width: 980px;
+  }
+
+  .halal-h2 {
+    font-size: 24px;
+    margin-bottom: 14px;
+  }
+
+  .answer-box {
+    padding: 22px 24px;
+    border-radius: var(--radius-md);
+    background: var(--ok-soft);
+    border: 1px solid var(--ok-border);
+    border-left: 4px solid var(--ok);
+  }
+
+  .answer-box__tag {
+    display: inline-block;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ok);
+  }
+
+  .answer-box p {
+    font-size: 16.5px;
+    line-height: 1.6;
+    color: var(--ink-primary);
+  }
+
+  .answer-box a,
+  .check-steps a,
+  .halal-source a {
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  .fact-grid {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .fact {
+    padding: 16px 18px;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .fact dt {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+
+  .fact dd {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink-primary);
+  }
+
+  .check-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .check-steps li {
+    counter-increment: step;
+    position: relative;
+    padding: 18px 18px 18px 58px;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    display: grid;
+    gap: 4px;
+    font-size: 14.5px;
+    color: var(--ink-secondary);
+  }
+
+  .check-steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 18px;
+    top: 18px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--brand-peri);
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 14px;
+    display: grid;
+    place-items: center;
+  }
+
+  .check-steps strong {
+    color: var(--ink-primary);
+  }
+
+  .branch-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin-bottom: 16px;
+  }
+
+  .branch-head .halal-h2 {
+    margin-bottom: 4px;
+  }
+
+  .branch-head__note {
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+
+  #halal-search {
+    height: 42px;
+    padding: 0 16px;
+    border-radius: 9999px;
+    border: 1.5px solid var(--border-strong);
+    width: min(280px, 100%);
+  }
+
+  .region-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .region {
+    padding: 18px 20px;
+  }
+
+  .region h3 {
+    font-size: 17px;
+    margin-bottom: 10px;
+  }
+
+  .region ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 2px;
+  }
+
+  .region li {
+    display: grid;
+    gap: 2px;
+    padding: 9px 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .region li:first-child {
+    border-top: 0;
+  }
+
+  .region li a,
+  .region li strong {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .region li a:hover {
+    color: var(--brand-peri);
+    text-decoration: underline;
+  }
+
+  .region li span {
+    font-size: 13.5px;
+    color: var(--ink-secondary);
+  }
+
+  .halal-empty {
+    padding: 20px;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  .halal-source {
+    font-size: 13.5px;
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 820px) {
+    .fact-grid,
+    .check-steps {
+      grid-template-columns: 1fr;
+    }
+    .region-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (min-width: 521px) and (max-width: 820px) {
+    .fact-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

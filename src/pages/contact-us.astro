@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import InfoPage from '../components/InfoPage.astro';
+import { SITE_INFO } from '../data/site';
+import { CONTACT_LEAD, CONTACT_SECTIONS } from '../data/info-copy';
+---
+
+<BaseLayout
+  title={`Contact Us | ${SITE_INFO.brandName} Price Guide`}
+  description={`Email ${SITE_INFO.brandName} to report a wrong price or calorie figure. You can also send allergen fixes and branch updates or make a privacy request.`}
+  canonicalPath="/contact-us/"
+>
+  <InfoPage title="Contact Us" lead={CONTACT_LEAD} sections={CONTACT_SECTIONS} tocLabel="On This Page" />
+</BaseLayout>

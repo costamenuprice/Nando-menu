@@ -1,0 +1,2682 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ItemGuide from '../components/ItemGuide.astro';
+import { LOCATIONS_HUB_COPY as hubCopy, HUB_SEARCH, HUB_EXPLORE, HUB_POPULAR } from '../data/locations-hub-copy';
+import LocationsHubBlocks from '../components/LocationsHubBlocks.astro';
+import { linkHtml, linkText } from '../data/mdLinks';
+import {
+  WEEKDAY_ORDER,
+  formatHoursRange,
+  getTopCities,
+  type UkLocation,
+} from '../data/locations';
+import { UK_REGIONS, regionOf } from '../data/regions';
+import { LISTED_LOCATIONS } from '../data/published-locations';
+import FEATURED from '../data/featured.json';
+
+// Only branches with a researched article are listed for now (owner request 2026-12-15).
+const locations = LISTED_LOCATIONS;
+const nations = locations.reduce<Record<string, number>>((m, l) => ((m[l.nation] = (m[l.nation] ?? 0) + 1), m), {});
+const topCities = getTopCities(locations).filter((c) => c.count > 0);
+const halalCount = locations.filter((l) => l.isVerifiedHalal).length;
+const breakfastCount = locations.filter((l) => l.isBreakfastBranch).length;
+
+const mapDataPayload = locations
+  .filter((l) => l.lat !== null && l.lng !== null)
+  .map((l) => ({
+    s: l.slug,
+    b: l.branch,
+    p: l.phoneUk,
+    t: l.phone,
+    a: l.address,
+    pc: l.postcode,
+    n: l.nation,
+    h: l.isVerifiedHalal ? 1 : 0,
+    bf: l.isBreakfastBranch ? 1 : 0,
+    la: l.lat,
+    ln: l.lng,
+  }));
+
+// ---------- Pillar content, all worked out from the branch list ----------
+const toMins = (t: string) => {
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + (m || 0);
+};
+const closeMins = (t: string) => (toMins(t) < 300 ? toMins(t) + 1440 : toMins(t));
+const fmt12 = (t: string) => {
+  const [h, m] = t.split(':').map(Number);
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h >= 12 && h < 24 ? 'pm' : 'am'}`;
+};
+const slots = (l: UkLocation) => WEEKDAY_ORDER.map((d) => l.weeklyHours[d.key]).filter((s): s is NonNullable<typeof s> => Boolean(s));
+const latestClose = (l: UkLocation) => {
+  const s = slots(l);
+  if (!s.length) return null;
+  return s.reduce((best, cur) => (closeMins(cur.close) > closeMins(best.close) ? cur : best)).close;
+};
+const earliestOpen = (l: UkLocation) => {
+  const s = slots(l);
+  if (!s.length) return null;
+  return s.reduce((best, cur) => (toMins(cur.open) < toMins(best.open) ? cur : best)).open;
+};
+
+const lateBranches = locations
+  .map((l) => ({ l, close: latestClose(l) }))
+  .filter((x): x is { l: UkLocation; close: string } => Boolean(x.close) && closeMins(x.close!) >= 23 * 60)
+  .sort((a, b) => closeMins(b.close) - closeMins(a.close) || a.l.branch.localeCompare(b.l.branch));
+const lateSlugs = new Set(lateBranches.map((x) => x.l.slug));
+
+// ---------- Explore by Region ----------
+const regionBySlug = Object.fromEntries(locations.map((l) => [l.slug, regionOf(l) ?? '']));
+const regionStats = UK_REGIONS.map((r) => {
+  const inRegion = locations.filter((l) => regionBySlug[l.slug] === r.key);
+  const townCounts = new Map<string, number>();
+  inRegion.forEach((l) => {
+    const town = (l.city || '').split(',')[0].trim();
+    if (town && town.toLowerCase() !== r.label.toLowerCase()) townCounts.set(town, (townCounts.get(town) ?? 0) + 1);
+  });
+  const towns = [...townCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3).map(([t]) => t);
+  return { ...r, count: inRegion.length, halal: inRegion.filter((l) => l.isVerifiedHalal).length, towns };
+}).filter((r) => r.count > 0);
+
+// ---------- Featured Locations: picked for a fact in the data, not popularity ----------
+const DAY_NAMES: Record<string, string> = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
+const lateDays = (l: UkLocation) => {
+  const close = latestClose(l);
+  if (!close) return '';
+  const days = WEEKDAY_ORDER.filter((d) => l.weeklyHours[d.key]?.close === close).map((d) => d.key as string);
+  const span = days.length > 2 && WEEKDAY_ORDER.findIndex((d) => d.key === days[days.length - 1]) - WEEKDAY_ORDER.findIndex((d) => d.key === days[0]) === days.length - 1
+    ? `${DAY_NAMES[days[0]]} to ${DAY_NAMES[days[days.length - 1]]}`
+    : days.map((d) => DAY_NAMES[d]).join(', ');
+  return `until ${fmt12(close)} ${span}`;
+};
+const pick = (slug: string) => locations.find((l) => l.slug === slug);
+const featuredSpecs: { slug: string; tag: string; reason: (l: UkLocation) => string }[] = [
+  { slug: 'gatwick-south-terminal-airside', tag: 'Breakfast', reason: (l) => `The only branch in this guide with a breakfast menu. Opens at ${fmt12(earliestOpen(l) ?? '04:00')}, airside (boarding pass needed).` },
+  { slug: 'birmingham-broad-street', tag: 'Late & Halal', reason: (l) => `Halal listed and open ${lateDays(l)}.` },
+  { slug: 'cobham-services', tag: 'Motorway', reason: () => 'Inside Cobham Services on the M25, between junctions 9 and 10.' },
+  { slug: 'waterloo', tag: 'Station', reason: () => 'In The Sidings at Waterloo Station, handy before a train.' },
+  { slug: 'glasgow-springfield-quay', tag: 'Halal · Scotland', reason: () => 'Halal listed branch on the south bank of the Clyde.' },
+  { slug: 'cardiff-old-brewery-quarter', tag: 'Halal · Wales', reason: () => 'Halal listed branch on St Mary Street in Cardiff city centre.' },
+];
+const featured = featuredSpecs
+  .map((f) => {
+    const l = pick(f.slug);
+    return l ? { l, tag: f.tag, reason: f.reason(l) } : null;
+  })
+  .filter((x): x is { l: UkLocation; tag: string; reason: string } => Boolean(x));
+
+
+// Hub guide copy (src/data/locations-hub-copy.ts): intro in the hero, sections and FAQs below.
+const hubFaqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: hubCopy.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: linkText(f.a) },
+  })),
+};
+const hoursBySlug = Object.fromEntries(
+  locations.map((l) => [
+    l.slug,
+    {
+      wh: l.weeklyHours,
+      tn: l.temporaryNotice ? 1 : 0,
+    },
+  ])
+);
+---
+
+<BaseLayout
+  title="Nando's Locations UK | Find Nando's Near Me"
+  description={`Find a Nando's near you with opening times and directions for ${locations.length} UK branches. Search by city or postcode and see halal choices and travel notes.`}
+  canonicalPath="/locations/"
+  featured={FEATURED['locations-hub']}
+>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <script type="application/ld+json" set:html={JSON.stringify(hubFaqLd)} />
+
+  <section class="page-hero loc-hero">
+    <div class="container page-hero__split">
+      <div class="page-hero__copy">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span>/</span>
+          <span>Locations</span>
+        </nav>
+        <span class="hero-kicker">{locations.length} UK Restaurants &middot; Live Map &amp; Hours</span>
+        <h1>Find Your Nearest Nando&apos;s Restaurant in the UK</h1>
+        <p class="page-hero__lead loc-hub-intro" set:html={linkHtml(hubCopy.intro)} />
+
+        <div class="loc-hero-meta mono-num" aria-label="Branches by UK nation">
+          <span><strong>{nations.England ?? 0}</strong> England</span>
+          <span class="loc-hero-dot" aria-hidden="true">&middot;</span>
+          <span><strong>{nations.Scotland ?? 0}</strong> Scotland</span>
+          <span class="loc-hero-dot" aria-hidden="true">&middot;</span>
+          <span><strong>{nations.Wales ?? 0}</strong> Wales</span>
+          <span class="loc-hero-dot" aria-hidden="true">&middot;</span>
+          <span><strong>{nations['Northern Ireland'] ?? 0}</strong> N. Ireland</span>
+        </div>
+      </div>
+
+      <div class="page-hero__actions">
+        <button type="button" class="btn btn--amber" id="loc-near-me-btn">
+          Find Nearest (GPS)
+        </button>
+        <a href="/is-nandos-halal/" class="btn btn--outline">Is Nando&apos;s Halal?</a>
+        <a href="/" class="btn btn--outline">Full UK Menu &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section loc-page-section">
+    <div class="container loc-shell">
+      <!-- Search heading -->
+      <header class="loc-search-head">
+        <span class="loc-search-head__eyebrow">Find a branch</span>
+        <h2>{HUB_SEARCH.h}</h2>
+        {HUB_SEARCH.p.map((t) => <p>{t}</p>)}
+      </header>
+
+      <!-- Saved Favourite Branches -->
+      <section class="panel loc-saved-bar" id="loc-saved-bar" hidden>
+        <div class="loc-saved-head">
+          <div class="loc-saved-title">
+            <span class="loc-kicker">Saved Locals</span>
+            <h2>Your Pinned Branches</h2>
+          </div>
+          <button type="button" class="loc-clear-link" id="loc-saved-clear">Clear all</button>
+        </div>
+        <div class="loc-saved-rail" id="loc-saved-rail"></div>
+      </section>
+
+      <!-- Clean Search, Postcode Distance & Filter Bar -->
+      <div class="panel loc-toolbar">
+        <div class="loc-toolbar__top">
+          <div class="loc-search-box">
+            <input
+              type="search"
+              id="loc-search"
+              placeholder="Search branch, street, town, or phone (e.g. Soho, Bullring)..."
+              aria-label="Search Nando's UK locations"
+            />
+            <button type="button" class="loc-search-clear" id="loc-search-clear" aria-label="Clear search" hidden>&times;</button>
+          </div>
+
+          <form class="postcode-form" id="postcode-form">
+            <input
+              type="text"
+              id="postcode-input"
+              placeholder="UK Postcode (e.g. SW1A 1AA)"
+              aria-label="Enter UK postcode to sort nearest branches"
+              maxlength="10"
+            />
+            <button type="submit" class="postcode-go-btn">Sort Nearest</button>
+          </form>
+
+          <div class="loc-view-switch" role="group" aria-label="Switch layout view">
+            <button type="button" class="view-btn is-active" data-view="split">Split</button>
+            <button type="button" class="view-btn" data-view="map">Map</button>
+          </div>
+        </div>
+
+        <p class="loc-geo-status" id="loc-geo-status" hidden></p>
+
+        <div class="loc-filter-row" role="group" aria-label="Filter branches by UK nation and service">
+          <div class="loc-filter-group">
+            <button type="button" class="loc-tab is-active" data-nation="all" aria-pressed="true">All ({locations.length})</button>
+            <button type="button" class="loc-tab" data-nation="England" aria-pressed="false">England ({nations.England ?? 0})</button>
+            <button type="button" class="loc-tab" data-nation="Scotland" aria-pressed="false">Scotland ({nations.Scotland ?? 0})</button>
+            <button type="button" class="loc-tab" data-nation="Wales" aria-pressed="false">Wales ({nations.Wales ?? 0})</button>
+            <button type="button" class="loc-tab" data-nation="Northern Ireland" aria-pressed="false">N. Ireland ({nations['Northern Ireland'] ?? 0})</button>
+          </div>
+
+          <span class="loc-divider" aria-hidden="true"></span>
+
+          <div class="loc-filter-group">
+            <button type="button" class="loc-feature-tab" data-feature="opennow" aria-pressed="false">
+              <span class="status-dot status-dot--open" aria-hidden="true"></span>
+              Open Now
+            </button>
+            <button type="button" class="loc-feature-tab" data-feature="late" aria-pressed="false" title="Open until 11pm or later on at least one night">Open Late ({lateBranches.length})</button>
+            <button type="button" class="loc-feature-tab" data-feature="halal" aria-pressed="false" title="Branches we have checked against Nando's official halal list">Halal ({halalCount} listed)</button>
+            <button type="button" class="loc-feature-tab" data-feature="breakfast" aria-pressed="false">Breakfast ({breakfastCount})</button>
+          </div>
+
+          <label class="loc-region-select">
+            <select id="loc-region" aria-label="Filter by UK region">
+              <option value="">All regions</option>
+              {regionStats.map((r) => <option value={r.key}>{r.label} ({r.count})</option>)}
+            </select>
+          </label>
+
+          <div class="loc-meta-right">
+            <span class="loc-count mono-num" id="loc-visible-count">{locations.length} branches</span>
+            <button type="button" class="loc-reset-pill" id="loc-clear-btn" hidden>Reset filters</button>
+          </div>
+        </div>
+
+        <div class="loc-cities-row" aria-label="Popular UK cities">
+          <span class="loc-cities-label">Popular cities:</span>
+          <div class="loc-cities-scroll">
+            {
+              topCities.map((city) => (
+                <button type="button" class="loc-city-chip" data-city-jump={city.label} aria-pressed="false">
+                  {city.label} <span class="mono-num">{city.count}</span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Split Workbench: Cards/Table + Interactive Leaflet Street Map -->
+      <div class="loc-workbench" id="loc-workbench">
+        <div class="loc-list-col" id="loc-list-col">
+          <div class="panel loc-empty" id="loc-empty" hidden>
+            <h3>No UK branches match these filters</h3>
+            <p>Try clearing one of your active filters or searching a nearby town or postcode.</p>
+            <button type="button" class="btn btn--primary" id="loc-reset-btn">Reset All Filters</button>
+          </div>
+
+          <!-- Cards Grid -->
+          <div class="loc-grid" id="loc-grid">
+            {
+              locations.map((loc, idx) => {
+                const telHref = `tel:${loc.phone.replace(/\s+/g, '')}`;
+                const branchRoute = `/locations/${loc.slug}/`;
+                const searchBlob = `${loc.branch} ${loc.address} ${loc.city} ${loc.postcode} ${loc.phoneUk} ${loc.phone} ${loc.nation}`.toLowerCase();
+                return (
+                  <article
+                    class="panel loc-card"
+                    data-loc-card
+                    data-slug={loc.slug}
+                    data-branch={loc.branch}
+                    data-phoneuk={loc.phoneUk}
+                    data-postcode={loc.postcode}
+                    data-nation={loc.nation}
+                    data-halal={loc.isVerifiedHalal ? '1' : '0'}
+                    data-breakfast={loc.isBreakfastBranch ? '1' : '0'}
+                    data-late={lateSlugs.has(loc.slug) ? '1' : '0'}
+                    data-region={regionBySlug[loc.slug]}
+                    data-lat={loc.lat ?? ''}
+                    data-lng={loc.lng ?? ''}
+                    data-order={idx}
+                    data-search={searchBlob}
+                    hidden={idx >= 24}
+                  >
+                    <div class="loc-card__head">
+                      <div class="loc-card__badges">
+                        <span class="loc-nation-label">{loc.nation}</span>
+                        {loc.isVerifiedHalal && <span class="tag tag--halal">Halal</span>}
+                        {loc.isBreakfastBranch && <span class="tag tag--amber">Breakfast</span>}
+                      </div>
+                      <div class="loc-card__tools">
+                        <button
+                          type="button"
+                          class="tool-mini-btn"
+                          data-focus-map={loc.slug}
+                          title="Locate on map"
+                          aria-label={`Locate ${loc.branch} on map`}
+                        >
+                          Map
+                        </button>
+                        <button
+                          type="button"
+                          class="save-pin-btn"
+                          data-save-branch={loc.slug}
+                          aria-label={`Save ${loc.branch}`}
+                          aria-pressed="false"
+                          title="Save favourite"
+                        >
+                          Save
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="loc-card__title-row">
+                      <h2 class="loc-card__title">
+                        <a href={branchRoute}>{loc.branch}</a>
+                      </h2>
+                      <span class="loc-postcode mono-num">{loc.postcode}</span>
+                    </div>
+
+                    <div class="loc-card__meta-line">
+                      <span class="loc-live-pill mono-num" data-hours-line={loc.slug}>
+                        <span class="status-dot" data-status-dot aria-hidden="true"></span>
+                        <span data-hours-text>
+                          {loc.temporaryNotice
+                            ? 'Check official hours'
+                            : `Mon ${formatHoursRange(loc.weeklyHours.mon)}`}
+                        </span>
+                      </span>
+                      <span class="loc-dist-badge mono-num" data-dist-badge hidden></span>
+                    </div>
+
+                    <p class="loc-card__address">{loc.address}</p>
+
+                    <div class="loc-card__footer">
+                      <a href={telHref} class="loc-phone-link mono-num" aria-label={`Call Nando's ${loc.branch} on ${loc.phoneUk}`}>
+                        <span>{loc.phoneUk}</span>
+                      </a>
+
+                      <div class="loc-card__actions">
+                        <a
+                          href={`/?branch=${loc.slug}#home-branch-bar`}
+                          class="loc-home-btn"
+                          data-select-home={loc.slug}
+                          title={`Set ${loc.branch} and open full menu on Home Page`}
+                        >
+                          Menu
+                        </a>
+                        <a href={branchRoute} class="loc-open-btn">
+                          Branch Guide &rarr;
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })
+            }
+          </div>
+
+          <div class="loc-more-wrap" id="loc-more-wrap">
+            <button type="button" class="btn btn--outline" id="loc-show-more">Load More Branches</button>
+            <button type="button" class="btn btn--primary" id="loc-show-all">Show All {locations.length} Branches</button>
+          </div>
+        </div>
+
+        <!-- Sticky Live Interactive UK Leaflet Street Map -->
+        <aside class="loc-map-col" id="loc-map-col" aria-label="Interactive UK street map of Nando's locations">
+          <div class="panel map-panel">
+            <div class="map-panel__head">
+              <div>
+                <span class="loc-kicker">Interactive Street Map</span>
+                <h2>Live UK Branch Map</h2>
+              </div>
+              <div class="map-zoom-pills">
+                <button type="button" class="m-zoom-btn is-active" data-map-fly="uk">All UK</button>
+                <button type="button" class="m-zoom-btn" data-map-fly="london">London</button>
+                <button type="button" class="m-zoom-btn" data-map-fly="manchester">Manchester</button>
+                <button type="button" class="m-zoom-btn" data-map-fly="birmingham">Birmingham</button>
+                <button type="button" class="m-zoom-btn" data-map-fly="glasgow">Glasgow</button>
+              </div>
+            </div>
+
+            <div id="uk-leaflet-map" class="uk-leaflet-map">
+              <div class="map-fallback-msg" id="map-fallback-msg">Loading live UK map...</div>
+            </div>
+
+            <div class="map-panel__foot">
+              <div class="map-panel__legend">
+                <span><i class="ldot ldot--red"></i> Standard</span>
+                <span><i class="ldot ldot--teal"></i> Halal</span>
+                <span><i class="ldot ldot--gold"></i> Breakfast</span>
+              </div>
+              <span class="map-zoom-hint">Use + / &minus; or click map to zoom</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Featured Locations -->
+      <section class="lx-section" aria-labelledby="lx-featured-title">
+        <div class="lx-head">
+          <span class="eyebrow">Worth knowing</span>
+          <h2 id="lx-featured-title">Featured Locations</h2>
+          <p>Branches that stand out for a reason in the data: breakfast, late hours, halal, motorway or station.</p>
+        </div>
+        <div class="lx-feat-grid">
+          {
+            featured.map(({ l, tag, reason }) => (
+              <article class="lx-feat" data-feat-slug={l.slug}>
+                <div class="lx-feat__top">
+                  <span class="lx-feat__tag">{tag}</span>
+                  <span class="lx-feat__nation">{l.nation}</span>
+                </div>
+                <h3><a href={`/locations/${l.slug}/`}>{l.branch}</a></h3>
+                <p class="lx-feat__reason">{reason}</p>
+                <p class="lx-feat__status mono-num">
+                  <span class="status-dot" data-feat-dot aria-hidden="true"></span>
+                  <span data-feat-status>{`Mon ${formatHoursRange(l.weeklyHours.mon)}`}</span>
+                </p>
+                <div class="lx-feat__actions">
+                  <a class="lx-btn lx-btn--primary" href={`/locations/${l.slug}/`}>Branch guide</a>
+                  <a
+                    class="lx-btn"
+                    href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`Nando's ${l.address}`)}`}
+                    target="_blank"
+                    rel="noopener"
+                  >Directions</a>
+                  <button type="button" class="lx-btn" data-focus-map={l.slug}>Map</button>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- Explore by Region -->
+      <section class="lx-section" aria-labelledby="lx-region-title">
+        <div class="lx-head">
+          <span class="eyebrow">Browse the UK</span>
+          <h2 id="lx-region-title">Explore by Region</h2>
+          <p>Tap a region to filter the list and map above to its branches.</p>
+        </div>
+        <div class="lx-region-grid">
+          {
+            regionStats.map((r) => (
+              <button type="button" class="lx-region" data-region-pick={r.key} aria-pressed="false">
+                <span class="lx-region__row">
+                  <span class="lx-region__name">{r.label}</span>
+                  <span class="lx-region__count mono-num">{r.count}</span>
+                </span>
+                <span class="lx-region__towns">{r.towns.join(' · ')}</span>
+                {r.halal > 0 && <span class="lx-region__halal">{r.halal} halal listed</span>}
+              </button>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- Hub guide and FAQs -->
+      <LocationsHubBlocks explore={HUB_EXPLORE} popular={HUB_POPULAR} />
+
+      <div class="loc-hub-guide">
+        <ItemGuide copy={hubCopy} name="Nando&apos;s UK Locations" label="Guide to Nando&apos;s UK locations" showFaq={false} />
+        <ItemGuide copy={hubCopy} name="Nando&apos;s UK Locations" label="Questions about Nando&apos;s locations" faqTitle="Frequently Asked Questions" showSections={false} />
+      </div>
+    </div>
+  </section>
+
+
+
+<script
+  is:inline
+  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  crossorigin=""
+></script>
+
+<script is:inline define:vars={{ mapDataPayload, hoursBySlug }} slot="scripts">
+  (() => {
+    const INITIAL_LIMIT = 24;
+    const STEP = 48;
+    const SAVED_KEY = 'nandos_saved_branches_v1';
+
+    const DAY_SEQ = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+    const ukNowState = (() => {
+      try {
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Europe/London',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+          weekday: 'short',
+        }).formatToParts(new Date());
+        const hour = Number(parts.find((p) => p.type === 'hour')?.value || '12') % 24;
+        const min = Number(parts.find((p) => p.type === 'minute')?.value || '0');
+        const wk = String(parts.find((p) => p.type === 'weekday')?.value || 'Mon').toLowerCase().slice(0, 3);
+        const dayKey = DAY_SEQ.includes(wk) ? wk : 'mon';
+        return { dayKey, mins: hour * 60 + min };
+      } catch {
+        return { dayKey: 'mon', mins: 720 };
+      }
+    })();
+
+    function hhmmToMins(s) {
+      if (!s || !s.includes(':')) return null;
+      const [h, m] = s.split(':').map(Number);
+      return Number.isNaN(h) || Number.isNaN(m) ? null : h * 60 + m;
+    }
+
+    function fmtSlot(slot) {
+      return slot ? `${slot.open}–${slot.close}` : 'Check Official Page';
+    }
+
+    function getLiveBranchInfo(slug) {
+      const rec = hoursBySlug?.[slug];
+      const slot = rec?.wh?.[ukNowState.dayKey] || null;
+      if (!slot) {
+        return {
+          isOpen: false,
+          state: 'check',
+          badge: rec?.tn ? 'Notice · Check official hours' : 'Check official hours',
+          tableLabel: 'Check hours',
+          today: 'Check Official Page',
+          fri: fmtSlot(rec?.wh?.fri),
+          sun: fmtSlot(rec?.wh?.sun),
+        };
+      }
+      const o = hhmmToMins(slot.open);
+      const c = hhmmToMins(slot.close);
+      const isOpen = o !== null && c !== null && ukNowState.mins >= o && ukNowState.mins < c;
+      const isClosingSoon = isOpen && c !== null && c - ukNowState.mins <= 45;
+      const isOpeningSoon = !isOpen && o !== null && ukNowState.mins < o;
+
+      const state = isOpen ? (isClosingSoon ? 'soon' : 'open') : isOpeningSoon ? 'soon' : 'closed';
+      const badge = isOpen
+        ? isClosingSoon
+          ? `Closing soon · ${slot.close}`
+          : `Open until ${slot.close}`
+        : isOpeningSoon
+          ? `Opens ${slot.open} · Closes ${slot.close}`
+          : `Closed · Today ${slot.open}–${slot.close}`;
+      const tableLabel = isOpen ? `Open · ${slot.close}` : isOpeningSoon ? `Opens ${slot.open}` : 'Closed';
+
+      return {
+        isOpen,
+        state,
+        badge,
+        tableLabel,
+        today: `${slot.open}–${slot.close}`,
+        fri: fmtSlot(rec?.wh?.fri),
+        sun: fmtSlot(rec?.wh?.sun),
+      };
+    }
+
+    const workbench = document.getElementById('loc-workbench');
+    const listCol = document.getElementById('loc-list-col');
+    const mapCol = document.getElementById('loc-map-col');
+    const grid = document.getElementById('loc-grid');
+    const tableWrap = document.getElementById('loc-table-wrap');
+    const tableBody = document.getElementById('loc-table-body');
+    const searchInput = document.getElementById('loc-search');
+    const searchClearBtn = document.getElementById('loc-search-clear');
+    const postcodeForm = document.getElementById('postcode-form');
+    const postcodeInput = document.getElementById('postcode-input');
+    const nationTabs = document.querySelectorAll('[data-nation].loc-tab');
+    const featureTabs = document.querySelectorAll('[data-feature].loc-feature-tab');
+    const viewBtns = document.querySelectorAll('[data-view]');
+    const cityChips = document.querySelectorAll('[data-city-jump]');
+    const mapFlyBtns = document.querySelectorAll('[data-map-fly]');
+    const clearBtn = document.getElementById('loc-clear-btn');
+    const resetBtn = document.getElementById('loc-reset-btn');
+    const countEl = document.getElementById('loc-visible-count');
+    const emptyEl = document.getElementById('loc-empty');
+    const moreWrap = document.getElementById('loc-more-wrap');
+    const showMoreBtn = document.getElementById('loc-show-more');
+    const showAllBtn = document.getElementById('loc-show-all');
+    const nearBtn = document.getElementById('loc-near-me-btn');
+    const geoStatus = document.getElementById('loc-geo-status');
+    const savedBar = document.getElementById('loc-saved-bar');
+    const savedRail = document.getElementById('loc-saved-rail');
+    const savedClear = document.getElementById('loc-saved-clear');
+
+    const cards = Array.from(document.querySelectorAll('[data-loc-card]'));
+    const rows = Array.from(document.querySelectorAll('[data-loc-row]'));
+
+    let query = '';
+    let activeNation = 'all';
+    let activeRegion = '';
+    const activeFeatures = new Set();
+    let activeView = 'split';
+    let visibleLimit = INITIAL_LIMIT;
+    let sortedByGeo = false;
+
+    const UK_HUBS = {
+      LONDON: [51.5074, -0.1278],
+      W1: [51.515, -0.149],
+      SW1: [51.4975, -0.1357],
+      E1: [51.5155, -0.065],
+      E15: [51.5416, 0.002],
+      MANCHESTER: [53.4808, -2.2426],
+      M1: [53.477, -2.237],
+      M4: [53.483, -2.238],
+      BIRMINGHAM: [52.4862, -1.8904],
+      B5: [52.477, -1.894],
+      GLASGOW: [55.8642, -4.2518],
+      G1: [55.859, -4.251],
+      EDINBURGH: [55.9533, -3.1883],
+      LEEDS: [53.8008, -1.5491],
+      LIVERPOOL: [53.4084, -2.9916],
+      CARDIFF: [51.4816, -3.1791],
+      BELFAST: [54.5973, -5.9301],
+      BRISTOL: [51.4545, -2.5879],
+      NEWCASTLE: [54.9783, -1.6178],
+      SHEFFIELD: [53.3811, -1.4701],
+      LEICESTER: [52.6369, -1.1398],
+      NOTTINGHAM: [52.9548, -1.1581],
+    };
+
+    function haversineMiles(lat1, lng1, lat2, lng2) {
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const R = 3958.7613;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    // ===== 1. Interactive Leaflet UK Street Map =====
+    let map = null;
+    let markerLayer = null;
+    let originMarker = null;
+    const markerBySlug = new Map();
+
+    const FLY_VIEWS = {
+      uk: { center: [54.0, -2.4], zoom: 6 },
+      london: { center: [51.512, -0.125], zoom: 12 },
+      manchester: { center: [53.479, -2.244], zoom: 12 },
+      birmingham: { center: [52.482, -1.894], zoom: 12 },
+      glasgow: { center: [55.861, -4.252], zoom: 12 },
+    };
+
+    function initMap() {
+      const mapEl = document.getElementById('uk-leaflet-map');
+      const fallbackMsg = document.getElementById('map-fallback-msg');
+      if (!mapEl || typeof window.L === 'undefined') {
+        if (fallbackMsg) fallbackMsg.textContent = 'Live map tiles require an internet connection. All 495 branches remain searchable on the left.';
+        return;
+      }
+
+      if (fallbackMsg) fallbackMsg.remove();
+      map = window.L.map('uk-leaflet-map', {
+        center: [53.8, -2.2],
+        zoom: 6,
+        scrollWheelZoom: false,
+      });
+
+      map.on('click', () => {
+        if (map && !map.scrollWheelZoom.enabled()) {
+          map.scrollWheelZoom.enable();
+        }
+      });
+
+      window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
+        maxZoom: 19,
+      }).addTo(map);
+
+      markerLayer = window.L.layerGroup().addTo(map);
+
+      mapDataPayload.forEach((pt) => {
+        const fillColor = pt.bf ? '#F4A300' : pt.h ? '#0C625B' : '#C8102E';
+        const marker = window.L.circleMarker([pt.la, pt.ln], {
+          radius: pt.h || pt.bf ? 7 : 6,
+          fillColor,
+          color: '#FFFFFF',
+          weight: 1.75,
+          opacity: 1,
+          fillOpacity: 0.92,
+        });
+
+        const badgeHtml = pt.h
+          ? '<span class="pop-badge pop-badge--halal">Halal</span>'
+          : pt.bf
+            ? '<span class="pop-badge pop-badge--bfast">Breakfast</span>'
+            : '';
+
+        const liveInfo = getLiveBranchInfo(pt.s);
+        const popupHtml = `
+          <div class="uk-map-pop">
+            <div class="pop-head">
+              <strong>${pt.b}</strong>
+              ${badgeHtml}
+            </div>
+            <p>${pt.a}</p>
+            <p class="pop-status">${liveInfo.badge}</p>
+            <div class="pop-actions">
+              <a href="tel:${pt.t.replace(/\s+/g, '')}" class="pop-tel">${pt.p}</a>
+              <a href="/locations/${pt.s}/" class="pop-go">Branch Guide &rarr;</a>
+            </div>
+          </div>
+        `;
+        marker.bindPopup(popupHtml, { maxWidth: 270 });
+        markerBySlug.set(pt.s, { marker, data: pt });
+      });
+
+      syncMapMarkers(false);
+    }
+
+    function syncMapMarkers(shouldFit = true) {
+      if (!map || !markerLayer) return;
+      markerLayer.clearLayers();
+      const bounds = [];
+
+      cards.forEach((card) => {
+        if (!matchesFilter(card)) return;
+        const slug = card.getAttribute('data-slug');
+        const entry = markerBySlug.get(slug);
+        if (entry) {
+          entry.marker.addTo(markerLayer);
+          bounds.push([entry.data.la, entry.data.ln]);
+        }
+      });
+
+      if (shouldFit && bounds.length > 0) {
+        if (bounds.length === 1) {
+          map.flyTo(bounds[0], 14, { duration: 0.6 });
+        } else {
+          map.fitBounds(bounds, { padding: [36, 36], maxZoom: 13 });
+        }
+      }
+    }
+
+    function focusBranchOnMap(slug) {
+      const entry = markerBySlug.get(slug);
+      if (!entry || !map) return;
+      if (activeView === 'table') {
+        setView('split');
+      }
+      setTimeout(() => {
+        map.invalidateSize();
+        map.flyTo([entry.data.la, entry.data.ln], 15, { duration: 0.7 });
+        entry.marker.openPopup();
+        mapCol?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 80);
+    }
+
+    mapFlyBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-map-fly');
+        const target = FLY_VIEWS[key];
+        mapFlyBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        if (target && map) {
+          map.flyTo(target.center, target.zoom, { duration: 0.7 });
+        }
+      });
+    });
+
+    // ===== 2. Saved Favourite Branches =====
+    function getSavedSlugs() {
+      try {
+        const list = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function setSavedSlugs(list) {
+      try {
+        localStorage.setItem(SAVED_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    function renderSaved() {
+      const slugs = getSavedSlugs();
+      document.querySelectorAll('[data-save-branch]').forEach((btn) => {
+        const s = btn.getAttribute('data-save-branch') || '';
+        const saved = slugs.includes(s);
+        btn.classList.toggle('is-saved', saved);
+        btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+        btn.textContent = saved ? 'Saved' : 'Save';
+      });
+
+      if (!savedBar || !savedRail) return;
+      if (slugs.length === 0) {
+        savedBar.hidden = true;
+        return;
+      }
+
+      savedBar.hidden = false;
+      savedRail.innerHTML = '';
+      slugs.forEach((slug) => {
+        const card = cards.find((c) => c.getAttribute('data-slug') === slug);
+        if (!card) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'saved-chip';
+
+        const link = document.createElement('a');
+        link.className = 'saved-chip__link';
+        link.href = `/locations/${slug}/`;
+        const b = document.createElement('strong');
+        b.textContent = card.getAttribute('data-branch') || slug;
+        const p = document.createElement('span');
+        p.className = 'mono-num';
+        p.textContent = `${card.getAttribute('data-postcode') || ''} · ${card.getAttribute('data-phoneuk') || ''}`;
+        link.append(b, p);
+
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'saved-chip__remove';
+        rm.setAttribute('aria-label', `Remove ${card.getAttribute('data-branch') || slug} from saved`);
+        rm.textContent = '×';
+        rm.addEventListener('click', () => {
+          setSavedSlugs(getSavedSlugs().filter((x) => x !== slug));
+          renderSaved();
+        });
+
+        wrap.append(link, rm);
+        savedRail.appendChild(wrap);
+      });
+    }
+
+    // Global delegated clicks
+    document.addEventListener('click', (e) => {
+      const homeSelectLink = e.target.closest('[data-select-home]');
+      if (homeSelectLink) {
+        const s = homeSelectLink.getAttribute('data-select-home');
+        if (s) {
+          try {
+            localStorage.setItem('nandos_active_branch_v1', s);
+          } catch {}
+        }
+        return;
+      }
+
+      const saveBtn = e.target.closest('[data-save-branch]');
+      if (saveBtn) {
+        const slug = saveBtn.getAttribute('data-save-branch');
+        if (!slug) return;
+        const prev = getSavedSlugs();
+        const next = prev.includes(slug) ? prev.filter((x) => x !== slug) : [slug, ...prev].slice(0, 8);
+        setSavedSlugs(next);
+        renderSaved();
+        return;
+      }
+
+      const mapBtn = e.target.closest('[data-focus-map]');
+      if (mapBtn) {
+        const slug = mapBtn.getAttribute('data-focus-map');
+        if (slug) focusBranchOnMap(slug);
+        return;
+      }
+    });
+
+    savedClear?.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(SAVED_KEY);
+      } catch {}
+      renderSaved();
+    });
+
+    // ===== 4. Distance Sorting (GPS or Any UK Postcode) =====
+    function applyDistanceToList(items, badgeSelector, latitude, longitude) {
+      items.forEach((el) => {
+        const cLat = Number(el.getAttribute('data-lat'));
+        const cLng = Number(el.getAttribute('data-lng'));
+        const badge = el.querySelector(badgeSelector);
+        if (!Number.isNaN(cLat) && !Number.isNaN(cLng) && cLat !== 0) {
+          const mi = haversineMiles(latitude, longitude, cLat, cLng);
+          el.setAttribute('data-dist', String(mi));
+          if (badge) {
+            badge.textContent = `${mi < 10 ? mi.toFixed(1) : Math.round(mi)} mi away`;
+            badge.hidden = false;
+          }
+        } else {
+          el.setAttribute('data-dist', '99999');
+        }
+      });
+      items.sort((a, b) => Number(a.getAttribute('data-dist') || 99999) - Number(b.getAttribute('data-dist') || 99999));
+    }
+
+    function sortByCoordinates(latitude, longitude, labelText) {
+      applyDistanceToList(cards, '[data-dist-badge]', latitude, longitude);
+      if (grid) cards.forEach((c) => grid.appendChild(c));
+
+      applyDistanceToList(rows, '[data-row-dist-badge]', latitude, longitude);
+      if (tableBody) rows.forEach((r) => tableBody.appendChild(r));
+
+      sortedByGeo = true;
+      visibleLimit = Math.min(24, cards.length);
+      updateLocations(false);
+
+      if (map && typeof window.L !== 'undefined') {
+        if (originMarker) originMarker.remove();
+        originMarker = window.L.circle([latitude, longitude], {
+          radius: 800,
+          color: '#2563EB',
+          fillColor: '#3B82F6',
+          fillOpacity: 0.2,
+          weight: 2,
+        }).addTo(map);
+        map.flyTo([latitude, longitude], 12, { duration: 0.8 });
+      }
+
+      if (geoStatus) {
+        geoStatus.hidden = false;
+        geoStatus.textContent = labelText;
+      }
+    }
+
+    postcodeForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const raw = (postcodeInput?.value || '').trim();
+      if (!raw) return;
+      const upper = raw.toUpperCase().replace(/\s+/g, '');
+
+      if (geoStatus) {
+        geoStatus.hidden = false;
+        geoStatus.textContent = `Looking up "${raw.toUpperCase()}"...`;
+      }
+
+      if (UK_HUBS[upper]) {
+        const [lat, lng] = UK_HUBS[upper];
+        sortByCoordinates(lat, lng, `Sorted nearest branches to ${raw.toUpperCase()}.`);
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(raw)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.result?.latitude && data?.result?.longitude) {
+            sortByCoordinates(
+              data.result.latitude,
+              data.result.longitude,
+              `Sorted closest branches to ${data.result.postcode}${data.result.admin_district ? ` (${data.result.admin_district})` : ''}.`
+            );
+            return;
+          }
+        }
+      } catch {}
+
+      const branchMatch = cards.find((c) => (c.getAttribute('data-postcode') || '').replace(/\s+/g, '').toUpperCase().startsWith(upper));
+      if (branchMatch) {
+        const lat = Number(branchMatch.getAttribute('data-lat'));
+        const lng = Number(branchMatch.getAttribute('data-lng'));
+        if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
+          sortByCoordinates(lat, lng, `Sorted branches nearest to postcode area ${raw.toUpperCase()}.`);
+          return;
+        }
+      }
+
+      if (geoStatus) {
+        geoStatus.hidden = false;
+        geoStatus.textContent = `Could not resolve "${raw}". Try a full UK postcode (e.g. SW1A 1AA, M4 3AQ) or use the text search.`;
+      }
+    });
+
+    nearBtn?.addEventListener('click', () => {
+      if (!('geolocation' in navigator)) {
+        if (geoStatus) {
+          geoStatus.hidden = false;
+          geoStatus.textContent = 'Geolocation unavailable. Enter any UK postcode above (e.g. SW1A 1AA) to sort by distance.';
+        }
+        return;
+      }
+      if (geoStatus) {
+        geoStatus.hidden = false;
+        geoStatus.textContent = 'Detecting your current location...';
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          sortByCoordinates(pos.coords.latitude, pos.coords.longitude, 'Sorted closest branches first using your current GPS location.');
+        },
+        () => {
+          if (geoStatus) {
+            geoStatus.hidden = false;
+            geoStatus.textContent = 'Location permission denied. Enter any UK postcode (e.g. W1U 6RS, M4 3AQ) in the postcode box instead.';
+          }
+        },
+        { enableHighAccuracy: false, timeout: 8000 }
+      );
+    });
+
+    // Populate live UK hours on cards and table rows
+    cards.forEach((card) => {
+      const slug = card.getAttribute('data-slug') || '';
+      const info = getLiveBranchInfo(slug);
+      card.setAttribute('data-opennow', info.isOpen ? '1' : '0');
+      const hoursTextEl = card.querySelector('[data-hours-text]');
+      const dotEl = card.querySelector('[data-status-dot]');
+      if (hoursTextEl) hoursTextEl.textContent = info.badge;
+      if (dotEl) {
+        dotEl.className = `status-dot status-dot--${info.state}`;
+      }
+    });
+    rows.forEach((row) => {
+      const slug = row.getAttribute('data-slug') || '';
+      const info = getLiveBranchInfo(slug);
+      row.setAttribute('data-opennow', info.isOpen ? '1' : '0');
+      const statusCell = row.querySelector('[data-row-status]');
+      if (statusCell) {
+        statusCell.innerHTML = `<span class="row-status-wrap"><span class="status-dot status-dot--${info.state}" aria-hidden="true"></span>${info.tableLabel}</span>`;
+      }
+    });
+
+    // ===== 5. Filter, View Modes & Updates =====
+    function matchesFilter(el) {
+      const cardNation = el.getAttribute('data-nation') || '';
+      const text = el.getAttribute('data-search') || '';
+      const isHalal = el.getAttribute('data-halal') === '1';
+      const isBreakfast = el.getAttribute('data-breakfast') === '1';
+      const isOpenNow = el.getAttribute('data-opennow') === '1';
+      const isLate = el.getAttribute('data-late') === '1';
+
+      const matchNation = activeNation === 'all' || cardNation === activeNation;
+      const matchQuery = !query || text.includes(query);
+      const matchHalal = !activeFeatures.has('halal') || isHalal;
+      const matchBreakfast = !activeFeatures.has('breakfast') || isBreakfast;
+      const matchOpenNow = !activeFeatures.has('opennow') || isOpenNow;
+      const matchLate = !activeFeatures.has('late') || isLate;
+      const matchRegion = !activeRegion || el.getAttribute('data-region') === activeRegion;
+
+      return matchNation && matchQuery && matchHalal && matchBreakfast && matchOpenNow && matchLate && matchRegion;
+    }
+
+    function setView(mode) {
+      activeView = mode;
+      viewBtns.forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-view') === mode));
+      if (workbench) {
+        workbench.classList.toggle('is-table-mode', mode === 'table');
+        workbench.classList.toggle('is-map-mode', mode === 'map');
+      }
+      if (listCol) listCol.hidden = mode === 'map';
+      if (mapCol) mapCol.hidden = mode === 'table';
+      if (grid) grid.hidden = mode !== 'split';
+      if (tableWrap) tableWrap.hidden = mode !== 'table';
+      if (moreWrap) updateLocations(false);
+      if (mode !== 'table' && map) {
+        setTimeout(() => map.invalidateSize(), 60);
+      }
+    }
+
+    function syncCityChips() {
+      cityChips.forEach((chip) => {
+        const city = (chip.getAttribute('data-city-jump') || '').toLowerCase();
+        const isCurrent = Boolean(query) && query === city;
+        chip.classList.toggle('is-active', isCurrent);
+        chip.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+      });
+    }
+
+    function updateLocations(shouldFitMap = true) {
+      const isFiltered = Boolean(query) || activeNation !== 'all' || activeFeatures.size > 0 || Boolean(activeRegion);
+      const hasActiveState = isFiltered || sortedByGeo;
+      let matchedCards = 0;
+
+      cards.forEach((card) => {
+        if (!matchesFilter(card)) {
+          card.hidden = true;
+          return;
+        }
+        matchedCards++;
+        card.hidden = !isFiltered && matchedCards > visibleLimit;
+      });
+
+      let matchedRows = 0;
+      rows.forEach((row) => {
+        if (!matchesFilter(row)) {
+          row.hidden = true;
+          return;
+        }
+        matchedRows++;
+        row.hidden = !isFiltered && matchedRows > visibleLimit;
+      });
+
+      if (searchClearBtn) searchClearBtn.hidden = !query;
+      if (clearBtn) clearBtn.hidden = !hasActiveState;
+      syncCityChips();
+
+      if (countEl) {
+        const shownCount = isFiltered ? matchedCards : Math.min(matchedCards, visibleLimit);
+        countEl.textContent = isFiltered
+          ? `${matchedCards} ${matchedCards === 1 ? 'branch' : 'branches'} found`
+          : `Showing ${shownCount} of ${matchedCards}`;
+      }
+
+      if (emptyEl) emptyEl.hidden = matchedCards > 0;
+      if (moreWrap) {
+        const hasHiddenMore = !isFiltered && matchedCards > visibleLimit && activeView !== 'map';
+        moreWrap.hidden = !hasHiddenMore;
+        if (showMoreBtn && hasHiddenMore) {
+          const remaining = matchedCards - visibleLimit;
+          showMoreBtn.textContent = `Load ${Math.min(STEP, remaining)} More (${remaining} left)`;
+        }
+      }
+
+      syncMapMarkers(shouldFitMap && isFiltered);
+    }
+
+    searchInput?.addEventListener('input', (e) => {
+      query = (e.target.value || '').trim().toLowerCase();
+      updateLocations(true);
+    });
+
+    searchClearBtn?.addEventListener('click', () => {
+      query = '';
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.focus();
+      }
+      updateLocations(false);
+    });
+
+    viewBtns.forEach((btn) => {
+      btn.addEventListener('click', () => setView(btn.getAttribute('data-view') || 'split'));
+    });
+
+    nationTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        nationTabs.forEach((t) => {
+          t.classList.remove('is-active');
+          t.setAttribute('aria-pressed', 'false');
+        });
+        tab.classList.add('is-active');
+        tab.setAttribute('aria-pressed', 'true');
+        activeNation = tab.getAttribute('data-nation') || 'all';
+        if (activeRegion) {
+          activeRegion = '';
+          if (regionSelect) regionSelect.value = '';
+          regionTiles.forEach((t) => {
+            t.classList.remove('is-active');
+            t.setAttribute('aria-pressed', 'false');
+          });
+        }
+        updateLocations(true);
+      });
+    });
+
+    featureTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const feat = tab.getAttribute('data-feature') || '';
+        if (!feat) return;
+        if (activeFeatures.has(feat)) {
+          activeFeatures.delete(feat);
+          tab.classList.remove('is-active');
+          tab.setAttribute('aria-pressed', 'false');
+        } else {
+          activeFeatures.add(feat);
+          tab.classList.add('is-active');
+          tab.setAttribute('aria-pressed', 'true');
+        }
+        updateLocations(true);
+      });
+    });
+
+    cityChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const city = chip.getAttribute('data-city-jump') || '';
+        const lower = city.toLowerCase();
+        if (query === lower) {
+          query = '';
+          if (searchInput) searchInput.value = '';
+          updateLocations(false);
+        } else {
+          query = lower;
+          if (searchInput) searchInput.value = city;
+          updateLocations(true);
+        }
+      });
+    });
+
+    // ----- Region filter (toolbar select + Explore by Region tiles) -----
+    const regionSelect = document.getElementById('loc-region');
+    const regionTiles = document.querySelectorAll('[data-region-pick]');
+    const toolbarEl = document.querySelector('.loc-toolbar');
+
+    function setRegion(key, fromTile) {
+      activeRegion = key || '';
+      if (regionSelect) regionSelect.value = activeRegion;
+      regionTiles.forEach((t) => {
+        const on = t.getAttribute('data-region-pick') === activeRegion;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (activeRegion && activeNation !== 'all') {
+        // A region already implies its nation; drop a conflicting nation tab.
+        activeNation = 'all';
+        nationTabs.forEach((t) => {
+          const isAll = t.getAttribute('data-nation') === 'all';
+          t.classList.toggle('is-active', isAll);
+          t.setAttribute('aria-pressed', isAll ? 'true' : 'false');
+        });
+      }
+      updateLocations(true);
+      if (fromTile && toolbarEl) {
+        // Wait for the shorter filtered list to lay out, then jump to the finder.
+        requestAnimationFrame(() => {
+          const top = toolbarEl.getBoundingClientRect().top + window.scrollY - 84;
+          window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+        });
+      }
+    }
+
+    regionSelect?.addEventListener('change', () => setRegion(regionSelect.value, false));
+    regionTiles.forEach((tile) => {
+      tile.addEventListener('click', () => {
+        const key = tile.getAttribute('data-region-pick') || '';
+        setRegion(activeRegion === key ? '' : key, activeRegion !== key);
+      });
+    });
+
+    // ----- Featured Locations: live open/closed line -----
+    document.querySelectorAll('[data-feat-slug]').forEach((card) => {
+      const info = getLiveBranchInfo(card.getAttribute('data-feat-slug'));
+      const txt = card.querySelector('[data-feat-status]');
+      const dot = card.querySelector('[data-feat-dot]');
+      if (txt) txt.textContent = info.badge;
+      if (dot) dot.classList.add(`status-dot--${info.state}`);
+    });
+
+    function resetAll() {
+      query = '';
+      activeNation = 'all';
+      activeRegion = '';
+      if (regionSelect) regionSelect.value = '';
+      regionTiles.forEach((t) => {
+        t.classList.remove('is-active');
+        t.setAttribute('aria-pressed', 'false');
+      });
+      activeFeatures.clear();
+      visibleLimit = INITIAL_LIMIT;
+      if (searchInput) searchInput.value = '';
+      if (postcodeInput) postcodeInput.value = '';
+      nationTabs.forEach((t) => {
+        const isAll = t.getAttribute('data-nation') === 'all';
+        t.classList.toggle('is-active', isAll);
+        t.setAttribute('aria-pressed', isAll ? 'true' : 'false');
+      });
+      featureTabs.forEach((t) => {
+        t.classList.remove('is-active');
+        t.setAttribute('aria-pressed', 'false');
+      });
+      if (sortedByGeo) {
+        cards.sort((a, b) => Number(a.getAttribute('data-order') || 0) - Number(b.getAttribute('data-order') || 0));
+        if (grid) cards.forEach((c) => grid.appendChild(c));
+        cards.forEach((c) => {
+          const badge = c.querySelector('[data-dist-badge]');
+          if (badge) badge.hidden = true;
+        });
+
+        rows.sort((a, b) => Number(a.getAttribute('data-order') || 0) - Number(b.getAttribute('data-order') || 0));
+        if (tableBody) rows.forEach((r) => tableBody.appendChild(r));
+        rows.forEach((r) => {
+          const badge = r.querySelector('[data-row-dist-badge]');
+          if (badge) badge.hidden = true;
+        });
+
+        sortedByGeo = false;
+      }
+      if (originMarker) {
+        originMarker.remove();
+        originMarker = null;
+      }
+      if (geoStatus) geoStatus.hidden = true;
+      updateLocations(false);
+      if (map) {
+        mapFlyBtns.forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-map-fly') === 'uk'));
+        map.flyTo([53.8, -2.2], 6, { duration: 0.6 });
+      }
+    }
+
+    clearBtn?.addEventListener('click', resetAll);
+    resetBtn?.addEventListener('click', resetAll);
+
+    showMoreBtn?.addEventListener('click', () => {
+      visibleLimit += STEP;
+      updateLocations(false);
+    });
+
+    showAllBtn?.addEventListener('click', () => {
+      visibleLimit = cards.length;
+      updateLocations(false);
+    });
+
+    renderSaved();
+    initMap();
+    updateLocations(false);
+  })();
+</script>
+</BaseLayout>
+
+<style>
+  .loc-search-head {
+    max-width: 780px;
+    margin: 0 0 20px;
+  }
+  .loc-search-head__eyebrow {
+    display: inline-block;
+    padding: 4px 12px;
+    margin-bottom: 10px;
+    border-radius: var(--radius-pill, 999px);
+    background: var(--brand-peri-soft);
+    color: var(--brand-peri-dark);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .loc-search-head h2 {
+    margin: 0 0 10px;
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: var(--ink-primary);
+  }
+  .loc-search-head p {
+    margin: 0 0 6px;
+    font-size: 16.5px;
+    line-height: 1.75;
+    color: var(--ink-secondary);
+  }
+  .loc-hub-guide {
+    display: grid;
+    gap: 22px;
+    margin-top: clamp(28px, 4vw, 48px);
+  }
+  .loc-hub-intro :global(a) {
+    color: var(--accent-amber);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  .loc-shell,
+  .loc-toolbar,
+  .loc-card,
+  .map-panel {
+    --ui-ink: #111318;
+    --ui-secondary: #4A505C;
+    --ui-muted: #5C6370;
+    --ui-soft: #F1F3F6;
+    --ui-on-dark-soft: rgba(255, 255, 255, 0.78);
+  }
+
+  .loc-hero {
+    padding-block: clamp(24px, 3.4vw, 40px);
+  }
+
+  .loc-hero-meta {
+    margin-top: 16px;
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 7px 16px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .loc-hero-meta strong {
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+
+  .loc-hero-dot {
+    opacity: 0.45;
+  }
+
+  .loc-page-section {
+    padding-block: clamp(22px, 3vw, 38px);
+  }
+
+  .loc-shell {
+    display: grid;
+    gap: 18px;
+  }
+
+  /* Saved Favourites Bar */
+  .loc-saved-bar {
+    padding: 14px 18px;
+    display: grid;
+    gap: 10px;
+    border-left: 4px solid var(--accent-amber);
+  }
+
+  .loc-saved-bar[hidden] {
+    display: none;
+  }
+
+  .loc-saved-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .loc-saved-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+  }
+
+  .loc-kicker {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--ui-muted);
+  }
+
+  .loc-saved-head h2 {
+    font-size: 17px;
+    color: var(--ui-ink);
+  }
+
+  .loc-clear-link {
+    border: 0;
+    background: transparent;
+    color: var(--ui-muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .loc-clear-link:hover {
+    color: var(--ui-ink);
+  }
+
+  .loc-saved-rail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  :global(.saved-chip) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px 6px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--ui-soft);
+    border: 1px solid var(--border-subtle);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  :global(.saved-chip:hover) {
+    border-color: var(--border-strong);
+    background: #FFFFFF;
+  }
+
+  :global(.saved-chip__link) {
+    display: inline-flex;
+    flex-direction: column;
+  }
+
+  :global(.saved-chip__link strong) {
+    font-size: 13px;
+    line-height: 1.25;
+    color: var(--ui-ink);
+  }
+
+  :global(.saved-chip__link span) {
+    font-size: 12px;
+    color: var(--ui-muted);
+    font-weight: 600;
+  }
+
+  :global(.saved-chip__remove) {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(17, 19, 24, 0.08);
+    color: var(--ui-secondary);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  :global(.saved-chip__remove:hover) {
+    background: var(--brand-peri);
+    color: #FFFFFF;
+  }
+
+  /* Clean Toolbar */
+  .loc-toolbar {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .loc-toolbar__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .loc-search-box {
+    position: relative;
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+
+  .loc-search-box input {
+    width: 100%;
+    height: 42px;
+    padding: 0 36px 0 14px;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--border-strong);
+    background: var(--bg-canvas);
+    color: var(--ui-ink);
+    font-size: 14px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .loc-search-box input:focus {
+    background: #FFFFFF;
+    border-color: var(--ui-ink);
+    outline: none;
+  }
+
+  .loc-search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--border-subtle);
+    color: var(--ui-ink);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .loc-search-clear[hidden] {
+    display: none;
+  }
+
+  .loc-search-box input::placeholder,
+  .postcode-form input::placeholder {
+    color: var(--ui-muted);
+  }
+
+  .postcode-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-canvas);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    padding: 3px 4px 3px 14px;
+    height: 42px;
+  }
+
+  .postcode-form input {
+    width: 175px;
+    border: 0;
+    background: transparent;
+    color: var(--ui-ink);
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+  }
+
+  .postcode-go-btn {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    border: 0;
+    background: var(--bg-charcoal);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease;
+  }
+
+  .postcode-go-btn:hover {
+    background: var(--brand-peri);
+  }
+
+  .loc-view-switch {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: var(--radius-pill);
+    background: var(--ui-soft);
+    border: 1px solid var(--border-subtle);
+    margin-left: auto;
+  }
+
+  .view-btn {
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    border: 0;
+    background: transparent;
+    color: var(--ui-secondary);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .view-btn.is-active {
+    background: var(--bg-charcoal);
+    color: #FFFFFF;
+  }
+
+  .loc-geo-status {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ui-ink);
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-amber-soft);
+    border: 1px solid rgba(244, 163, 0, 0.35);
+  }
+
+  .loc-geo-status[hidden] {
+    display: none;
+  }
+
+  .loc-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .loc-filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .loc-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--border-strong);
+  }
+
+  .loc-tab,
+  .loc-feature-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--ui-ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .loc-tab:hover,
+  .loc-feature-tab:hover {
+    border-color: var(--ui-ink);
+  }
+
+  .loc-tab.is-active {
+    background: var(--brand-peri);
+    border-color: var(--brand-peri);
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+
+  .loc-feature-tab.is-active {
+    background: var(--bg-charcoal);
+    border-color: var(--bg-charcoal);
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+
+  .loc-meta-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+  }
+
+  .loc-region-select select {
+    appearance: none;
+    padding: 6px 30px 6px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23555' stroke-width='1.6'/%3E%3C/svg%3E")
+      no-repeat right 12px center;
+    color: var(--ink-primary);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .loc-region-select select:hover,
+  .loc-region-select select:focus-visible {
+    border-color: var(--ink-primary);
+  }
+
+  /* ---------- Featured Locations & Explore by Region ---------- */
+  .lx-section {
+    display: grid;
+    gap: 16px;
+  }
+
+  .lx-head h2 {
+    margin: 6px 0 4px;
+    font-size: clamp(22px, 2.4vw, 28px);
+  }
+
+  .lx-head p {
+    margin: 0;
+    color: var(--ink-secondary);
+    font-size: 14.5px;
+  }
+
+  .lx-feat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .lx-feat {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-top: 3px solid var(--brand-peri);
+  }
+
+  .lx-feat__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lx-feat__tag {
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    background: var(--brand-peri-soft);
+    color: var(--brand-peri-dark);
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .lx-feat__nation {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .lx-feat h3 {
+    margin: 2px 0 0;
+    font-size: 17px;
+    line-height: 1.25;
+  }
+
+  .lx-feat h3 a {
+    color: var(--ink-primary);
+    text-decoration: none;
+  }
+
+  .lx-feat h3 a:hover {
+    color: var(--brand-peri);
+  }
+
+  .lx-feat__reason {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--ink-secondary);
+    line-height: 1.5;
+    flex: 1;
+  }
+
+  .lx-feat__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .lx-feat__actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-top: 4px;
+  }
+
+  .lx-btn {
+    padding: 7px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .lx-btn:hover {
+    border-color: var(--ink-primary);
+  }
+
+  .lx-btn--primary {
+    background: var(--bg-charcoal);
+    border-color: var(--bg-charcoal);
+    color: var(--ink-on-dark);
+  }
+
+  .lx-btn--primary:hover {
+    background: var(--brand-peri);
+    border-color: var(--brand-peri);
+  }
+
+  .lx-region-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .lx-region {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md, 12px);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    text-align: left;
+    font: inherit;
+    color: var(--ink-primary);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .lx-region:hover {
+    border-color: var(--brand-peri);
+    transform: translateY(-1px);
+  }
+
+  .lx-region__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .lx-region__name {
+    font-weight: 800;
+    font-size: 15px;
+  }
+
+  .lx-region__count {
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--brand-peri);
+  }
+
+  .lx-region__towns {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lx-region__halal {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--diet-halal);
+  }
+
+  .lx-region.is-active {
+    background: var(--bg-charcoal);
+    border-color: var(--bg-charcoal);
+    color: var(--ink-on-dark);
+  }
+
+  .lx-region.is-active .lx-region__towns {
+    color: var(--ink-on-dark-muted);
+  }
+
+  .lx-region.is-active .lx-region__count {
+    color: var(--accent-amber);
+  }
+
+  .lx-region.is-active .lx-region__halal {
+    color: var(--ok-bright);
+  }
+
+  @media (max-width: 960px) {
+    .lx-feat-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .lx-region-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    /* Swipeable rail on phones instead of six stacked cards */
+    .lx-feat-grid {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 84%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 6px;
+      margin-inline: -16px;
+      padding-inline: 16px;
+      scroll-padding-inline: 16px;
+    }
+
+    .lx-feat {
+      scroll-snap-align: start;
+    }
+
+    .lx-region-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .lx-region {
+      padding: 10px 12px;
+    }
+  }
+
+  .loc-count {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ui-secondary);
+  }
+
+  .loc-reset-pill {
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(200, 16, 46, 0.35);
+    background: var(--brand-peri-soft);
+    color: var(--brand-peri-dark);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .loc-reset-pill[hidden] {
+    display: none;
+  }
+
+  .loc-reset-pill:hover {
+    background: var(--brand-peri);
+    border-color: var(--brand-peri);
+    color: #FFFFFF;
+  }
+
+  .loc-cities-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .loc-cities-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ui-muted);
+    flex-shrink: 0;
+  }
+
+  .loc-cities-scroll {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .loc-city-chip {
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--ui-soft);
+    color: var(--ui-ink);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+
+  .loc-city-chip span {
+    font-size: 12px;
+    color: var(--ui-muted);
+    margin-left: 2px;
+  }
+
+  .loc-city-chip:hover,
+  .loc-city-chip.is-active {
+    background: var(--bg-charcoal);
+    border-color: var(--bg-charcoal);
+    color: #FFFFFF;
+  }
+
+  .loc-city-chip:hover span,
+  .loc-city-chip.is-active span {
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  /* Split Workbench */
+  .loc-workbench {
+    display: grid;
+    grid-template-columns: minmax(0, 1.18fr) minmax(340px, 0.82fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .loc-workbench.is-table-mode,
+  .loc-workbench.is-map-mode {
+    grid-template-columns: 1fr;
+  }
+
+  .loc-list-col[hidden],
+  .loc-map-col[hidden],
+  .loc-grid[hidden],
+  .loc-table-wrap[hidden] {
+    display: none;
+  }
+
+  .loc-list-col,
+  .loc-map-col {
+    min-width: 0;
+  }
+
+  .loc-map-col {
+    position: sticky;
+    top: calc(var(--header-height) + 14px);
+  }
+
+  .loc-workbench.is-map-mode .loc-map-col {
+    position: static;
+  }
+
+  .loc-workbench.is-map-mode .uk-leaflet-map {
+    height: 600px;
+  }
+
+  .loc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(295px, 100%), 1fr));
+    gap: 14px;
+  }
+
+  .loc-card {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-radius: var(--radius-md);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+
+  .loc-card[hidden] {
+    display: none;
+  }
+
+  .loc-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+    border-color: var(--border-strong);
+  }
+
+  .loc-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .loc-card__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .loc-nation-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ui-muted);
+  }
+
+  .loc-card__tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .tool-mini-btn {
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--ui-soft);
+    color: var(--ui-secondary);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .tool-mini-btn:hover,
+  .tool-mini-btn.is-active {
+    background: var(--bg-charcoal);
+    border-color: var(--bg-charcoal);
+    color: #FFFFFF;
+  }
+
+  .save-pin-btn {
+    border: 1px solid var(--border-subtle);
+    background: var(--ui-soft);
+    color: var(--ui-secondary);
+    padding: 0 9px;
+    height: 26px;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.14s ease;
+  }
+
+  .save-pin-btn:hover,
+  .save-pin-btn.is-saved {
+    background: var(--accent-amber-soft);
+    border-color: var(--accent-amber);
+    color: var(--ui-ink);
+  }
+
+  .loc-card__title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .loc-card__title {
+    font-size: 17.5px;
+    line-height: 1.25;
+    color: var(--ui-ink);
+  }
+
+  .loc-card__title a:hover {
+    color: var(--brand-peri);
+  }
+
+  .loc-postcode {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--ui-soft);
+    border: 1px solid var(--border-subtle);
+    color: var(--ui-secondary);
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .loc-card__meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+
+  .loc-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ui-ink);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ink-faint);
+    flex-shrink: 0;
+  }
+
+  .status-dot--open {
+    background: var(--ok);
+    box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.16);
+  }
+
+  .status-dot--soon {
+    background: var(--accent-amber);
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.16);
+  }
+
+  .status-dot--closed {
+    background: var(--ink-muted);
+  }
+
+  .status-dot--check {
+    background: var(--ink-faint);
+  }
+
+  .loc-dist-badge {
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--diet-vegan-bg);
+    color: var(--diet-vegan);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .loc-dist-badge[hidden] {
+    display: none;
+  }
+
+  .loc-card__address {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ui-secondary);
+  }
+
+  .loc-card__footer {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .loc-phone-link {
+    display: inline-flex;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ui-ink);
+  }
+
+  .loc-phone-link:hover {
+    color: var(--brand-peri);
+  }
+
+  .loc-card__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .loc-open-btn,
+  .loc-home-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 33px;
+    padding: 5px 11px;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .loc-home-btn {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    color: var(--ui-ink);
+  }
+
+  .loc-home-btn:hover {
+    border-color: var(--ui-ink);
+    background: var(--ui-soft);
+  }
+
+  .loc-open-btn {
+    background: var(--bg-charcoal);
+    color: #FFFFFF;
+  }
+
+  .loc-open-btn:hover {
+    background: var(--brand-peri);
+  }
+
+  /* Table Mode */
+  .loc-table-branch {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .loc-table-link {
+    color: var(--ui-ink);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 2px;
+  }
+
+  .loc-table-link:hover {
+    color: var(--brand-peri);
+  }
+
+  .loc-table-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  :global(.row-status-wrap) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--ui-ink);
+  }
+
+  .loc-table-phone {
+    color: var(--ui-ink);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .loc-table-addr {
+    color: var(--ui-secondary);
+    min-width: 200px;
+  }
+
+  .loc-table-actions {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .tool-mini-link {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  /* Leaflet Map Panel */
+  .map-panel {
+    padding: 16px;
+    display: grid;
+    gap: 12px;
+    border-radius: var(--radius-md);
+  }
+
+  .map-panel__head {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .map-panel__head h2 {
+    font-size: 19px;
+    color: var(--ui-ink);
+    margin-top: 2px;
+  }
+
+  .map-zoom-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .m-zoom-btn {
+    padding: 5px 10px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--ui-soft);
+    color: var(--ui-ink);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .m-zoom-btn:hover,
+  .m-zoom-btn.is-active {
+    background: var(--bg-charcoal);
+    border-color: var(--bg-charcoal);
+    color: #FFFFFF;
+  }
+
+  .uk-leaflet-map {
+    width: 100%;
+    height: 490px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--ui-soft);
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .map-fallback-msg {
+    padding: 24px;
+    text-align: center;
+    color: var(--ui-secondary);
+    font-size: 13.5px;
+  }
+
+  .map-panel__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+  }
+
+  .map-panel__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ui-secondary);
+  }
+
+  .map-panel__legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .map-zoom-hint {
+    font-size: 11.5px;
+    color: var(--ui-muted);
+  }
+
+  .ldot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    border: 1.5px solid #FFFFFF;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+  }
+
+  .ldot--red { background: var(--brand-peri); }
+  .ldot--teal { background: var(--diet-halal); }
+  .ldot--gold { background: var(--accent-amber); }
+
+  :global(.uk-map-pop) {
+    font-family: var(--font-body);
+    color: var(--ink-primary);
+    min-width: 210px;
+  }
+
+  :global(.uk-map-pop .pop-head) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  :global(.uk-map-pop .pop-head strong) {
+    font-size: 14px;
+    color: var(--ink-primary);
+  }
+
+  :global(.uk-map-pop .pop-badge) {
+    padding: 2px 7px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  :global(.uk-map-pop .pop-badge--halal) {
+    background: var(--diet-halal-bg);
+    color: var(--diet-halal);
+  }
+
+  :global(.uk-map-pop .pop-badge--bfast) {
+    background: var(--accent-amber-soft);
+    color: var(--accent-amber-ink);
+  }
+
+  :global(.uk-map-pop p) {
+    margin: 0 0 6px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-secondary);
+  }
+
+  :global(.uk-map-pop .pop-status) {
+    font-weight: 700;
+    color: var(--ink-primary);
+    margin-bottom: 8px;
+  }
+
+  :global(.uk-map-pop .pop-actions) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 7px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  :global(.uk-map-pop .pop-tel) {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    text-decoration: underline;
+  }
+
+  :global(.uk-map-pop .pop-go) {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--brand-peri);
+    text-decoration: none;
+  }
+
+  .loc-more-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    padding-top: 18px;
+  }
+
+  .loc-more-wrap[hidden] {
+    display: none;
+  }
+
+  .loc-empty {
+    padding: 36px 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .loc-empty p {
+    color: var(--ui-secondary);
+    font-size: 14px;
+    max-width: 42ch;
+  }
+
+  .loc-empty[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 1024px) {
+    .loc-workbench {
+      grid-template-columns: 1fr;
+    }
+
+    .loc-map-col {
+      position: static;
+    }
+
+    .uk-leaflet-map {
+      height: 360px;
+    }
+
+    .loc-view-switch {
+      margin-left: 0;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .loc-cities-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .loc-cities-scroll {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      width: 100%;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .loc-meta-right {
+      margin-left: 0;
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .loc-divider {
+      display: none;
+    }
+
+    .postcode-form {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .postcode-form input {
+      flex: 1;
+      width: auto;
+    }
+  }
+
+</style>

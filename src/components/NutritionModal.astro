@@ -1,0 +1,237 @@
+<dialog id="nutrition-dialog" class="n-modal" aria-labelledby="n-modal-title">
+  <div class="n-modal__card">
+    <button type="button" class="n-modal__close" data-modal-close aria-label="Close item details">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+        <path d="M18 6 6 18M6 6l12 12" />
+      </svg>
+    </button>
+
+    <div class="n-modal__hero">
+      <img data-modal-img src="/images/menu/half-chicken.webp" alt="Photo of the selected Nando's dish" width="600" height="327" />
+      <span class="n-modal__category" data-modal-category>PERi-PERi Chicken</span>
+    </div>
+
+    <div class="n-modal__content">
+      <div class="n-modal__top">
+        <h2 id="n-modal-title" data-modal-title>Item Name</h2>
+        <div class="n-modal__prices">
+          <span class="n-modal__price mono-num" data-modal-price>£0.00</span>
+          <span class="n-modal__cal mono-num" data-modal-cal>0 kcal</span>
+        </div>
+      </div>
+
+      <p class="n-modal__price-alt" data-modal-price-alt></p>
+      <p class="n-modal__desc" data-modal-desc></p>
+
+      <div class="n-modal__sizes" data-modal-sizes></div>
+
+      <div class="n-modal__badges" data-modal-badges></div>
+
+      <div class="n-modal__macros" data-modal-macros></div>
+
+      <p class="n-modal__allergens" data-modal-allergens></p>
+
+      <div class="n-modal__actions">
+        <a href="/peri-peri-chicken/half-chicken/" class="btn btn--primary" data-modal-page-link>View Full Item Page &rarr;</a>
+        <a href="/nutrition-calculator/" class="btn btn--outline" data-modal-calc-link>Add to Calculator</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style is:global>
+  .n-modal {
+    border: none;
+    padding: 0;
+    background: transparent;
+    max-width: 580px;
+    width: calc(100% - 24px);
+    margin: auto;
+  }
+
+  .n-modal::backdrop {
+    background: rgba(17, 17, 17, 0.72);
+    backdrop-filter: blur(4px);
+  }
+
+  .n-modal__card {
+    position: relative;
+    background: var(--bg-surface);
+    border-radius: var(--radius-lg);
+    overflow-x: hidden;
+    overflow-y: auto;
+    max-height: 90vh;
+    box-shadow: var(--shadow-modal);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .n-modal__close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 4;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(17, 17, 17, 0.86);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .n-modal__close:hover {
+    background: var(--brand-peri);
+    transform: scale(1.05);
+  }
+
+  .n-modal__hero {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: var(--bg-charcoal);
+  }
+
+  .n-modal__hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .n-modal__category {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    background: rgba(17, 17, 17, 0.9);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .n-modal__content {
+    padding: 20px 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .n-modal__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .n-modal__top h2 {
+    font-size: 24px;
+  }
+
+  .n-modal__prices {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex-shrink: 0;
+  }
+
+  .n-modal__price {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .n-modal__cal {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .n-modal__price-alt {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    background: var(--bg-surface-warm);
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    align-self: flex-start;
+  }
+
+  .n-modal__desc {
+    color: var(--ink-secondary);
+    font-size: 15px;
+  }
+
+  .n-modal__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .n-modal__sizes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .n-modal__size-chip {
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface-warm);
+    border: 1px solid var(--border-subtle);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .n-modal__macros {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .macro-box {
+    background: var(--bg-surface-warm);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 8px 6px;
+    text-align: center;
+  }
+
+  .macro-box span {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .macro-box strong {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--ink-primary);
+  }
+
+  .n-modal__allergens {
+    font-size: 13px;
+    color: var(--ink-secondary);
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+  }
+
+  .n-modal__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  @media (max-width: 520px) {
+    .n-modal__macros {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

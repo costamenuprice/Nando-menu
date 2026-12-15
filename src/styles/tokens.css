@@ -1,0 +1,82 @@
+:root {
+  /* Core Surfaces & Crisp High-Contrast Light / Jet Black */
+  --bg-canvas: #F6F7F9;
+  --bg-surface: #FFFFFF;
+  --bg-surface-warm: #EFF1F4;
+  --bg-charcoal: #0B0B0D;
+  --bg-charcoal-soft: #16161A;
+
+  /* Official Nando's Brand Palette: PERi-Red, True Black & PERi-Gold */
+  --brand-peri: #C8102E;
+  --brand-peri-dark: #9D0B22;
+  --brand-peri-soft: #FDF0F2;
+  --accent-amber: #F4A300;
+  --accent-amber-soft: #FFF6DC;
+  --accent-amber-ink: #7A4E00;
+
+  /* Nando's brand trio for category pages: PERi red, black, white */
+  --nandos-red: #D3001A;
+  --nandos-red-dark: #A80016;
+  --nandos-red-soft: #FDECEE;
+  --nandos-black: #111111;
+
+  /* Text Hierarchy */
+  --ink-primary: #111318;
+  --ink-secondary: #434956;
+  --ink-muted: #5F6675;
+  --ink-on-dark: #FFFFFF;
+  --ink-on-dark-muted: rgba(255, 255, 255, 0.78);
+
+  /* Borders & Rings */
+  --border-subtle: #E2E5EA;
+  --border-strong: #C4C9D2;
+  --border-dark: rgba(255, 255, 255, 0.16);
+
+  /* PERi-ometer & Dietary Semantic Palette */
+  --heat-plain: #7A716A;
+  --heat-lemon: #C7920E;
+  --heat-medium: #E06D1B;
+  --heat-hot: #C8102E;
+  --heat-extra: #7F1D1D;
+  --diet-vegan: #156B3F;
+  --diet-vegan-bg: #ECF8F1;
+  --diet-veg: #1E6B24;
+  --diet-veg-bg: #EEF7EE;
+  --diet-gf: #035A8C;
+  --diet-gf-bg: #EEF7FD;
+  --diet-halal: #0C625B;
+  --diet-halal-bg: #ECFDF8;
+
+  /* Status + extra shades (use these instead of raw hex) */
+  --ok: #1E7B3A;
+  --ok-bright: #2FBF71;
+  --ok-soft: #EEF7F0;
+  --ok-border: #BFE0C8;
+  --brand-peri-bright: #FF2E4C;
+  --ink-faint: #9CA3AF;
+  --accent-amber-dark: #DA9100;
+
+  /* Legacy aliases used by older page styles */
+  --ui-ink: var(--ink-primary);
+  --ui-secondary: var(--ink-secondary);
+  --ui-muted: var(--ink-muted);
+  --ui-soft: var(--bg-surface-warm);
+
+  /* Typography */
+  --font-display: 'Poppins', system-ui, -apple-system, sans-serif;
+  --font-body: 'Poppins', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Poppins', system-ui, -apple-system, sans-serif;
+
+  /* Radii & Elevation */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 9999px;
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-lift: 0 14px 32px rgba(0, 0, 0, 0.10), 0 4px 10px rgba(0, 0, 0, 0.05);
+  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.38);
+
+  /* Layout */
+  --container-max: 1280px;
+  --header-height: 70px;
+}

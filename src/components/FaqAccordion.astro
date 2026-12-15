@@ -1,0 +1,90 @@
+---
+import { HOMEPAGE_FAQS } from '../data/site';
+
+interface Props {
+  faqs?: { question: string; answer: string; answerHtml?: string }[];
+}
+
+const { faqs = HOMEPAGE_FAQS } = Astro.props;
+---
+
+<div class="faq-list">
+  {
+    faqs.map((faq, idx) => (
+      <details class="faq-item" open={idx === 0}>
+        <summary class="faq-item__q">
+          <span>{faq.question}</span>
+        </summary>
+        <div class="faq-item__a">
+          {'answerHtml' in faq && faq.answerHtml ? <p set:html={faq.answerHtml} /> : <p>{faq.answer}</p>}
+        </div>
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .faq-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .faq-item {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    transition: border-color 0.16s ease;
+  }
+
+  .faq-item[open] {
+    border-color: var(--border-strong);
+    border-left: 3.5px solid var(--brand-peri);
+  }
+
+  .faq-item__q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    color: var(--ink-primary);
+    transition: background-color 0.15s ease;
+  }
+
+  .faq-item__q:hover {
+    background: var(--bg-canvas);
+  }
+
+  .faq-item__q::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item__q::after {
+    content: '+';
+    flex-shrink: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ink-secondary);
+  }
+
+  .faq-item[open] .faq-item__q::after {
+    content: '−';
+    color: var(--brand-peri);
+  }
+
+  .faq-item__a {
+    padding: 0 20px 18px;
+    color: var(--ink-secondary);
+    font-size: 15px;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 14px;
+  }
+</style>

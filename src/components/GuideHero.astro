@@ -1,0 +1,370 @@
+---
+// Shared hero for guide pages (gluten free, takeaway, secret menu, allergen).
+// Left: breadcrumb, kicker, H1, two intro paragraphs, buttons, facts.
+// Right: a "menu ticket" card listing real dishes with live prices and kcal.
+import '../styles/reveal.css';
+import { getItemRoute, type MenuItem } from '../data/menu';
+
+interface Props {
+  crumb: string;
+  kicker: string;
+  /** H1 text before the highlighted part. */
+  title: string;
+  /** Highlighted second line of the H1. */
+  accent: string;
+  intro: [string, string];
+  actions: { href: string; label: string }[];
+  facts: { n: string; label: string }[];
+  ticketTitle: string;
+  ticketNote: string;
+  dishes: MenuItem[];
+  /** Big outline word behind the hero. */
+  watermark: string;
+  tone?: 'red' | 'blue' | 'amber' | 'green';
+}
+
+const { crumb, kicker, title, accent, intro, actions, facts, ticketTitle, ticketNote, dishes, watermark, tone = 'red' } = Astro.props;
+---
+
+<section class={`gh gh--${tone}`}>
+  <span class="gh__mark" aria-hidden="true">{watermark}</span>
+  <div class="container gh__grid">
+    <div class="gh__text">
+      <nav class="breadcrumbs gh__crumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <span>{crumb}</span>
+      </nav>
+      <span class="gh__kicker">{kicker}</span>
+      <h1>{title} <span>{accent}</span></h1>
+      {intro.map((p) => <p class="gh__lead">{p}</p>)}
+      <div class="gh__actions">
+        {actions.map((a, i) => (
+          <a href={a.href} class:list={['btn', i === 0 ? 'gh__go' : 'gh__ghost']}>{a.label}</a>
+        ))}
+      </div>
+      <ul class="gh__facts mono-num">
+        {facts.map((f) => <li><strong>{f.n}</strong> {f.label}</li>)}
+      </ul>
+    </div>
+
+    <figure class="gh__ticket">
+      <figcaption class="gh__ticket-head">
+        <span>{ticketTitle}</span>
+        <span class="mono-num">£ · kcal</span>
+      </figcaption>
+      <ol class="gh__dishes">
+        {dishes.map((d, i) => (
+          <li style={`--i: ${i}`}>
+            <a href={getItemRoute(d)}>
+              <img src={d.image} alt={`Nando's ${d.name}, ${d.price} on its own`} width="64" height="64" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+              <span class="gh__dish-name">{d.name}</span>
+              <span class="gh__dish-fig mono-num"><b>{d.price}</b>{d.calories.toLocaleString('en-GB')} kcal</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p class="gh__ticket-note">{ticketNote}</p>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .gh {
+    --tone: var(--nandos-red);
+    --tone-soft: var(--nandos-red-soft);
+    position: relative;
+    overflow: hidden;
+    padding: clamp(30px, 5vw, 64px) 0 clamp(40px, 6vw, 76px);
+    background:
+      radial-gradient(circle at 88% 30%, var(--tone-soft) 0, transparent 38%),
+      repeating-linear-gradient(0deg, transparent 0 31px, rgba(17, 17, 17, 0.045) 31px 32px),
+      var(--bg-surface);
+    border-bottom: 2px solid var(--nandos-black);
+  }
+  .gh--blue {
+    --tone: var(--diet-gf);
+    --tone-soft: var(--diet-gf-bg);
+  }
+  .gh--amber {
+    --tone: var(--accent-amber-dark);
+    --tone-soft: var(--accent-amber-soft);
+  }
+  /* white on amber is too faint, so amber pages use black text on the tone colour */
+  .gh--amber h1 span,
+  .gh--amber .gh__go {
+    color: var(--nandos-black);
+  }
+  .gh--amber {
+    --tone: var(--accent-amber);
+  }
+  .gh--amber .gh__facts strong,
+  .gh--amber .gh__ticket-head .mono-num {
+    color: var(--accent-amber-ink);
+  }
+  .gh--green {
+    --tone: var(--ok);
+    --tone-soft: var(--ok-soft);
+  }
+  .gh__mark {
+    position: absolute;
+    right: -2vw;
+    bottom: -0.18em;
+    font-size: clamp(90px, 15vw, 220px);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--tone);
+    opacity: 0.12;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+  }
+  .gh__grid {
+    position: relative;
+    display: grid;
+    gap: clamp(28px, 4vw, 56px);
+    align-items: center;
+  }
+  @media (min-width: 960px) {
+    .gh__grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    }
+  }
+  .gh__crumbs {
+    margin-bottom: 14px;
+  }
+  .gh__kicker {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--nandos-black);
+    color: var(--ink-on-dark);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    animation: ghRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .gh h1 {
+    margin: 16px 0 18px;
+    font-size: clamp(32px, 5vw, 58px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--nandos-black);
+    animation: ghRise 0.7s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .gh h1 span {
+    display: block;
+    width: fit-content;
+    margin-top: 6px;
+    padding: 0 12px 4px;
+    background: var(--tone);
+    color: var(--ink-on-dark);
+    transform: rotate(-1.5deg);
+    box-shadow: 6px 6px 0 var(--nandos-black);
+  }
+  .gh__lead {
+    max-width: 62ch;
+    margin: 0 0 12px;
+    font-size: 16.5px;
+    line-height: 1.75;
+    color: var(--ink-secondary);
+    animation: ghRise 0.7s 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .gh__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+  }
+  .gh__go {
+    min-height: 48px;
+    background: var(--tone);
+    color: var(--ink-on-dark);
+    border: 2px solid var(--nandos-black);
+    box-shadow: 4px 4px 0 var(--nandos-black);
+    transition: translate 0.15s ease, box-shadow 0.15s ease;
+  }
+  .gh__go:hover {
+    translate: -2px -2px;
+    box-shadow: 6px 6px 0 var(--nandos-black);
+  }
+  .gh__ghost {
+    min-height: 48px;
+    background: var(--bg-surface);
+    color: var(--nandos-black);
+    border: 2px solid var(--nandos-black);
+  }
+  .gh__ghost:hover {
+    background: var(--tone-soft);
+  }
+  .gh__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gh__facts li {
+    padding: 8px 14px;
+    border: 2px dashed var(--border-strong);
+    border-radius: 12px;
+    font-size: 13.5px;
+    color: var(--ink-secondary);
+    background: var(--bg-surface);
+  }
+  .gh__facts strong {
+    color: var(--tone);
+    font-size: 17px;
+  }
+
+  /* Ticket */
+  .gh__ticket {
+    position: relative;
+    margin: 0;
+    padding: 22px 20px 18px;
+    background: var(--bg-surface);
+    border: 2px solid var(--nandos-black);
+    border-radius: 22px;
+    box-shadow: 12px 12px 0 var(--tone);
+    transform: rotate(1.5deg);
+    animation: ghTicket 0.9s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  /* punched holes on both sides, like a till ticket */
+  .gh__ticket::before,
+  .gh__ticket::after {
+    content: '';
+    position: absolute;
+    top: 50px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--bg-surface);
+    border: 2px solid var(--nandos-black);
+  }
+  .gh__ticket::before {
+    left: -13px;
+    clip-path: inset(0 0 0 50%);
+  }
+  .gh__ticket::after {
+    right: -13px;
+    clip-path: inset(0 50% 0 0);
+  }
+  .gh__ticket-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 2px dashed var(--nandos-black);
+    font-weight: 800;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--nandos-black);
+  }
+  .gh__ticket-head .mono-num {
+    color: var(--tone);
+  }
+  .gh__dishes {
+    margin: 0;
+    padding: 6px 0 0;
+    list-style: none;
+  }
+  .gh__dishes li {
+    border-bottom: 1px dashed var(--border-strong);
+    animation: ghRow 0.6s calc(0.45s + var(--i) * 0.09s) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .gh__dishes a {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 4px;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 10px;
+    transition: background-color 0.15s ease, translate 0.15s ease;
+  }
+  .gh__dishes a:hover {
+    background: var(--tone-soft);
+    translate: 4px 0;
+  }
+  .gh__dishes img {
+    width: 52px;
+    height: 52px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid var(--nandos-black);
+  }
+  .gh__dish-name {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--nandos-black);
+  }
+  .gh__dish-fig {
+    display: grid;
+    justify-items: end;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+  .gh__dish-fig b {
+    font-size: 16px;
+    color: var(--nandos-black);
+  }
+  .gh__ticket-note {
+    margin: 12px 0 0;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+
+  @media (max-width: 599px) {
+    .gh {
+      background:
+        repeating-linear-gradient(0deg, transparent 0 31px, rgba(17, 17, 17, 0.045) 31px 32px),
+        var(--bg-surface);
+    }
+    .gh__lead {
+      font-size: 16px;
+    }
+    /* on phones the ticket sits below the fold, so it does not tilt or slide in */
+    .gh__ticket {
+      transform: none;
+      animation: none;
+      box-shadow: 8px 8px 0 var(--tone);
+    }
+    .gh__dishes li {
+      animation: none;
+    }
+    .gh__actions .btn {
+      flex: 1 1 100%;
+      justify-content: center;
+    }
+  }
+
+  @keyframes ghRise {
+    from { translate: 0 18px; }
+    to { translate: 0 0; }
+  }
+  @keyframes ghTicket {
+    from { translate: 0 40px; rotate: 4deg; }
+    to { translate: 0 0; rotate: 0deg; }
+  }
+  @keyframes ghRow {
+    from { translate: 24px 0; }
+    to { translate: 0 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gh__kicker,
+    .gh h1,
+    .gh__lead,
+    .gh__ticket,
+    .gh__dishes li {
+      animation: none;
+    }
+  }
+</style>

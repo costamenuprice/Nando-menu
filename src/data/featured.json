@@ -1,0 +1,104 @@
+{
+  "snack-menu": {
+    "src": "/images/featured/snack-menu.webp",
+    "alt": "Nando's Snack Menu UK: Loaded Snack Box, 3 Flame-Grilled Wings (Snack) and 1/4 Chicken Leg Snack, with prices, calories and allergens",
+    "width": 1200,
+    "height": 630
+  },
+  "starter-menu": {
+    "src": "/images/featured/starter-menu.webp",
+    "alt": "Nando's Starters Menu UK: Halloumi Sticks & Dip, Dare to Share and Cheesy Garlic Pitta, with prices, calories and allergens",
+    "width": 1200,
+    "height": 630
+  },
+  "peri-peri-chicken": {
+    "src": "/images/featured/peri-peri-chicken.webp",
+    "alt": "Nando's PERi-PERi Chicken Menu UK: 1/2 Chicken, Chicken Butterfly and 4 Boneless Chicken Thighs, with prices, calories and allergens",
+    "width": 1200,
+    "height": 630
+  },
+  "burgers-pittas-wraps": {
+    "src": "/images/featured/burgers-pittas-wraps.webp",
+    "alt": "Nando's Burgers, Pittas & Wraps Menu UK: Sunset Burger, Fino Pitta and Cheesy Chickle Burger, with prices, calories and allergens",
+    "width": 1200,
+    "height": 630
+  },
+  "salads-bowls": {
+    "src": "/images/featured/salads-bowls.webp",
+    "alt": "Nando's Salads & Bowls Menu UK: Spicy Rice Bowl, Caesar Salad and Mediterranean Salad, with prices, calories and allergens",
+    "width": 1200,
+    "height": 630
+  },
+  "platters-menu": {
+    "src": "/images/featured/platters-menu.webp",
+    "alt": "Nando's Sharing Platters Menu UK: All-in-Platter, Full Platter and Boneless Platter, with prices, calories and allergens",
+    "width": 1200,
+    "height": 630
+  },
+  "vegan-menu": {
+    "src": "/images/featured/vegan-menu.webp",
+    "alt": "Nando's Veggie & Vegan Menu UK: Mushroom & Halloumi Pitta, The Great Imitator Wrap and Beanie Burger, with prices, calories and allergens",
+    "width": 1200,
+    "height": 630
+  },
+  "kids-menu": {
+    "src": "/images/featured/kids-menu.webp",
+    "alt": "Nando's Nandinos Kids Menu UK: Nandino Burger, Nandino 3 Chicken Wings and Nandino Chicken Breast Fillet, with prices, calories and allergens",
+    "width": 1200,
+    "height": 630
+  },
+  "sides-menu": {
+    "src": "/images/featured/sides-menu.webp",
+    "alt": "Nando's Sides Menu UK: PERi-Salted Chips, Garlic Bread and Spicy Rice, with prices, calories and allergens",
+    "width": 1200,
+    "height": 630
+  },
+  "sauces": {
+    "src": "/images/featured/sauces.webp",
+    "alt": "Nando's Dips & Extras Menu UK: Churrasco PERinaise, Grilled Halloumi Cheese (2 Slices) and PERinaise, with prices, calories and allergens",
+    "width": 1200,
+    "height": 630
+  },
+  "desserts-menu": {
+    "src": "/images/featured/desserts-menu.webp",
+    "alt": "Nando's Desserts Menu UK: Bottomless Soft Swirl Tub, Choc-A-Lot Cake and Gooey Caramel Cheesecake, with prices, calories and allergens",
+    "width": 1200,
+    "height": 630
+  },
+  "drinks-menu": {
+    "src": "/images/featured/drinks-menu.webp",
+    "alt": "Nando's Drinks Menu UK: Bottomless Coca-Cola, Bottomless Diet Coke and Bottomless Coke Zero, with prices, calories and allergens",
+    "width": 1200,
+    "height": 630
+  },
+  "allergen-menu": {
+    "src": "/images/featured/nandos-allergen-menu.webp",
+    "alt": "Nando's allergen menu UK: 1/2 Chicken, Halloumi Sticks & Dip and Sunset Burger, with the 14 UK allergens for each dish",
+    "width": 1200,
+    "height": 630
+  },
+  "nandos-nutrition": {
+    "src": "/images/featured/nandos-nutrition.webp",
+    "alt": "Nando's nutrition UK: 1/2 Chicken, Chicken Butterfly and 4 Boneless Chicken Thighs, with calories, protein, carbs and fat",
+    "width": 1200,
+    "height": 630
+  },
+  "nutrition-calculator": {
+    "src": "/images/featured/nandos-calorie-calculator-uk.webp",
+    "alt": "Nando's calorie calculator: 1/2 Chicken, PERi-Salted Chips and Garlic Bread, added up into one meal",
+    "width": 1200,
+    "height": 630
+  },
+  "home": {
+    "src": "/images/featured/nandos-menu-uk.webp",
+    "alt": "Nando's menu UK with prices: 1/2 Chicken, Chicken Butterfly and Sunset Burger, with calories and allergens for every dish",
+    "width": 1200,
+    "height": 630
+  },
+  "locations-hub": {
+    "src": "/images/featured/nandos-locations-uk.webp",
+    "alt": "Nando's UK locations branch finder card with half chicken, chicken butterfly and sunset burger photos",
+    "width": 1200,
+    "height": 630
+  }
+}
