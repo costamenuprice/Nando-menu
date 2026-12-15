@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://nandosmenue.co.uk/sitemap-index.xml
+Sitemap: https://nandomenu.co.uk/sitemap-index.xml

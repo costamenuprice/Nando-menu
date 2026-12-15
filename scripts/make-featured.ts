@@ -100,7 +100,7 @@ async function build(slug: string, kicker: string, title: string, sub: string, p
     ${subLines
       .map((l, i) => `<text x="56" y="${subTop + 24 + i * 30}" font-family="${font}" font-size="22" font-weight="500" fill="#D7DAE0">${esc(l)}</text>`)
       .join('\n    ')}
-    <text x="56" y="${H - 44}" font-family="${font}" font-size="18" font-weight="700" fill="#FFFFFF" fill-opacity="0.85">nandosmenue.co.uk</text>
+    <text x="56" y="${H - 44}" font-family="${font}" font-size="18" font-weight="700" fill="#FFFFFF" fill-opacity="0.85">nandomenu.co.uk</text>
     <text x="56" y="${H - 20}" font-family="${font}" font-size="13" font-weight="500" fill="#FFFFFF" fill-opacity="0.5">Independent guide · Not affiliated with Nando's</text>
   </svg>`;
 

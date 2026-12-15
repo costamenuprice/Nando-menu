@@ -239,7 +239,7 @@ export const LEGAL_PAGES: LegalPage[] = [
         h: 'How Do You Report Copyright Infringement?',
         p: [
           'We respect the rights of creators, photographers and brand owners everywhere. If you think content here infringes your copyright, please send us a notice.',
-          "This page covers text, tables, images and code published on nandosmenue.co.uk. It does not cover the Nando's website, its apps or delivery partners. Please contact those companies directly about content on their own services.",
+          "This page covers text, tables, images and code published on nandomenu.co.uk. It does not cover the Nando's website, its apps or delivery partners. Please contact those companies directly about content on their own services.",
         ],
       },
       {

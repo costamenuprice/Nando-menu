@@ -15,7 +15,7 @@ const isNoindex = (page) => {
 };
 
 export default defineConfig({
-  site: 'https://nandosmenue.co.uk',
+  site: 'https://nandomenu.co.uk',
   trailingSlash: 'always',
   integrations: [
     sitemap({

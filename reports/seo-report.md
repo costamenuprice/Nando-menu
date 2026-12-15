@@ -1,4 +1,4 @@
-# SEO report: nandosmenue.co.uk
+# SEO report: nandomenu.co.uk
 
 Built 2026-12-15 from `dist/` by `node scripts/seo-report.mjs`.
 

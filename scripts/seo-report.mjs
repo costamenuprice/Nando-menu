@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'dist');
-const SITE = 'https://nandosmenue.co.uk';
+const SITE = 'https://nandomenu.co.uk';
 
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const pages = walk(DIST).filter((f) => f.endsWith('index.html') || f.endsWith('404.html'));
@@ -104,7 +104,7 @@ const table = types.map((t) => {
 });
 
 const date = new Date().toISOString().slice(0, 10);
-const md = `# SEO report: nandosmenue.co.uk
+const md = `# SEO report: nandomenu.co.uk
 
 Built ${date} from \`dist/\` by \`node scripts/seo-report.mjs\`.
 

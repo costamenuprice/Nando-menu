@@ -9,7 +9,7 @@ export interface NavItem {
 export const SITE_INFO = {
   brandName: "Nando's Menu UK",
   shortName: "Nando's Menu",
-  domain: 'https://nandosmenue.co.uk',
+  domain: 'https://nandomenu.co.uk',
   year: 2026,
   currency: '£',
   email: 'nandosmenu38@gmail.com',
