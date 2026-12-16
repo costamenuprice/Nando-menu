@@ -1,6 +1,12 @@
 {
   "trailingSlash": true,
   "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.nandomenu.co.uk" }],
+      "destination": "https://nandomenu.co.uk/:path*",
+      "permanent": true
+    },
     { "source": "/sitemap.xml", "destination": "/sitemap-index.xml", "permanent": true }
   ]
 }
