@@ -58,10 +58,10 @@ export function extractItemAllergenMeta(item: MenuItem): ItemAllergenMeta {
 export function formatItemValueMetric(categoryId: string, item: MenuItem): string {
   if (categoryId === 'platters' && item.serves && item.priceNum > 0) {
     if (item.serves.includes('4 to 6')) {
-      return `£${(item.priceNum / 6).toFixed(2)}–£${(item.priceNum / 4).toFixed(2)} / person`;
+      return `£${(item.priceNum / 6).toFixed(2)} to £${(item.priceNum / 4).toFixed(2)} / person`;
     }
     if (item.serves.includes('2 to 3')) {
-      return `£${(item.priceNum / 3).toFixed(2)}–£${(item.priceNum / 2).toFixed(2)} / person`;
+      return `£${(item.priceNum / 3).toFixed(2)} to £${(item.priceNum / 2).toFixed(2)} / person`;
     }
     if (item.serves.includes('2')) {
       return `£${(item.priceNum / 2).toFixed(2)} / person`;
@@ -74,7 +74,7 @@ export function formatItemValueMetric(categoryId: string, item: MenuItem): strin
   if (item.sizes && item.sizes.length > 1) {
     const first = item.sizes[0];
     const last = item.sizes[item.sizes.length - 1];
-    return `${item.sizes.length} sizes (${first.price}–${last.price})`;
+    return `${item.sizes.length} sizes (${first.price} to ${last.price})`;
   }
   return '—';
 }

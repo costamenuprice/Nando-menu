@@ -38,7 +38,7 @@ The food is famous for PERi-PERi, a sauce made with the African Bird's Eye chill
 
 The UK menu covers much more than chicken, so mixed groups can usually find something. You can choose burgers, pittas, wraps, salads, bowls, sharing platters, starters, sides and desserts. There is also a [kids menu](/kids-menu/) and a [vegan and veggie menu](/vegan-menu/) with several choices.
 
-Our branch finder lists 495 Nando's restaurants across the UK, with details for each one. Use it to check opening hours, addresses and the halal filter near you. Our [halal guide](/is-nandos-halal/) lists some branches that serve halal chicken.
+Our branch finder lists Nando's restaurants across the UK, with details for each one. Use it to check opening hours, addresses and the halal filter near you. Our [halal guide](/is-nandos-halal/) lists some branches that serve halal chicken.
 
 ### How Do Nando's Prices Work?
 

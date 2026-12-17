@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ItemGuide from '../../components/ItemGuide.astro';
 import { getLocationCopy } from '../../data/location-copy';
 import { LOCATION_ARTICLES } from '../../data/location-articles';
+import { LISTED_LOCATIONS } from '../../data/published-locations';
 import FEATURED_LOCATIONS from '../../data/featured-locations.json';
 import { linkHtml, linkText } from '../../data/mdLinks';
 import {
@@ -600,7 +601,7 @@ const jsonLd = {
                 <h2 class="section-header__title" style="margin-top: 8px;">6 Closest Branches to {loc.branch}</h2>
                 <p class="section-header__desc">Long queue here? Switch to any of the nearest UK restaurants sorted by straight-line distance.</p>
               </div>
-              <a href="/locations/" class="btn btn--outline">All {UK_LOCATIONS.length} UK Branches &rarr;</a>
+              <a href="/locations/" class="btn btn--outline">All {LISTED_LOCATIONS.length} UK Branches &rarr;</a>
             </div>
 
             <div class="loc-nearby-grid" data-this-close={closeByDay(loc)}>

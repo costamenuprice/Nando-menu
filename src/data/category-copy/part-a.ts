@@ -4,7 +4,7 @@ export const COPY_A: Record<string, CategoryCopy> = {
   snack: {
     intro: [
       "Searching for the Nando's snack menu usually means you want something small and quick. You may not need a full plate, or you want a light bite. This page shows the snack dishes, their pictures and the choices nearby.",
-      "The three snacks here were not on the branch order menu we checked in December. Some other restaurants may still sell them, so ask staff before you travel. Below you will also find verified small options with prices you can compare.",
+      "The three snacks here were not on the branch order menu we checked in December. Some other restaurants may still sell them, so ask staff before you travel. Below you will also find checked small options with prices you can compare.",
     ],
     guideTitle: "What Is on the Nando's Snack Menu?",
     guideIntro: "The snack list on this site has a loaded box, three wings and a leg. Each one suits a different level of hunger and a different taste. It sits beside the wider Nando's menu with prices for UK diners.",
@@ -205,7 +205,7 @@ export const COPY_A: Record<string, CategoryCopy> = {
     ],
     faqs: [
       { question: "How much is a Nando's burger on its own?", answer: "The Grilled Chicken Burger costs £8.95 on its own at the branch we checked. Larger builds such as the Butterfly Burger reach £13.25 each." },
-      { question: 'Which burger has the fewest calories?', answer: "The Grilled Chicken Burger has about 448 kcal, the lowest verified figure here. Sauces and sides will raise that total, so add them up carefully." },
+      { question: 'Which burger has the fewest calories?', answer: "The Grilled Chicken Burger has about 448 kcal, the lowest checked figure here. Sauces and sides will raise that total, so add them up carefully." },
       { question: 'Are vegetarian burgers on the menu?', answer: "Beanie dishes and The Big Cheese are listed on the [vegan and veggie menu](/vegan-menu/). The Great Imitator Wrap is the plant based option we checked." },
       { question: 'Can I change the spice level?', answer: "You can usually choose your basting from the PERi-ometer for grilled chicken fillings. Ask your server if a burger comes with a fixed sauce already." },
       { question: "What is the difference between a wrap and pitta?", answer: "A wrap folds the filling inside a soft tortilla that travels very neatly. A pitta is an open pocket of flatbread with a slightly thicker bite." },

@@ -160,7 +160,7 @@ export const COPY_C: Record<string, CategoryCopy> = {
       "Iced teas cost £3.95 and water costs £3.75 on the menu we checked in December. Fruit Quenchers cost £4.25 and usually bring a much stronger fruit flavour. Alcohol and bottomless prices were not checked, so confirm them locally.",
     ],
     guideTitle: "Nando's Drinks Menu With Prices",
-    guideIntro: "The range includes water, iced tea, fruit coolers, craft sodas and kombucha. Below are the choices with verified prices and calorie figures. Drink costs can vary between UK nations and individual restaurants.",
+    guideIntro: "The range includes water, iced tea, fruit coolers, craft sodas and kombucha. Below are the choices with checked prices and calorie figures. Drink costs can vary between UK nations and individual restaurants.",
     rows: [
       {
         h: 'Iced Teas and Craft Sodas',
