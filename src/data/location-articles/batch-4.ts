@@ -3528,7 +3528,7 @@ export const ARTICLES: Record<string, LocationArticle> = {
     keyword: "Nando's One New Change",
     secondary: [],
     sources: [],
-    intro: `One New Change sits beside St Paul's Cathedral in the City of London. This Nando's One New Change guide covers the checked address, opening hours and phone. Tube, bus and driving notes follow, with clear flags on unchecked details. Clink Street and other nearby branches are listed at the end.`,
+    intro: `One New Change sits beside St Paul's Cathedral in the City of London. This Nando's One New Change guide covers the checked address, opening hours and phone. Tube, bus and driving notes follow, plus tips for busy City streets. Clink Street and other nearby branches are listed at the end.`,
     sections: [
       {
         h: "Where Is Nando's One New Change? Address, Postcode and Map",
@@ -3843,7 +3843,7 @@ export const ARTICLES: Record<string, LocationArticle> = {
     keyword: "Nando's Oxford Cowley Road",
     secondary: [],
     sources: [],
-    intro: `Cowley Road runs east from the Plain in Oxford, lined with cafes and shops. This Nando's Oxford Cowley Road guide covers the checked address, opening hours and phone. Bus, rail, driving and parking advice follows, with notes on unchecked facts. Westgate and George Street branches are listed at the end.`,
+    intro: `Cowley Road runs east from the Plain in Oxford, lined with cafes and shops. This Nando's Oxford Cowley Road guide covers the checked address, opening hours and phone. Bus, rail, driving and parking advice follows for visitors to East Oxford. Westgate and George Street branches are listed at the end.`,
     sections: [
       {
         h: "Where Is Nando's Oxford Cowley Road? Address, Postcode and Map",
