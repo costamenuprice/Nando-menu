@@ -95,7 +95,7 @@ export const LEGAL_PAGES: LegalPage[] = [
       {
         h: 'Does the Site Use Analytics or Advertising?',
         p: [
-          'Right now the site loads no analytics tools and shows no adverts. We plan to use Google Search Console and Google Analytics to improve our pages.',
+          'The site loads Google Tag Manager, a Google tool that manages other website tags. We may use it to run Google Analytics, which measures how visitors use our pages. We also use Google Search Console, and the site shows no adverts.',
           'Google may set cookies on your device for these two services. If we add advertising later, we will name our ad partners here. We will also explain how you can opt out of personalised ads.',
         ],
         links: [
