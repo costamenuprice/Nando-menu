@@ -184,6 +184,19 @@ await add(
   `Nando's menu UK with prices: ${listNames(homePhotos.map((p) => p.name))}, with calories and allergens for every dish`
 );
 
+// Opening hours guide: the branch count and the most common opening time come from the branch data.
+const { HOURS_STATS, fmt12 } = await import('../src/data/opening-hours');
+const hoursPhotos = pickPhotos(pickAcross(['half-chicken', 'grilled-chicken-wrap', 'peri-salted-chips']));
+await add(
+  'opening-hours',
+  'nandos-opening-hours-uk',
+  'Opening hours',
+  "Nando's Opening Hours UK",
+  `Weekly times for ${HOURS_STATS.total} branches, most open at ${fmt12(HOURS_STATS.commonOpen)}`,
+  hoursPhotos,
+  `Nando's opening hours UK: ${listNames(hoursPhotos.map((p) => p.name))}, with weekly times for ${HOURS_STATS.total} branches`
+);
+
 fs.writeFileSync(path.join(ROOT, 'src', 'data', 'featured.json'), JSON.stringify(manifest, null, 2) + '\n');
 console.log(report.join('\n'));
 

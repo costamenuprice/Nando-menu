@@ -1,0 +1,383 @@
+---
+// Nando's opening hours guide (owner request 2026-12-18). Every figure is worked out from
+// the weekly branch hours in locations.json (see src/data/opening-hours.ts). Holiday hours
+// are not in the data, so the page only tells readers to check their branch.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GuideHero from '../components/GuideHero.astro';
+import CategoryGuide from '../components/CategoryGuide.astro';
+import RevealScript from '../components/RevealScript.astro';
+import { MENU_ITEMS } from '../data/menu';
+import { WEEKDAY_ORDER } from '../data/locations';
+import { HOURS_BRANCHES, HOURS_STATS as S, DAY_STATS, fmt12, closeMins } from '../data/opening-hours';
+import { OPENING_HOURS_COPY } from '../data/guide-copy/openingHours';
+import FEATURED from '../data/featured.json';
+
+const range = (open: string, close: string) => `${fmt12(open)} to ${fmt12(close)}`;
+
+const rows = [...HOURS_BRANCHES]
+  .sort((a, b) => a.branch.localeCompare(b.branch))
+  .map((l) => {
+    const week = WEEKDAY_ORDER.map((d) => l.weeklyHours[d.key]);
+    return {
+      slug: l.slug,
+      name: l.branch.replace(/^Nandos /, ''),
+      town: (l.city || '').split(',')[0].trim(),
+      postcode: l.postcode,
+      q: `${l.branch} ${l.city} ${l.postcode} ${l.postcode.replace(/\s+/g, '')}`.toLowerCase(),
+      // one entry per day, Monday first: "11:30am to 10pm|1" (1 = open until 11pm or later)
+      h: week.map((s) => (s ? `${range(s.open, s.close)}|${closeMins(s.close) >= closeMins('23:00') ? 1 : 0}` : '')).join(';'),
+      mon: week[0],
+    };
+  });
+
+const ticketLines = DAY_STATS.map((d) => ({
+  label: d.full,
+  value: range(d.open, d.close),
+  note: `${d.closeCount} of ${d.count} close at ${fmt12(d.close)}`,
+}));
+
+const facts = [
+  { n: String(S.total), label: 'branches with weekly hours' },
+  { n: fmt12(S.commonOpen), label: 'most common opening time' },
+  { n: String(S.lateCount), label: 'open until 11pm on some nights' },
+];
+
+const heroIntro = OPENING_HOURS_COPY.intro;
+const description = `See Nando's opening hours for ${S.total} UK branches. Most open at ${fmt12(S.commonOpen)}. Check Sunday times, late closing branches and bank holiday advice.`;
+---
+
+<BaseLayout
+  title="Nando's Opening Hours UK | Branch Times and Sunday Hours"
+  description={description}
+  canonicalPath="/nandos-opening-hours/"
+  featured={FEATURED['opening-hours']}
+>
+  <RevealScript />
+  <GuideHero
+    crumb="Opening Hours"
+    kicker="Branch opening times"
+    title="Nando's Opening Hours"
+    accent="UK Branch Times"
+    intro={heroIntro}
+    actions={[
+      { href: '#oh-finder', label: 'Find your branch hours' },
+      { href: '#oh-week', label: 'Typical week' },
+    ]}
+    facts={facts}
+    ticketTitle="Typical week"
+    ticketFig="Most common"
+    ticketNote={`The most common opening and closing time each day across ${S.total} branches. Your branch may differ, and holiday times are not shown.`}
+    dishes={[]}
+    lines={ticketLines}
+    watermark="HOURS"
+    tone="amber"
+  />
+
+  <section class="page-section">
+    <div class="container oh-stack">
+      <header class="oh-head" id="oh-week" data-reveal>
+        <h2>Nando&apos;s Opening Times by Day</h2>
+        <p>Each row shows the most common times for that day, plus the earliest and latest times in our guide.</p>
+      </header>
+
+      <div class="oh-table-wrap" data-reveal>
+        <table class="oh-table">
+          <thead>
+            <tr>
+              <th scope="col">Day</th>
+              <th scope="col">Most common opening</th>
+              <th scope="col">Most common closing</th>
+              <th scope="col">Earliest opening</th>
+              <th scope="col">Latest closing</th>
+              <th scope="col">Branches open</th>
+            </tr>
+          </thead>
+          <tbody>
+            {DAY_STATS.map((d) => (
+              <tr>
+                <th scope="row">{d.full}</th>
+                <td class="mono-num">{fmt12(d.open)} <small>({d.openCount})</small></td>
+                <td class="mono-num">{fmt12(d.close)} <small>({d.closeCount})</small></td>
+                <td class="mono-num">{fmt12(d.earliest)}</td>
+                <td class="mono-num">{fmt12(d.latest)}</td>
+                <td class="mono-num">{d.count} of {S.total}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="oh-note">Numbers in brackets show how many branches use that time. Times come from Nando&apos;s own branch listings, last checked on {S.checkedOn}.</p>
+
+      <div class="oh-holiday" data-reveal>
+        <h2>Bank Holiday and Christmas Hours</h2>
+        <p>Nando&apos;s sets holiday times branch by branch, so we do not list them here. Its website asks diners to check each restaurant page for Christmas and New Year times. Check the branch page or call the branch before a bank holiday trip.</p>
+      </div>
+
+      <header class="oh-head" id="oh-finder" data-reveal>
+        <h2>Find Opening Hours for Your Nando&apos;s</h2>
+        <p>Search by branch, town or postcode, then pick a day. Tap a branch to see its full week, phone number and directions.</p>
+      </header>
+
+      <div class="oh-finder" data-oh-finder>
+        <div class="oh-controls">
+          <label class="oh-field oh-field--grow">
+            <span>Branch, town or postcode</span>
+            <input type="search" data-oh-q placeholder="e.g. Leeds or M1" autocomplete="off" />
+          </label>
+          <label class="oh-field">
+            <span>Day</span>
+            <select data-oh-day>
+              {WEEKDAY_ORDER.map((d, i) => <option value={String(i)} selected={i === 0}>{d.full}</option>)}
+            </select>
+          </label>
+          <label class="oh-check">
+            <input type="checkbox" data-oh-late />
+            <span>Open until 11pm or later</span>
+          </label>
+        </div>
+        <p class="oh-count mono-num" aria-live="polite" data-oh-count>Showing {rows.length} of {rows.length} branches</p>
+
+        <div class="oh-table-wrap oh-table-wrap--tall">
+          <table class="oh-table oh-table--finder">
+            <thead>
+              <tr>
+                <th scope="col">Branch</th>
+                <th scope="col">Town</th>
+                <th scope="col">Postcode</th>
+                <th scope="col" data-oh-dayhead>Hours on Monday</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr data-q={r.q} data-h={r.h}>
+                  <th scope="row"><a href={`/locations/${r.slug}/`}>{r.name}</a></th>
+                  <td>{r.town}</td>
+                  <td class="mono-num">{r.postcode}</td>
+                  <td class="mono-num" data-oh-cell>{r.mon ? range(r.mon.open, r.mon.close) : 'Check the branch'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="oh-empty" data-oh-empty hidden>No branch matches that search. Try a town name or the first part of a postcode.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CategoryGuide
+    copy={OPENING_HOURS_COPY}
+    items={MENU_ITEMS}
+    allItems={MENU_ITEMS}
+    kicker="Opening hours guide"
+    faqTitle="Nando's Opening Hours FAQs"
+    actions={[
+      { href: '#oh-finder', label: 'Find branch hours' },
+      { href: '/locations/', label: 'All Nando\'s locations' },
+    ]}
+  />
+</BaseLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-oh-finder]');
+  if (root) {
+    const q = root.querySelector<HTMLInputElement>('[data-oh-q]')!;
+    const daySel = root.querySelector<HTMLSelectElement>('[data-oh-day]')!;
+    const late = root.querySelector<HTMLInputElement>('[data-oh-late]')!;
+    const count = root.querySelector<HTMLElement>('[data-oh-count]')!;
+    const head = root.querySelector<HTMLElement>('[data-oh-dayhead]')!;
+    const empty = root.querySelector<HTMLElement>('[data-oh-empty]')!;
+    const rows = [...root.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+    const parsed = rows.map((tr) => ({
+      tr,
+      q: tr.dataset.q || '',
+      cell: tr.querySelector<HTMLElement>('[data-oh-cell]')!,
+      days: (tr.dataset.h || '').split(';').map((s) => {
+        const [text, isLate] = s.split('|');
+        return { text: text || '', late: isLate === '1' };
+      }),
+    }));
+
+    // Start on the current weekday in the UK (Monday = 0), so the table matches the day of the visit.
+    const ukDay = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'Europe/London' }).format(new Date());
+    const idx = [...daySel.options].findIndex((o) => o.text === ukDay);
+    if (idx >= 0) daySel.selectedIndex = idx;
+
+    const render = () => {
+      const term = q.value.trim().toLowerCase().replace(/\s+/g, ' ');
+      const compact = term.replace(/\s+/g, '');
+      const d = Number(daySel.value);
+      head.textContent = `Hours on ${daySel.options[daySel.selectedIndex].text}`;
+      let shown = 0;
+      for (const r of parsed) {
+        const day = r.days[d] || { text: '', late: false };
+        r.cell.textContent = day.text || 'Check the branch';
+        const match = (!term || r.q.includes(term) || r.q.includes(compact)) && (!late.checked || day.late);
+        r.tr.hidden = !match;
+        if (match) shown++;
+      }
+      count.textContent = `Showing ${shown} of ${parsed.length} branches`;
+      empty.hidden = shown > 0;
+    };
+    q.addEventListener('input', render);
+    daySel.addEventListener('change', render);
+    late.addEventListener('change', render);
+    render();
+  }
+</script>
+
+<style>
+  .oh-stack {
+    display: grid;
+    gap: 22px;
+  }
+  .oh-head {
+    max-width: 760px;
+    margin: 18px auto 0;
+    text-align: center;
+  }
+  .oh-head h2,
+  .oh-holiday h2 {
+    margin: 0 0 10px;
+    font-size: clamp(26px, 3.4vw, 36px);
+  }
+  .oh-head p,
+  .oh-note {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--ink-secondary);
+  }
+  .oh-note {
+    font-size: 14px;
+    text-align: center;
+  }
+  .oh-table-wrap {
+    overflow-x: auto;
+    border: 2px solid var(--nandos-black);
+    border-radius: 18px;
+    background: var(--bg-surface);
+    box-shadow: 8px 8px 0 var(--accent-amber);
+  }
+  .oh-table-wrap--tall {
+    max-height: 640px;
+    overflow-y: auto;
+  }
+  .oh-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+  .oh-table th,
+  .oh-table td {
+    padding: 11px 14px;
+    text-align: left;
+    border-bottom: 1px dashed var(--border-strong);
+    white-space: nowrap;
+  }
+  .oh-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--bg-charcoal);
+    color: var(--ink-on-dark);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .oh-table tbody tr:hover {
+    background: var(--accent-amber-soft);
+  }
+  .oh-table small {
+    color: var(--ink-muted);
+  }
+  .oh-table a {
+    color: var(--ink-primary);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .oh-table a:hover {
+    color: var(--brand-peri);
+    text-decoration: underline;
+  }
+  .oh-holiday {
+    padding: clamp(22px, 3vw, 32px);
+    border: 2px solid var(--nandos-black);
+    border-radius: 20px;
+    background: var(--accent-amber-soft);
+    text-align: center;
+  }
+  .oh-holiday p {
+    max-width: 760px;
+    margin: 0 auto;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--ink-secondary);
+  }
+  .oh-finder {
+    display: grid;
+    gap: 14px;
+  }
+  .oh-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px;
+  }
+  .oh-field {
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .oh-field--grow {
+    flex: 1 1 260px;
+  }
+  .oh-field input,
+  .oh-field select {
+    min-height: 46px;
+    padding: 0 14px;
+    border: 2px solid var(--nandos-black);
+    border-radius: 12px;
+    background: var(--bg-surface);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .oh-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .oh-check input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--brand-peri);
+  }
+  .oh-count {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+  .oh-empty {
+    margin: 0;
+    padding: 18px;
+    text-align: center;
+    color: var(--ink-secondary);
+  }
+  @media (max-width: 599px) {
+    .oh-table th,
+    .oh-table td {
+      padding: 10px;
+      font-size: 14px;
+    }
+    .oh-table--finder td:nth-child(2) {
+      display: none;
+    }
+    .oh-table--finder thead th:nth-child(2) {
+      display: none;
+    }
+  }
+</style>

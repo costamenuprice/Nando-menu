@@ -1,7 +1,8 @@
 import type { CategoryCopy } from '../category-copy';
 
 // Festive guide copy. The Christmas Cracker (from £13.25, 705 kcal) was seen on Nando's order
-// menu on 2026-12-04. 2025 items and launch date from press coverage of the 2025 menu.
+// menu on 2026-12-04. Fillings, the 4 January end date and eat in, collect and delivery come from
+// Bloom Magazine launch coverage (Northern Ireland, 23 Nov 2026), checked 2026-12-18. 2025 items and launch date from press coverage of the 2025 menu.
 export const FESTIVE_COPY: CategoryCopy = {
   intro: [
     "Searching for the Nando's Christmas menu for 2026 in the UK? This year the order menu shows one festive special, The Christmas Cracker. It costs from £13.25 and comes to 705 kcal at a standard branch outside London.",
@@ -15,8 +16,8 @@ export const FESTIVE_COPY: CategoryCopy = {
       h: "What Is The Christmas Cracker at Nando's?",
       img: 'grilled-chicken-burger',
       p: [
-        'The Christmas Cracker is a festive burger in the Burgers, Pittas and Wraps section. Nando\'s describes a chicken breast grilled in your chosen spice in a festive burger. It costs from £13.25 on its own and comes to 705 kcal.',
-        'We have not seen the full topping list, so we do not guess it. Ask the team or check the app for the latest description at your branch. London and airport branches may charge more for the same burger.',
+        'The Christmas Cracker is a festive burger in the Burgers, Pittas and Wraps section. It pairs a chicken breast grilled in your chosen spice with a parsnip hash brown. It costs from £13.25 on its own and comes to 705 kcal.',
+        'The burger also has brie, red pepper chutney, salad leaves and Garlic PERinaise. Everything comes in a rustic Portuguese roll, as described in coverage of its launch. London and airport branches may charge more for the same burger.',
       ],
     },
     {
@@ -31,7 +32,7 @@ export const FESTIVE_COPY: CategoryCopy = {
       h: "When Does the Nando's Festive Menu Start and Finish?",
       img: 'whole-chicken',
       p: [
-        "Nando's has not shown a fixed end date for the 2026 festive special. The 2025 festive menu launched on 18 November 2025 for a limited time. Check the app before each visit, because limited time dishes do not stay forever.",
+        'Launch coverage from 23 November 2026 says the burger stays until 4 January. That coverage was for Northern Ireland, so check the app in other nations. The 2025 festive menu launched on 18 November 2025 for a limited time.',
         'If the festive burger has gone, the [Whole Chicken](/peri-peri-chicken/whole-chicken/) still makes a good centrepiece. It costs £17.25 and comes to 1,159 kcal, enough for two or three people. See our [PERi-PERi chicken menu](/peri-peri-chicken/) for every cut and price.',
       ],
     },
@@ -93,6 +94,14 @@ export const FESTIVE_COPY: CategoryCopy = {
       answer: 'The Christmas Cracker comes to 705 kcal on its own, before any sides. Add PERi-Salted Chips and the meal reaches 1,203 kcal in total. Choose Tenderstem Broccoli instead to keep the meal to 737 kcal.',
     },
     {
+      question: "What is in The Christmas Cracker at Nando's?",
+      answer: 'It has a chicken breast grilled in your spice with a parsnip hash brown. Brie, red pepper chutney, salad leaves and Garlic PERinaise fill a rustic Portuguese roll. Brie contains milk, so ask about allergens before you order.',
+    },
+    {
+      question: "When does the Nando's Christmas Cracker finish?",
+      answer: 'Launch coverage dated 23 November 2026 says it stays until 4 January. That report covered Northern Ireland branches, so check the app wherever you are. Limited time dishes leave the menu once the festive season ends.',
+    },
+    {
       question: "Is The Total Sleigh back at Nando's?",
       answer: 'The Total Sleigh was not on the order menu we checked this December. It was part of the 2025 festive menu for a limited time. Check the app in case Nando\'s brings it back later.',
     },
@@ -102,7 +111,7 @@ export const FESTIVE_COPY: CategoryCopy = {
     },
     {
       question: "Is Nando's open on Christmas Day?",
-      answer: 'We do not list Christmas Day opening hours for Nando\'s branches. Hours over the holidays can differ from normal days at each restaurant. Check the official branch page before you plan a festive visit.',
+      answer: 'We do not list Christmas Day opening hours for Nando\'s branches. Nando\'s sets holiday hours branch by branch, so check the official branch page. Our [opening hours guide](/nandos-opening-hours/) shows the normal weekly times for each branch.',
     },
     {
       question: "Can I get PERi-Chicken Gravy at Nando's this Christmas?",

@@ -452,7 +452,7 @@ export const LEGAL_PAGES: LegalPage[] = [
       {
         h: 'Where Do Festive Menu Details Come From?',
         p: [
-          'The Christmas Cracker details come from the order menu we saw on 4 December 2026. The 2025 festive menu facts come from public press coverage of its launch.',
+          'The Christmas Cracker price and calories come from the order menu we saw on 4 December 2026. Its fillings and end date come from Bloom Magazine launch coverage in Northern Ireland. The 2025 festive menu facts come from public press coverage of its launch.',
         ],
       },
       {

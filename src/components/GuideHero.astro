@@ -18,12 +18,16 @@ interface Props {
   ticketTitle: string;
   ticketNote: string;
   dishes: MenuItem[];
+  /** Text lines shown on the ticket instead of dishes (opening hours page). */
+  lines?: { label: string; value: string; note?: string }[];
+  /** Small label at the top right of the ticket. */
+  ticketFig?: string;
   /** Big outline word behind the hero. */
   watermark: string;
   tone?: 'red' | 'blue' | 'amber' | 'green';
 }
 
-const { crumb, kicker, title, accent, intro, actions, facts, ticketTitle, ticketNote, dishes, watermark, tone = 'red' } = Astro.props;
+const { crumb, kicker, title, accent, intro, actions, facts, ticketTitle, ticketNote, dishes, lines, ticketFig = '£ · kcal', watermark, tone = 'red' } = Astro.props;
 ---
 
 <section class={`gh gh--${tone}`}>
@@ -51,8 +55,18 @@ const { crumb, kicker, title, accent, intro, actions, facts, ticketTitle, ticket
     <figure class="gh__ticket">
       <figcaption class="gh__ticket-head">
         <span>{ticketTitle}</span>
-        <span class="mono-num">£ · kcal</span>
+        <span class="mono-num">{ticketFig}</span>
       </figcaption>
+      {lines && lines.length > 0 ? (
+        <ul class="gh__dishes gh__lines">
+          {lines.map((l, i) => (
+            <li style={`--i: ${i}`}>
+              <span class="gh__line-label">{l.label}</span>
+              <span class="gh__dish-fig mono-num"><b>{l.value}</b>{l.note}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
       <ol class="gh__dishes">
         {dishes.map((d, i) => (
           <li style={`--i: ${i}`}>
@@ -64,6 +78,7 @@ const { crumb, kicker, title, accent, intro, actions, facts, ticketTitle, ticket
           </li>
         ))}
       </ol>
+      )}
       <p class="gh__ticket-note">{ticketNote}</p>
     </figure>
   </div>
@@ -312,6 +327,18 @@ const { crumb, kicker, title, accent, intro, actions, facts, ticketTitle, ticket
   }
   .gh__dish-fig b {
     font-size: 16px;
+    color: var(--nandos-black);
+  }
+  .gh__lines li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 4px;
+  }
+  .gh__line-label {
+    font-weight: 800;
+    font-size: 15px;
     color: var(--nandos-black);
   }
   .gh__ticket-note {

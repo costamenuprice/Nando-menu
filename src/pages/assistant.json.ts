@@ -13,6 +13,7 @@ import { HALAL_COPY } from '../data/guide-copy/halal';
 import { SPICE_COPY } from '../data/guide-copy/spice';
 import { BREAKFAST_COPY } from '../data/guide-copy/breakfast';
 import { FESTIVE_COPY } from '../data/guide-copy/festive';
+import { OPENING_HOURS_COPY } from '../data/guide-copy/openingHours';
 import type { AssistantData } from '../lib/assistant';
 
 // Knowledge file for the on-site Menu Helper. Every answer it gives comes from this data,
@@ -30,6 +31,7 @@ const GUIDE_PAGES: [CategoryCopy, string, string][] = [
   [SPICE_COPY, '/nandos-spice-levels/', 'Spice levels'],
   [BREAKFAST_COPY, '/breakfast-menu/', 'Breakfast menu'],
   [FESTIVE_COPY, '/christmas-festive-menu/', 'Christmas menu'],
+  [OPENING_HOURS_COPY, '/nandos-opening-hours/', 'Opening hours'],
   [CALCULATOR_COPY, '/nutrition-calculator/', 'Nutrition calculator'],
 ];
 

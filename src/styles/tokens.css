@@ -1,3 +1,23 @@
+/* Metric-matched fallback for Poppins (Arial scaled to Poppins widths and line metrics),
+   so text does not reflow when the web font swaps in. This keeps CLS low on every page. */
+@font-face {
+  font-family: 'Poppins Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  font-weight: 100 500;
+  size-adjust: 107.7%;
+  ascent-override: 97.5%;
+  descent-override: 32.5%;
+  line-gap-override: 9.3%;
+}
+@font-face {
+  font-family: 'Poppins Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  font-weight: 600 900;
+  size-adjust: 105%;
+  ascent-override: 100%;
+  descent-override: 33.3%;
+  line-gap-override: 9.5%;
+}
 :root {
   /* Core Surfaces & Crisp High-Contrast Light / Jet Black */
   --bg-canvas: #F6F7F9;
@@ -63,9 +83,9 @@
   --ui-soft: var(--bg-surface-warm);
 
   /* Typography */
-  --font-display: 'Poppins', system-ui, -apple-system, sans-serif;
-  --font-body: 'Poppins', system-ui, -apple-system, sans-serif;
-  --font-mono: 'Poppins', system-ui, -apple-system, sans-serif;
+  --font-display: 'Poppins', 'Poppins Fallback', system-ui, -apple-system, sans-serif;
+  --font-body: 'Poppins', 'Poppins Fallback', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Poppins', 'Poppins Fallback', system-ui, -apple-system, sans-serif;
 
   /* Radii & Elevation */
   --radius-sm: 8px;
