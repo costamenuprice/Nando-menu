@@ -451,7 +451,7 @@ const heroBubbles = ['spicy-rice', 'long-stem-broccoli', 'one-pastel-de-nata']
             <!-- Live Allergen Summary -->
             <div class="tray-allergens">
               <div class="tray-allergens__head">
-                <strong>Meal Recipe Allergens</strong>
+                <strong>Meal Allergens</strong>
                 <a href="/allergen-menu/">Full Allergen Matrix &rarr;</a>
               </div>
               <div class="tray-allergens__tags" id="tot-allergens">
@@ -720,6 +720,7 @@ const heroBubbles = ['spicy-rice', 'long-stem-broccoli', 'one-pastel-de-nata']
       let totalQty = 0, cal = 0, price = 0, pro = 0, fat = 0, carb = 0, fib = 0, salt = 0;
       let estCount = 0;
       const allergenTokens = new Set();
+      const traceTokens = new Set();
 
       const lines = tray.map((entry) => {
         const item = byId[entry.id];
@@ -743,6 +744,14 @@ const heroBubbles = ['spicy-rice', 'long-stem-broccoli', 'one-pastel-de-nata']
           cont.split(',').forEach((part) => {
             const cleaned = part.trim();
             if (cleaned) allergenTokens.add(cleaned);
+          });
+        }
+        // Shared kitchen traces are listed separately, so a dish with none declared never looks safe.
+        const may = item.allergens?.mayContain || '';
+        if (may && !/^none/i.test(may.trim())) {
+          may.replace(/\([^)]*\)/g, '').split(',').forEach((part) => {
+            const cleaned = part.trim();
+            if (cleaned && !/shared|kitchen|trace/i.test(cleaned)) traceTokens.add(cleaned);
           });
         }
 
@@ -811,13 +820,17 @@ const heroBubbles = ['spicy-rice', 'long-stem-broccoli', 'one-pastel-de-nata']
         elTrayList.innerHTML = '<p class="tray-empty-msg">Your tray is empty. Click <strong>+ Add to Meal</strong> on any dish to calculate totals.</p>';
         mobileBar.hidden = true;
       } else {
-        if (allergenTokens.size === 0) {
-          elAllergens.innerHTML = '<span class="tag tag--vegan">No declared recipe allergens among current items (check traces)</span>';
-        } else {
-          elAllergens.innerHTML = [...allergenTokens]
-            .map((a) => `<span class="tag tag--peri">${a}</span>`)
-            .join('');
-        }
+        const containsHtml = allergenTokens.size
+          ? `<span class="tray-allergens__label">Contains</span>${[...allergenTokens].map((a) => `<span class="tag tag--peri">${a}</span>`).join('')}`
+          : '<span class="tag tag--neutral">No recipe allergens listed for these items</span>';
+        // A trace already listed under Contains (e.g. "Milk (served with butter)") is not repeated.
+        const firstWord = (s) => s.toLowerCase().replace(/[^a-z ]/g, ' ').trim().split(/\s+/)[0].replace(/s$/, '');
+        const containedWords = new Set([...allergenTokens].map(firstWord));
+        const traceList = [...traceTokens].filter((t) => !containedWords.has(firstWord(t)));
+        const traceHtml = traceList.length
+          ? `<span class="tray-allergens__label">May contain (shared kitchen)</span>${traceList.map((a) => `<span class="tag tag--neutral">${a}</span>`).join('')}`
+          : '';
+        elAllergens.innerHTML = `${containsHtml}${traceHtml}<span class="tray-allergens__label">Kitchens share grills and fryers, so no dish is allergen free. Check with staff.</span>`;
         elTrayList.innerHTML = lines.join('');
         mobCal.textContent = `${cal.toLocaleString()} kcal`;
         mobPrice.textContent = `£${price.toFixed(2)} (${totalQty})`;
@@ -1583,6 +1596,15 @@ const heroBubbles = ['spicy-rice', 'long-stem-broccoli', 'one-pastel-de-nata']
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
+  }
+
+  /* Group labels are written by script (innerHTML), so they need :global to get styled. */
+  .tray-allergens__tags :global(.tray-allergens__label) {
+    flex-basis: 100%;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-secondary);
   }
 
   .tray-section {

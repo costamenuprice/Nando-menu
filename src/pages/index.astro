@@ -3,7 +3,8 @@ import FEATURED from '../data/featured.json';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MenuCard from '../components/MenuCard.astro';
 import FaqAccordion from '../components/FaqAccordion.astro';
-import { MENU_CATEGORIES, getHomepageItemsByCategory, getTop10Items, getItemRoute, MENU_ITEMS } from '../data/menu';
+import { MENU_CATEGORIES, getHomepageItemsByCategory, getItemRoute, MENU_ITEMS } from '../data/menu';
+import { heroMain, heroChips, orbitCats, rainImages, thumbnail, cardSrcsets } from '../data/home-images';
 import { UK_LOCATIONS } from '../data/locations';
 import { SITE_INFO } from '../data/site';
 import { HOME_INTRO, HOME_CATEGORY_TEXT, HOME_FAQS, HOME_CONCLUSION } from '../data/homeContent';
@@ -21,24 +22,6 @@ const faqLd = {
 };
 
 const totalMenuItems = MENU_ITEMS.filter((i) => i.homepage !== false).length;
-const top10Items = getTop10Items();
-// Hero: the #1 pick sits on the plate, three more float around it as price cards.
-const heroMain = top10Items[0];
-const heroChips = [top10Items[1], top10Items[3], top10Items[4]].filter(Boolean);
-// Hero orbit: every menu category circles the plate as a photo link.
-const orbitCats = MENU_CATEGORIES.map((c) => ({
-  c,
-  img: MENU_ITEMS.find((i) => i.categoryId === c.id && i.image)?.image,
-})).filter((o) => o.img);
-// Hero rain: drinks, desserts and dishes keep falling behind the plate (decorative).
-const rainImages = [
-  ...new Set(
-    ['drinks', 'desserts', 'chicken', 'sides', 'burgers', 'drinks', 'desserts', 'starter', 'dips', 'salads']
-      .flatMap((cat, n) => MENU_ITEMS.filter((i) => i.categoryId === cat && i.image).slice(n > 5 ? 1 : 0, n > 5 ? 2 : 1))
-      .map((i) => i.image as string)
-      .filter((src) => src !== heroMain?.image),
-  ),
-].slice(0, 10);
 const branchLookupPayload: Record<string, { b: string; pc: string; pu: string; t: string; n: string; h: number; bf: number }> = {};
 for (const l of UK_LOCATIONS) {
   branchLookupPayload[l.slug] = {
@@ -66,7 +49,7 @@ for (const l of UK_LOCATIONS) {
     <div class="hh-rain" aria-hidden="true">
       {rainImages.map((src, i) => (
         <span class="hh-rain__drop" style={`--i: ${i}`}>
-          <img src={src} alt="" width="600" height="327" loading="lazy" fetchpriority="low" decoding="async" />
+          <img src={thumbnail(src)} alt="" width="160" height="160" loading="lazy" fetchpriority="low" decoding="async" />
         </span>
       ))}
     </div>
@@ -83,7 +66,7 @@ for (const l of UK_LOCATIONS) {
         <p class="home-hero__lead home-hero__lead--soft">{HOME_INTRO[1]}</p>
 
         <dl class="hh-stats mono-num">
-          <div><dt>UK dishes</dt><dd>{totalMenuItems}</dd></div>
+          <div><dt>Dishes on this page</dt><dd>{totalMenuItems}</dd></div>
           <div><dt>Categories</dt><dd>{MENU_CATEGORIES.length}</dd></div>
           <div><dt>Price range</dt><dd>£1 to £59.95</dd></div>
         </dl>
@@ -100,7 +83,7 @@ for (const l of UK_LOCATIONS) {
             {orbitCats.map(({ c, img }, i) => (
               <a href={c.route} class="hh-orbit__item" style={`--i: ${i}`}>
                 <span class="hh-orbit__bubble">
-                  <img src={img} alt="" width="600" height="327" loading="lazy" decoding="async" />
+                  <img src={thumbnail(img)} alt="" width="160" height="160" loading="lazy" fetchpriority="low" decoding="async" />
                   <span class="hh-orbit__name">{c.shortTitle}</span>
                 </span>
               </a>
@@ -108,7 +91,7 @@ for (const l of UK_LOCATIONS) {
           </nav>
           {heroChips.map((item, i) => (
             <a href={getItemRoute(item)} class={`hh-chip hh-chip--${i + 1}`}>
-              <img src={item.image} alt={`Nando's ${item.name}`} width="56" height="56" loading="eager" decoding="async" />
+              <img src={thumbnail(item.image)} alt={`Nando's ${item.name}`} width="56" height="56" loading="lazy" decoding="async" />
               <span>
                 <strong>{item.name}</strong>
                 <em class="mono-num">{item.price} · {item.caloriesLabel}</em>
@@ -161,7 +144,7 @@ for (const l of UK_LOCATIONS) {
           <button type="button" class="filter-chip is-active" data-filter="all">All</button>
           <button type="button" class="filter-chip" data-filter="vegan">Vegan</button>
           <button type="button" class="filter-chip" data-filter="veg">Vegetarian</button>
-          <button type="button" class="filter-chip" data-filter="gf">Gluten-Free*</button>
+          <button type="button" class="filter-chip" data-filter="gf">Gluten-Free Recipe*</button>
           <button type="button" class="filter-chip" data-filter="protein">High Protein</button>
           <button type="button" class="filter-chip" data-filter="under450">Under 450 kcal</button>
           <button type="button" class="filter-chip" data-filter="under7">Under £7</button>
@@ -178,6 +161,12 @@ for (const l of UK_LOCATIONS) {
 
         <span class="filter-count mono-num" id="home-filter-count">{totalMenuItems} items</span>
       </div>
+      <p class="gf-filter-note" id="home-gf-note" hidden>
+        *No gluten in the recipe. Nando's cooks on shared grills and fryers, so gluten traces are possible. This is not a list of coeliac safe dishes. <a href="/allergen-menu/">Check the allergen guide</a>.
+      </p>
+      <p class="gf-filter-note">
+        This page lists {totalMenuItems} dishes. {MENU_ITEMS.length - totalMenuItems} more regional or unconfirmed dishes have their own pages and appear in the <a href="/nutrition-calculator/">nutrition calculator</a>.
+      </p>
 
       <nav class="cat-pills" aria-label="Jump to menu category">
         {
@@ -195,7 +184,7 @@ for (const l of UK_LOCATIONS) {
   <div class="container">
     <div class="empty-filter panel" id="home-empty-state" hidden>
       <h3>No menu items match your current filter</h3>
-      <p>Clear your search or switch back to &ldquo;All&rdquo; to browse all 12 categories.</p>
+      <p id="home-empty-hint">Clear your search to browse all 12 categories.</p>
       <button type="button" class="btn btn--primary" id="home-reset-filters">Reset Filters</button>
     </div>
   </div>
@@ -225,7 +214,7 @@ for (const l of UK_LOCATIONS) {
 
             <div class="menu-grid">
               {items.map((item) => (
-                <MenuCard item={item} categoryLabel={category.title} />
+                <MenuCard item={item} categoryLabel={category.title} imageSrcset={cardSrcsets.get(item.image)} />
               ))}
             </div>
           </section>
@@ -466,6 +455,17 @@ for (const l of UK_LOCATIONS) {
 
       if (countLabel) countLabel.textContent = `${visibleTotal} ${visibleTotal === 1 ? 'item' : 'items'}`;
       if (emptyState) emptyState.hidden = visibleTotal > 0;
+      const gfNote = document.getElementById('home-gf-note');
+      if (gfNote) gfNote.hidden = activeFilter !== 'gf';
+      // Recovery advice that fits what is actually active (search, filter or both)
+      const hint = document.getElementById('home-empty-hint');
+      if (hint && visibleTotal === 0) {
+        hint.textContent = query && activeFilter !== 'all'
+          ? 'Clear your search or choose All in the filters to see every dish.'
+          : query
+            ? 'No dish name matches your search. Check the spelling or clear the search.'
+            : 'No dishes match this filter. Choose All to see every dish.';
+      }
     }
 
     searchInput?.addEventListener('input', (e) => {
@@ -659,7 +659,6 @@ for (const l of UK_LOCATIONS) {
     line-height: 1.04;
     letter-spacing: -0.03em;
     margin-top: 12px;
-    animation: heroFadeUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
   }
 
   .home-hero__accent {
@@ -679,7 +678,6 @@ for (const l of UK_LOCATIONS) {
     font-size: clamp(15px, 1.25vw, 17px);
     line-height: 1.65;
     max-width: 56ch;
-    animation: heroFadeUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
   }
 
   .home-hero__lead--soft {
@@ -727,7 +725,6 @@ for (const l of UK_LOCATIONS) {
     width: min(100%, 470px);
     aspect-ratio: 1;
     margin-inline: auto;
-    animation: heroMediaReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
   }
 
   .hh-plate {
@@ -1022,7 +1019,9 @@ for (const l of UK_LOCATIONS) {
     .hh-orbit__bubble,
     .hh-orbit__bubble img,
     .hh-plate__ring,
-    .hh-chip {
+    .hh-chip,
+    .hh-badge,
+    .hh-stats {
       animation: none;
     }
     .hh-rain {
@@ -1154,6 +1153,16 @@ for (const l of UK_LOCATIONS) {
     font-weight: 700;
     color: var(--ink-primary);
     margin-left: auto;
+  }
+
+  .gf-filter-note {
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+  }
+  .gf-filter-note a {
+    color: inherit;
+    text-decoration: underline;
   }
 
   .explorer-sort-select {
@@ -1315,7 +1324,7 @@ for (const l of UK_LOCATIONS) {
   .menu-category__no small {
     font-size: 16px;
     font-weight: 800;
-    color: var(--ink-muted);
+    color: var(--ink-secondary);
     -webkit-text-stroke: 0;
   }
   .menu-category .section-header__title::after {

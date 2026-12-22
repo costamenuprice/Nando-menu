@@ -119,7 +119,7 @@ export const CONTACT_SECTIONS: LegalSection[] = [
   {
     h: "How Can You Contact Nando's Menu UK?",
     p: [
-      `The best way to reach us is by email at ${MAIL}. We do not offer phone, chat or social media support at present.`,
+      `The best way to reach us is by email at ${MAIL}. We do not offer phone, live chat with a person or social media support at present.`,
       'We aim to reply within a few working days, but busy weeks may take longer.',
     ],
     links: [{ label: `Email ${MAIL}`, href: `mailto:${MAIL}` }],

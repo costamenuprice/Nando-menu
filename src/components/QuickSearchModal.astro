@@ -21,8 +21,11 @@ import { MENU_ITEMS } from '../data/menu';
       <button type="button" class="qs-pill" data-qs-mode="under7">Under £7</button>
       <button type="button" class="qs-pill" data-qs-mode="under450">Under 450 kcal</button>
       <button type="button" class="qs-pill" data-qs-mode="vegan">Vegan</button>
-      <button type="button" class="qs-pill" data-qs-mode="gf">Gluten-Free*</button>
+      <button type="button" class="qs-pill" data-qs-mode="gf">Gluten-Free Recipe*</button>
     </div>
+    <p class="qs-gf-note" id="qs-gf-note" hidden>
+      *No gluten in the recipe. Nando's cooks on shared grills and fryers, so gluten traces are possible. This is not a list of coeliac safe dishes. <a href="/allergen-menu/">Check the allergen guide</a>.
+    </p>
 
     <div class="qs-results" id="qs-results" aria-live="polite">
       <div class="qs-loading">Type to search all {MENU_ITEMS.length} dishes...</div>
@@ -117,6 +120,18 @@ import { MENU_ITEMS } from '../data/menu';
     border-bottom: 1px solid var(--border-subtle);
   }
 
+  .qs-gf-note {
+    margin: 0;
+    padding: 8px 16px;
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .qs-gf-note a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
   .qs-pill {
     padding: 5px 12px;
     border-radius: var(--radius-pill);
@@ -142,6 +157,8 @@ import { MENU_ITEMS } from '../data/menu';
 
   .qs-results {
     overflow-y: auto;
+    /* Stop the page behind the modal from scrolling when the list reaches its end */
+    overscroll-behavior: contain;
     padding: 8px;
     display: flex;
     flex-direction: column;

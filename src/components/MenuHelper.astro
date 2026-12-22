@@ -378,11 +378,21 @@ const SUGGESTIONS = [
   }
 
   @media (max-width: 760px) {
+    /* Phones: a round icon button, so it does not cover titles or the nutrition panels.
+       The label stays in the page for screen readers. */
     .mh-fab {
       right: 12px;
       bottom: 14px;
-      padding: 10px 14px;
+      padding: 12px;
       font-size: 13px;
+    }
+    .mh-fab span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
     }
     body:has(.loc-actionbar) .mh-fab,
     body:has(.mobile-tray-bar:not([hidden])) .mh-fab {

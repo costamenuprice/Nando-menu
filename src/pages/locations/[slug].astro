@@ -376,7 +376,7 @@ const jsonLd = {
         </div>
       </div>
 
-      <ItemGuide copy={copy} name={`Nando's ${loc.branch}`} label={`Guide to Nando's ${loc.branch}`} only={guideParts.map.only} startNum={guideParts.map.start} showFaq={false} toc />
+      <ItemGuide copy={copy} name={`Nando's ${loc.branch}`} label={`Guide to Nando's ${loc.branch}`} only={guideParts.map.only} startNum={guideParts.map.start} showFaq={false} toc tocOrder={(['map', 'menu', 'halal', 'hours', 'nearby'] as const).flatMap((k) => guideParts[k].only)} />
 
       <!-- 5b. What to order -->
       {

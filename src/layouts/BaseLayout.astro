@@ -353,6 +353,8 @@ const siteLd =
             list = [...list].sort((a, b) => b.pr - a.pr);
           }
 
+          const gfNote = document.getElementById('qs-gf-note');
+          if (gfNote) gfNote.hidden = qsMode !== 'gf';
           qsResults.innerHTML = '';
           const slice = list.slice(0, 18);
           if (slice.length === 0) {

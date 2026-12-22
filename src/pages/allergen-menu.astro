@@ -82,7 +82,7 @@ const totalItems = categoryTables.reduce((sum, g) => sum + g.items.length, 0);
             </select>
           </div>
           <div>
-            <label for="alg-avoid">Exclude &ldquo;Contains&rdquo; Allergen</label>
+            <label for="alg-avoid">Hide Dishes With This Allergen</label>
             <select id="alg-avoid">
               <option value="none">Show All Dishes</option>
               <option value="gluten">Avoid Gluten / Wheat / Barley</option>
@@ -95,12 +95,20 @@ const totalItems = categoryTables.reduce((sum, g) => sum + g.items.length, 0);
               <option value="sulphites">Avoid Sulphites</option>
               <option value="celery">Avoid Celery</option>
             </select>
+            <label class="alg-check">
+              <input type="checkbox" id="alg-traces" checked />
+              Also hide dishes that may contain it (shared kitchen)
+            </label>
           </div>
           <div>
             <label for="alg-search">Search Dish</label>
             <input type="search" id="alg-search" placeholder="e.g. Butterfly, Chips, Wrap..." />
           </div>
         </div>
+
+        <p class="alg-note">
+          The filter lists the 9 allergens that appear in our dish data. Peanuts, fish, crustaceans, molluscs and lupin are not listed for any dish we track. This is not a promise that a dish is free of them, so check the official Nando&apos;s allergen guide and ask staff.
+        </p>
 
         <div class="allergen-rail-row">
           <nav class="allergen-pills" aria-label="Jump to category allergen table">
@@ -163,6 +171,7 @@ const totalItems = categoryTables.reduce((sum, g) => sum + g.items.length, 0);
                       data-cat={category.id}
                       data-item={row.name.toLowerCase()}
                       data-contains={row.contains.toLowerCase()}
+                      data-may={row.mayContain.toLowerCase()}
                     >
                       <td>
                         <a href={row.route} class="alg-item-link">
@@ -205,6 +214,19 @@ const totalItems = categoryTables.reduce((sum, g) => sum + g.items.length, 0);
     const emptyBox = document.getElementById('alg-empty');
     const totalEl = document.getElementById('alg-total-count');
     const sections = document.querySelectorAll('[data-alg-section]');
+    const traces = document.getElementById('alg-traces');
+    // Data uses mixed wording ("Egg" and "Eggs", "Wheat", "Almonds"), so match on keyword patterns.
+    const AVOID = {
+      gluten: /gluten|wheat|barley|spelt|rye|oats?\b/,
+      milk: /milk|dairy|cheese|butter|cream/,
+      eggs: /\beggs?\b/,
+      soya: /\bsoy/,
+      mustard: /mustard/,
+      sesame: /sesame/,
+      nuts: /nut|almond|cashew|macadamia|pistachio|hazelnut|pecan|walnut/,
+      sulphites: /sulph|sulfite/,
+      celery: /celery/,
+    };
 
     function applyFilter() {
       const catVal = selCat ? selCat.value : 'all';
@@ -227,8 +249,11 @@ const totalItems = categoryTables.reduce((sum, g) => sum + g.items.length, 0);
         rows.forEach((row) => {
           const itemText = row.getAttribute('data-item') || '';
           const contText = row.getAttribute('data-contains') || '';
+          const mayText = row.getAttribute('data-may') || '';
+          const re = AVOID[avoidVal];
+          const hit = re ? re.test(contText) || (traces?.checked && re.test(mayText)) : false;
 
-          const matchAvoid = avoidVal === 'none' || !contText.includes(avoidVal);
+          const matchAvoid = avoidVal === 'none' || !hit;
           const matchSearch = !query || itemText.includes(query) || contText.includes(query);
           const show = matchAvoid && matchSearch;
 
@@ -255,6 +280,7 @@ const totalItems = categoryTables.reduce((sum, g) => sum + g.items.length, 0);
 
     selCat?.addEventListener('change', applyFilter);
     selAvoid?.addEventListener('change', applyFilter);
+    traces?.addEventListener('change', applyFilter);
     search?.addEventListener('input', applyFilter);
     resetBtn?.addEventListener('click', () => {
       if (selCat) selCat.value = 'all';
@@ -267,6 +293,20 @@ const totalItems = categoryTables.reduce((sum, g) => sum + g.items.length, 0);
 </BaseLayout>
 
 <style>
+  .alg-check {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+  }
+  .alg-note {
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+  }
   .allergen-stack {
     display: grid;
     gap: 28px;

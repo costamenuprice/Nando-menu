@@ -370,7 +370,7 @@ const faqLd = guide
                 {
                   effectiveMacros?.protein ? (
                     <div class="size-live-card">
-                      <span>Protein</span>
+                      <span data-live-protein-label>Protein</span>
                       <strong class="mono-num" style="color: var(--ink-primary);" data-live-protein>{defaultSize?.protein !== undefined ? `${defaultSize.protein}g` : `${effectiveMacros.protein}g`}</strong>
                     </div>
                   ) : (
@@ -420,6 +420,7 @@ const faqLd = guide
             <div>
               <span class="size-explorer__kicker">Nutrition</span>
               <h2 style="font-size: 22px; margin-top: 2px;">Calories &amp; Macros</h2>
+              <p class="bento-scope-note">For the dish on its own. Sides have their own calories and allergens.</p>
             </div>
           </div>
 
@@ -676,6 +677,9 @@ const faqLd = guide
           if (elPrice) elPrice.textContent = price;
           if (elCal) elCal.textContent = cal;
           if (elProtein && protein) elProtein.textContent = protein;
+          // Sizes without their own protein figure (meals with sides) keep the dish-only figure, so say so.
+          const elProteinLabel = document.querySelector('[data-live-protein-label]');
+          if (elProteinLabel) elProteinLabel.textContent = protein || btn === buttons[0] ? 'Protein' : 'Protein (dish only)';
           if (elPct && calNum > 0) elPct.textContent = `${Math.min(100, Math.round((calNum / 2000) * 100))}%`;
           if (elNoteWrap && elNoteSpan) {
             elNoteSpan.textContent = note;
@@ -1228,6 +1232,12 @@ const faqLd = guide
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
   }
+  /* Nutrition and allergen cards stack on tablets and phones instead of squeezing side by side */
+  @media (max-width: 860px) {
+    .item-bento-grid {
+      grid-template-columns: 1fr;
+    }
+  }
 
   .bento-card {
     padding: 24px;
@@ -1242,6 +1252,12 @@ const faqLd = guide
     align-items: flex-start;
     justify-content: space-between;
     gap: 10px;
+  }
+
+  .bento-scope-note {
+    margin-top: 4px;
+    font-size: 12.5px;
+    color: var(--ink-secondary);
   }
 
   .nutrition-dial-row {

@@ -17,9 +17,12 @@ interface Props {
   showFaq?: boolean;
   /** Show an "In this guide" jump list of every section (and the FAQs) above the cards. */
   toc?: boolean;
+  /** Section indexes in the order the page shows them, so the jump list numbers match the cards. */
+  tocOrder?: number[];
 }
 
-const { copy, name, label = 'Dish guide', faqTitle, only, startNum = 1, showSections = true, showFaq = true, toc = false } = Astro.props;
+const { copy, name, label = 'Dish guide', faqTitle, only, startNum = 1, showSections = true, showFaq = true, toc = false, tocOrder } = Astro.props;
+const tocSections = tocOrder ? tocOrder.map((i) => copy.sections[i]).filter(Boolean) : copy.sections;
 // Stable anchor ids, so a jump list rendered in one part can point at cards rendered in another.
 const anchor = (h: string) => 'ig-' + h.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const body = showSections ? (only ? only.map((i) => copy.sections[i]).filter(Boolean) : copy.sections) : [];
@@ -30,7 +33,7 @@ const body = showSections ? (only ? only.map((i) => copy.sections[i]).filter(Boo
     <nav class="ig__toc" aria-label="In this guide">
       <span class="ig__toc-label">In this guide</span>
       <ol>
-        {copy.sections.map((s, i) => (
+        {tocSections.map((s, i) => (
           <li><a href={`#${anchor(s.h)}`}><span class="mono-num">{String(i + 1).padStart(2, '0')}</span>{s.h}</a></li>
         ))}
         {copy.faqs.length > 0 && <li><a href="#ig-faqs"><span aria-hidden="true">?</span>Questions and answers</a></li>}

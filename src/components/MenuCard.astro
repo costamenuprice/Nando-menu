@@ -5,9 +5,10 @@ import { CALC_EXTRA_MACROS } from '../data/guides';
 interface Props {
   item: MenuItem;
   categoryLabel?: string;
+  imageSrcset?: string;
 }
 
-const { item, categoryLabel = '' } = Astro.props;
+const { item, categoryLabel = '', imageSrcset } = Astro.props;
 const itemRoute = getItemRoute(item);
 const cardMacros = item.macros || CALC_EXTRA_MACROS[item.id] || null;
 
@@ -18,7 +19,9 @@ const tagConfig = {
   protein: { label: 'High Protein', cls: 'tag tag--amber' },
 };
 
-const sizeSummary = item.sizeBadge || item.serves || 'Regular';
+// Dishes sold with optional sides show the price of the dish on its own, so the card says so.
+const hasSideOptions = (item.sizes || []).some((s) => /side/i.test(s.label));
+const sizeSummary = item.sizeBadge || item.serves || (hasSideOptions ? 'Price on its own' : 'Regular');
 
 const modalPayload = JSON.stringify({
   id: item.id,
@@ -54,6 +57,8 @@ const modalPayload = JSON.stringify({
     <figure class="menu-card__media">
       <img
         src={item.image}
+        srcset={imageSrcset}
+        sizes={imageSrcset ? 'auto, (min-width: 1150px) 300px, (min-width: 840px) 33vw, (min-width: 550px) 50vw, 100vw' : undefined}
         alt={`Nando's ${item.name}`}
         loading="lazy"
         decoding="async"
@@ -75,7 +80,9 @@ const modalPayload = JSON.stringify({
       <div class="menu-card__tags">
         {(item.dietary || []).slice(0, 1).map((d) => {
           const cfg = tagConfig[d];
-          return <span class={cfg.cls}>{cfg.label}</span>;
+          return d === 'gf'
+            ? <span class={cfg.cls} title="No gluten in the recipe. Shared grills mean traces are possible.">{cfg.label}</span>
+            : <span class={cfg.cls}>{cfg.label}</span>;
         })}
         {
           cardMacros && cardMacros.protein >= 5 ? (
