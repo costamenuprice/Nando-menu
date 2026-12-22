@@ -3988,9 +3988,9 @@ export const ARTICLES: Record<string, LocationArticle> = {
         ],
       },
       {
-        h: 'Kentish Town Road Bus Stop Outside Gails',
+        h: "Kentish Town Road Bus Stop Outside Gail's",
         p: [
-          `Nando's says the Kentish Town Road bus stop outside Gails is two minutes away. TfL lists routes 88, 134, 214 and 393 at the Kentish Town Station stops.`,
+          `Nando's says the Kentish Town Road bus stop outside Gail's is two minutes away. TfL lists routes 88, 134, 214 and 393 at the Kentish Town Station stops.`,
           `A directory also mentions other routes, which we could not confirm with TfL. Check live departures on the TfL website before heading out.`,
         ],
       },
@@ -4040,11 +4040,11 @@ export const ARTICLES: Record<string, LocationArticle> = {
     faqs: [
       {
         q: "How far is Nando's Kentish Town from the station?",
-        a: `Nando's says Kentish Town station is about a four minute walk from the restaurant. The station serves the Northern line and Thameslink trains through London. A bus stop outside Gails on Kentish Town Road is about two minutes away. Check TfL and National Rail for closures before you travel at weekends.`,
+        a: `Nando's says Kentish Town station is about a four minute walk from the restaurant. The station serves the Northern line and Thameslink trains through London. A bus stop outside Gail's on Kentish Town Road is about two minutes away. Check TfL and National Rail for closures before you travel at weekends.`,
       },
       {
         q: 'Which buses stop near the Kentish Town restaurant?',
-        a: `TfL lists routes 88, 134, 214 and 393 at the Kentish Town Station stops. Nando's points riders to the Kentish Town Road stop just outside Gails. A directory names a few other routes that we could not confirm with TfL. Use TfL Journey Planner for live times before heading to any stop.`,
+        a: `TfL lists routes 88, 134, 214 and 393 at the Kentish Town Station stops. Nando's points riders to the Kentish Town Road stop just outside Gail's. A directory names a few other routes that we could not confirm with TfL. Use TfL Journey Planner for live times before heading to any stop.`,
       },
       {
         q: 'What time does the Kentish Town branch close on Sunday?',

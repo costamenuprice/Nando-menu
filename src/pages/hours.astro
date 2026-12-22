@@ -42,6 +42,40 @@ const facts = [
   { n: String(S.lateCount), label: 'open until 11pm on some nights' },
 ];
 
+// Meal times at a glance. Nando's UK has no separate lunch or dinner menu that we could confirm,
+// so lunch and dinner times follow each branch's opening and closing times from the data.
+// Breakfast is served only at Gatwick South Terminal airside (see the breakfast guide).
+const dayOf = (k: string) => DAY_STATS.find((d) => d.key === k)!;
+const [mon, wed, fri, sat, sun] = ['mon', 'wed', 'fri', 'sat', 'sun'].map(dayOf);
+const weekdayCloseText = S.weekdayCloses.map(fmt12).join(' or ');
+const mealRows = [
+  {
+    meal: 'Breakfast',
+    time: S.breakfast ? `From ${fmt12(S.breakfastOpen)}, mornings only` : 'Not served',
+    where: S.breakfast ? `${S.breakfast.branch.replace(/ Airside$/, '')} airside only` : 'No branch in our guide',
+    note: 'Other branches do not serve breakfast. Nando\'s pages give slightly different end times, so check the branch page.',
+    link: { href: '/breakfast-menu/', label: 'Breakfast menu' },
+  },
+  {
+    meal: 'Lunch',
+    time: `From ${fmt12(S.commonOpen)} at most branches`,
+    where: `${mon.openCount} branches open at ${fmt12(mon.open)} and ${mon.openNextCount} at ${fmt12(mon.openNext)} on a Monday`,
+    note: `On Saturdays ${S.satNoon} branches open at 12pm. We found no separate lunch menu, so the full menu is served from opening.`,
+  },
+  {
+    meal: 'Dinner',
+    time: `Until ${weekdayCloseText} on weekdays`,
+    where: `${S.lateCount} branches stay open until ${fmt12(S.latestClose)} on some nights`,
+    note: `On Sundays ${S.sunEarly} branches close at 6pm or earlier, so plan Sunday dinner early.`,
+  },
+];
+const openCloseRows = [
+  { label: 'Monday to Tuesday', open: fmt12(mon.open), close: fmt12(mon.close) },
+  { label: 'Wednesday to Friday', open: fmt12(wed.open), close: wed.close === fri.close ? fmt12(fri.close) : `${fmt12(wed.close)} to ${fmt12(fri.close)}` },
+  { label: 'Saturday', open: fmt12(sat.open), close: fmt12(sat.close) },
+  { label: 'Sunday', open: fmt12(sun.open), close: `${fmt12(sun.close)} (${S.sunEarly} close by 6pm)` },
+];
+
 const heroIntro = OPENING_HOURS_COPY.intro;
 const description = `See Nando's opening hours for ${S.total} UK branches. Most open at ${fmt12(S.commonOpen)}. Check Sunday times, late closing branches and bank holiday advice.`;
 ---
@@ -49,7 +83,7 @@ const description = `See Nando's opening hours for ${S.total} UK branches. Most 
 <BaseLayout
   title="Nando's Opening Hours UK | Branch Times and Sunday Hours"
   description={description}
-  canonicalPath="/nandos-opening-hours/"
+  canonicalPath="/hours/"
   featured={FEATURED['opening-hours']}
 >
   <RevealScript />
@@ -61,7 +95,7 @@ const description = `See Nando's opening hours for ${S.total} UK branches. Most 
     intro={heroIntro}
     actions={[
       { href: '#oh-finder', label: 'Find your branch hours' },
-      { href: '#oh-week', label: 'Typical week' },
+      { href: '#oh-meals', label: 'Breakfast, lunch and dinner' },
     ]}
     facts={facts}
     ticketTitle="Typical week"
@@ -75,6 +109,56 @@ const description = `See Nando's opening hours for ${S.total} UK branches. Most 
 
   <section class="page-section">
     <div class="container oh-stack">
+      <header class="oh-head" id="oh-meals" data-reveal>
+        <h2>Nando&apos;s Breakfast, Lunch and Dinner Times</h2>
+        <p>When each meal is served, worked out from the weekly hours of {S.total} branches in our guide.</p>
+      </header>
+
+      <div class="oh-table-wrap" data-reveal>
+        <table class="oh-table oh-table--meals">
+          <thead>
+            <tr>
+              <th scope="col">Meal</th>
+              <th scope="col">Usual time</th>
+              <th scope="col">Where</th>
+              <th scope="col">Good to know</th>
+            </tr>
+          </thead>
+          <tbody>
+            {mealRows.map((m) => (
+              <tr>
+                <th scope="row">{m.meal}</th>
+                <td class="mono-num"><b>{m.time}</b></td>
+                <td>{m.where}</td>
+                <td>{m.note}{m.link && <> <a href={m.link.href}>{m.link.label}</a></>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="oh-table-wrap oh-table-wrap--narrow" data-reveal>
+        <table class="oh-table">
+          <caption>When Nando&apos;s Opens and Closes</caption>
+          <thead>
+            <tr>
+              <th scope="col">Days</th>
+              <th scope="col">Usual opening</th>
+              <th scope="col">Usual closing</th>
+            </tr>
+          </thead>
+          <tbody>
+            {openCloseRows.map((r) => (
+              <tr>
+                <th scope="row">{r.label}</th>
+                <td class="mono-num">{r.open}</td>
+                <td class="mono-num">{r.close}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
       <header class="oh-head" id="oh-week" data-reveal>
         <h2>Nando&apos;s Opening Times by Day</h2>
         <p>Each row shows the most common times for that day, plus the earliest and latest times in our guide.</p>
@@ -257,6 +341,25 @@ const description = `See Nando's opening hours for ${S.total} UK branches. Most 
     border-radius: 18px;
     background: var(--bg-surface);
     box-shadow: 8px 8px 0 var(--accent-amber);
+  }
+  .oh-table-wrap--narrow {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .oh-table caption {
+    padding: 14px;
+    font-size: 19px;
+    font-weight: 800;
+    text-align: center;
+  }
+  .oh-table.oh-table--meals td {
+    white-space: normal;
+    min-width: 170px;
+    line-height: 1.55;
+  }
+  .oh-table--meals td a {
+    color: var(--brand-peri);
   }
   .oh-table-wrap--tall {
     max-height: 640px;

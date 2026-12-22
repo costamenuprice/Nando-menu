@@ -141,7 +141,7 @@ const groupDays = (keys: string[]) => {
     else runs.push([i]);
   }
   return runs
-    .map((r) => (r.length > 2 ? `${WEEKDAY_ORDER[r[0]].short}–${WEEKDAY_ORDER[r[r.length - 1]].short}` : r.map((i) => WEEKDAY_ORDER[i].short).join(', ')))
+    .map((r) => (r.length > 2 ? `${WEEKDAY_ORDER[r[0]].short} to ${WEEKDAY_ORDER[r[r.length - 1]].short}` : r.map((i) => WEEKDAY_ORDER[i].short).join(', ')))
     .join(', ');
 };
 const openDays = WEEKDAY_ORDER.filter((d) => loc.weeklyHours[d.key]);
@@ -571,10 +571,10 @@ const jsonLd = {
 
               <ul class="bt-legend">
                 {bestTime.typicalPattern && bestTime.quietDays && (
-                  <li><i class="bt-dot bt-dot--quiet" />Quieter <b>{bestTime.quietDays} 3–5pm</b></li>
+                  <li><i class="bt-dot bt-dot--quiet" />Quieter <b>{bestTime.quietDays} 3 to 5pm</b></li>
                 )}
                 {bestTime.typicalPattern && (
-                  <li><i class="bt-dot bt-dot--busy" />Busiest <b>Fri–Sat 6–8pm, Sun lunch</b></li>
+                  <li><i class="bt-dot bt-dot--busy" />Busiest <b>Fri to Sat 6 to 8pm, Sun lunch</b></li>
                 )}
                 <li><i class="bt-dot bt-dot--open" />Opens <b>{bestTime.earliest.time}</b> <small>{bestTime.earliest.days}</small></li>
                 <li><i class="bt-dot bt-dot--late" />Latest <b>{bestTime.latest.time}</b> <small>{bestTime.latest.days}</small></li>
@@ -584,7 +584,7 @@ const jsonLd = {
         }
 
         <p class="timeline-note">
-          Opening times pulled from official branch listing metadata. Confirm Bank Holiday, stadium, or maintenance changes on the{' '}
+          These opening times come from the branch listing on the Nando's website. Bank holidays, stadium events and repairs can change them, so check the{' '}
           <a href={loc.url} target="_blank" rel="noopener noreferrer">official Nando&apos;s {loc.branch} page</a>.
         </p>
       </section>

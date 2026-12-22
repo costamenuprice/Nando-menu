@@ -2,7 +2,7 @@ import { SITE_INFO } from './site';
 
 // Legal page copy. Owner rules: paragraphs max 55 words, sentences 10 to 15 words, no dashes,
 // easy English, 600 to 800 words per page. Written to match what the site really does:
-// no accounts, no cookies set today, local storage for saved branches, Google Fonts, Leaflet via
+// no accounts, no cookies set today, local storage for saved branches, self-hosted Poppins font, Leaflet via
 // unpkg, OpenStreetMap tiles and the postcodes.io lookup. Update PRIVACY when analytics or ads go live.
 export interface LegalLink {
   label: string;
@@ -68,7 +68,6 @@ export const LEGAL_PAGES: LegalPage[] = [
           'Some features load files from other companies, so their servers see your IP address. We list each service below so you know what happens.',
         ],
         list: [
-          'Google Fonts: the Poppins typeface loads from Google servers on every page.',
           'Leaflet on unpkg: branch maps load their map code from the unpkg network.',
           'OpenStreetMap: map tiles load from OpenStreetMap servers when you open a map.',
           'Postcodes.io: a postcode you type into branch search is sent to this free lookup service.',
@@ -488,7 +487,7 @@ export const LEGAL_PAGES: LegalPage[] = [
       {
         h: 'Which Fonts and Software Build This Site?',
         p: [
-          'The Poppins typeface comes from Indian Type Foundry and is served through Google Fonts. The typeface is shared under the SIL Open Font Licence.',
+          'The Poppins typeface comes from Indian Type Foundry, and we serve it from our own server. The typeface is shared under the SIL Open Font Licence.',
           'The site is built with Astro, which is open source under the MIT licence. We thank every open source maintainer whose work makes this guide possible.',
         ],
         links: [{ label: 'Astro', href: 'https://astro.build' }],

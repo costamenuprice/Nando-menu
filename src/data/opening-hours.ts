@@ -1,4 +1,4 @@
-// Opening hours figures for /nandos-opening-hours/ (owner request 2026-12-18).
+// Opening hours figures for /hours/ (owner request 2026-12-18).
 // Every number here is worked out from the weekly hours in locations.json, for the same
 // branches the /locations/ hub lists. Nothing is typed in by hand, so the copy stays true
 // when the branch data is refreshed. Holiday hours are not in the data and are never stated.

@@ -1902,7 +1902,7 @@ export const ARTICLES: Record<string, LocationArticle> = {
         h: 'Phone Number for the Friars Walk Restaurant',
         p: [
           `Call the Friars Walk team on 01633 215205 about a visit or order. That number is listed on the official Nando's page for Unit R4 in Newport.`,
-          `Ask staff about allergens in person, as recipes and suppliers can change. Keep your order details ready when ringing about a Usk Plaza collection.`,
+          `Ask staff about allergens in person, as recipes and suppliers can change. Keep your order details ready when ringing about an Usk Plaza collection.`,
         ],
       },
       {
@@ -7339,7 +7339,7 @@ export const ARTICLES: Record<string, LocationArticle> = {
       {
         h: "Other Nando's Restaurants Near Scunthorpe",
         p: [
-          `[Doncaster](/locations/doncaster/) at Herton Triangle is about 17.6 miles away in a straight line. Hull St Stephens in the shopping centre on Ferensway sits roughly 17.9 miles away.`,
+          `[Doncaster](/locations/doncaster/) at Herten Triangle is about 17.6 miles away in a straight line. Hull St Stephens in the shopping centre on Ferensway sits roughly 17.9 miles away.`,
           `Hull Princes Quay on Waterhouse Lane lies about 18.1 miles from Scunthorpe. Doncaster York Road at Danum Retail Park is around 19.3 miles away.`,
         ],
       },

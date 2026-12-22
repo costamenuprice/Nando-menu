@@ -3986,13 +3986,13 @@ export const ARTICLES: Record<string, LocationArticle> = {
       {
         h: "Where Is Nando's Doncaster? Address, Postcode and Map",
         p: [
-          `The restaurant sits in Unit 07 at Herton Triangle on Herten Way, Doncaster. Use the postcode DN4 7NW to reach the triangle and its car park.`,
+          `The restaurant sits in Unit 07 at Herten Triangle on Herten Way, Doncaster. Use the postcode DN4 7NW to reach the triangle and its car park.`,
           `One listing puts the site about 1.16 miles south east of the town centre. The street map above shows Herten Way and the roads around the triangle.`,
         ],
         table: {
           head: ['Detail', 'Information'],
           rows: [
-            ['Address', 'Unit 07, Herton Triangle, Herten Way, Doncaster'],
+            ['Address', 'Unit 07, Herten Triangle, Herten Way, Doncaster'],
             ['Postcode', 'DN4 7NW'],
             ['Phone', '01302 534275'],
           ],
@@ -4001,7 +4001,7 @@ export const ARTICLES: Record<string, LocationArticle> = {
       {
         h: 'Delivery and Collection From Herten Way',
         p: [
-          `Herten Way collection orders run through the Nando's app and official website. Pick the Herton Triangle restaurant to see the collection slots open today.`,
+          `Herten Way collection orders run through the Nando's app and official website. Pick the Herten Triangle restaurant to see the collection slots open today.`,
           `Delivery apps may cover homes across south Doncaster, with fees set by your postcode. Browse our [Nando's calorie and price guide for DN4](/) before ordering anything.`,
         ],
       },
@@ -4020,37 +4020,37 @@ export const ARTICLES: Record<string, LocationArticle> = {
         ],
       },
       {
-        h: 'Driving to Herton Triangle in Doncaster',
+        h: 'Driving to Herten Triangle in Doncaster',
         p: [
-          `Drivers can enter DN4 7NW to reach Herton Triangle on Herten Way. The site sits on the south eastern side of Doncaster, away from central streets.`,
+          `Drivers can enter DN4 7NW to reach Herten Triangle on Herten Way. The site sits on the south eastern side of Doncaster, away from central streets.`,
           `Rush hour traffic can slow the main roads around the triangle on weekdays. Allow a few extra minutes if you have a Herten Way collection booked.`,
         ],
       },
       {
         h: 'Free Parking at Herten Way Car Park',
         p: [
-          `Nando's says customers can use the free Herten Way car park beside the restaurant. Spaces are shared with the other food outlets at Herton Triangle.`,
+          `Nando's says customers can use the free Herten Way car park beside the restaurant. Spaces are shared with the other food outlets at Herten Triangle.`,
           `Check the signs on arrival for any time limits that apply to visitors. Blue Badge holders should look for marked bays near the Doncaster restaurant door.`,
         ],
       },
       {
-        h: 'Halal Status at the Herton Triangle Branch',
+        h: 'Halal Status at the Herten Triangle Branch',
         p: [
-          `The Herton Triangle restaurant does not appear on the halal list kept on this site. Nando's keeps a longer official list, which may name other South Yorkshire branches.`,
+          `The Herten Triangle restaurant does not appear on the halal list kept on this site. Nando's keeps a longer official list, which may name other South Yorkshire branches.`,
           `Visit nandos.co.uk/halal to confirm the current position for the Herten Way restaurant. Staff on 01302 534275 can also answer questions before your visit.`,
         ],
       },
       {
         h: 'Doncaster Opening Times Through the Week',
         p: [
-          `Herton Triangle opens 11am to 10pm on Monday and Tuesday each week. Wednesday to Friday keep the 11am start but close later, at 10:30pm.`,
+          `Herten Triangle opens 11am to 10pm on Monday and Tuesday each week. Wednesday to Friday keep the 11am start but close later, at 10:30pm.`,
           `Saturday and Sunday both run from 11am until 10pm at Herten Way. We checked these DN4 hours in November 2026, so confirm any holiday changes online.`,
         ],
       },
       {
         h: 'Phone Number for the Herten Way Team',
         p: [
-          `Ring 01302 534275 to reach the restaurant staff at Unit 07, Herton Triangle. That number is listed on the official Nando's page for this Doncaster branch.`,
+          `Ring 01302 534275 to reach the restaurant staff at Unit 07, Herten Triangle. That number is listed on the official Nando's page for this Doncaster branch.`,
           `Herten Way staff can explain allergens, since recipes and suppliers sometimes change. Keep your order details handy when calling about a DN4 collection order.`,
         ],
       },
@@ -4058,14 +4058,14 @@ export const ARTICLES: Record<string, LocationArticle> = {
         h: "Other Nando's Restaurants Near Herten Way",
         p: [
           `[Doncaster York Road](/locations/doncaster-york-road/) is about 2.4 miles away in a straight line. It sits at Danum Retail Park, while Rotherham Parkgate lies roughly 11.0 miles south west.`,
-          `Sheffield Meadowhall is about 14.4 miles from the Herton Triangle restaurant. Sheffield Valley Centertainment on Broughton Lane lies around 14.9 miles from Herten Way.`,
+          `Sheffield Meadowhall is about 14.4 miles from the Herten Triangle restaurant. Sheffield Valley Centertainment on Broughton Lane lies around 14.9 miles from Herten Way.`,
         ],
       },
     ],
     faqs: [
       {
         q: 'Is parking free at the Herten Way restaurant in Doncaster?',
-        a: `Yes, Nando's says customers can use the free Herten Way car park beside the restaurant. Spaces are shared with the other food outlets at Herton Triangle. Check the signs on arrival for any time limits that might apply. Blue Badge holders should look for marked bays close to the restaurant entrance.`,
+        a: `Yes, Nando's says customers can use the free Herten Way car park beside the restaurant. Spaces are shared with the other food outlets at Herten Triangle. Check the signs on arrival for any time limits that might apply. Blue Badge holders should look for marked bays close to the restaurant entrance.`,
       },
       {
         q: 'How far is Herten Way from Doncaster railway station?',
@@ -4165,7 +4165,7 @@ export const ARTICLES: Record<string, LocationArticle> = {
       {
         h: "Other Nando's Restaurants Near York Road",
         p: [
-          `[Doncaster](/locations/doncaster/) at Herton Triangle is about 2.4 miles away in a straight line. Rotherham Parkgate on Stadium Way sits roughly 9.9 miles from Danum Retail Park.`,
+          `[Doncaster](/locations/doncaster/) at Herten Triangle is about 2.4 miles away in a straight line. Rotherham Parkgate on Stadium Way sits roughly 9.9 miles from Danum Retail Park.`,
           `Sheffield Meadowhall is about 13.4 miles south west of Newcomen Road. Barnsley at The Glass Works shopping centre also lies around 13.4 miles away.`,
         ],
       },

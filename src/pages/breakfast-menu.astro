@@ -79,7 +79,7 @@ const branch = BREAKFAST_BRANCHES[0];
             <article class="bf-card" data-reveal style={`--d: ${(i % 3) * 80}ms`}>
               <a href={`/breakfast-menu/${item.id}/`}>
                 <figure>
-                  <img src={item.image} alt={`Nando's ${item.name} breakfast, ${item.price}, ${item.caloriesLabel}`} loading="lazy" width="460" height="280" />
+                  <img src={item.image} alt={`Nando's ${item.name}${/breakfast/i.test(item.name) ? '' : ' breakfast'}, ${item.price}, ${item.caloriesLabel}`} loading="lazy" width="460" height="280" />
                   <span class="bf-card__price mono-num">{item.price}</span>
                 </figure>
                 <div class="bf-card__body">

@@ -111,7 +111,7 @@ export const FESTIVE_COPY: CategoryCopy = {
     },
     {
       question: "Is Nando's open on Christmas Day?",
-      answer: 'We do not list Christmas Day opening hours for Nando\'s branches. Nando\'s sets holiday hours branch by branch, so check the official branch page. Our [opening hours guide](/nandos-opening-hours/) shows the normal weekly times for each branch.',
+      answer: 'We do not list Christmas Day opening hours for Nando\'s branches. Nando\'s sets holiday hours branch by branch, so check the official branch page. Our [opening hours guide](/hours/) shows the normal weekly times for each branch.',
     },
     {
       question: "Can I get PERi-Chicken Gravy at Nando's this Christmas?",

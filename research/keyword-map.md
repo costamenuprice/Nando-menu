@@ -37,7 +37,7 @@ Main point: no competitor combines **per-dish prices + calories + allergens + to
 | nandos nhs discount, nandos student discount, nandos deals | Deals | **New blog post** | Missing | Medium |
 | nandos secret menu, nandos hacks | Info | `/nandos-secret-menu/` | Exists, 233 words | Medium |
 | nandos near me, nandos [town] | Local | `/locations/` + 495 branch pages | Exists | High |
-| nandos opening hours, what time does nandos open/close, nandos sunday hours, nandos christmas hours | Local info | `/nandos-opening-hours/` | Done 2026-12-18 (no Semrush data: account out of API units) | High |
+| nandos opening hours, what time does nandos open/close, nandos sunday hours, nandos christmas hours | Local info | `/hours/` | Done 2026-12-18 (no Semrush data: account out of API units) | High |
 | nandos breakfast, nandos gatwick breakfast | Info | `/breakfast-menu/` | Exists | Low |
 | nandos delivery prices vs in store | Prices | None (delivery page removed 2026-12-04 by owner) | Removed | - |
 

@@ -1,3 +1,11 @@
+/* Poppins is self-hosted (latin subset, from @fontsource/poppins, SIL Open Font Licence),
+   so no request goes to Google Fonts and nothing blocks the first paint. */
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/poppins-400.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/poppins-500.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/poppins-600.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/poppins-700.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 800; font-display: swap; src: url('/fonts/poppins-800.woff2') format('woff2'); }
+
 /* Metric-matched fallback for Poppins (Arial scaled to Poppins widths and line metrics),
    so text does not reflow when the web font swaps in. This keeps CLS low on every page. */
 @font-face {

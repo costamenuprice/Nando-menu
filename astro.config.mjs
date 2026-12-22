@@ -22,16 +22,20 @@ export default defineConfig({
       // Keep redirect stubs and the error page out of Google's index list
       filter: (page) =>
         !page.includes('/uk-locations/') && !page.includes('/404') && !page.includes('/nandos-calorie-calculator/') &&
-        !page.includes('/summer-grains/') && !page.includes('/peri-plant-strips-extra/') && !isNoindex(page),
+        !page.includes('/summer-grains/') && !page.includes('/peri-plant-strips-extra/') &&
+        !page.includes('/nandos-opening-hours/') && !isNoindex(page),
     }),
   ],
   // Old URLs kept working after a rename (static meta-refresh pages with a canonical to the new URL)
   redirects: {
+    '/nandos-opening-hours/': '/hours/',
     '/nandos-calorie-calculator/': '/nutrition-calculator/',
     '/sides-menu/summer-grains/': '/sides-menu/hearty-grains/',
     '/sauces/peri-plant-strips-extra/': '/sauces/peri-plant-fillet-extra/',
   },
   build: {
     format: 'directory',
+    // Put each page's CSS inside the HTML, so no stylesheet request blocks the first paint on mobile.
+    inlineStylesheets: 'always',
   },
 });

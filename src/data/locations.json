@@ -7024,7 +7024,7 @@
       "branch": "Croydon Colonnades",
       "phone": "+44 20 3370 2975",
       "phoneUk": "020 3370 2975",
-      "address": "Unit 7, The Collonades, Waddon Way, Purley Way, Croydon, England, CR0 4RQ",
+      "address": "Unit 7, The Colonnades, Waddon Way, Purley Way, Croydon, England, CR0 4RQ",
       "city": "Croydon",
       "postcode": "CR0 4RQ",
       "nation": "England",
@@ -7596,7 +7596,7 @@
       "branch": "Doncaster",
       "phone": "+44 1302 534275",
       "phoneUk": "01302 534275",
-      "address": "Unit 07, Herton Triangle, Herten Way, Doncaster, South Yorkshire, England, DN4 7NW",
+      "address": "Unit 07, Herten Triangle, Herten Way, Doncaster, South Yorkshire, England, DN4 7NW",
       "city": "Doncaster, South Yorkshire",
       "postcode": "DN4 7NW",
       "nation": "England",
@@ -16405,8 +16405,8 @@
       "hoursSource": "Official Nando's UK Schema (verified 29 Nov 2026)"
     },
     {
-      "name": "Nando's Nandos Manchester Trafford Centre",
-      "branch": "Nandos Manchester Trafford Centre",
+      "name": "Nando's Manchester Trafford Centre",
+      "branch": "Manchester Trafford Centre",
       "phone": "+44 161 748 7917",
       "phoneUk": "0161 748 7917",
       "address": "Unit 15A, Trafford Centre, The Orient, Manchester, England, M17 8AA",

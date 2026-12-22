@@ -31,7 +31,7 @@ const GUIDE_PAGES: [CategoryCopy, string, string][] = [
   [SPICE_COPY, '/nandos-spice-levels/', 'Spice levels'],
   [BREAKFAST_COPY, '/breakfast-menu/', 'Breakfast menu'],
   [FESTIVE_COPY, '/christmas-festive-menu/', 'Christmas menu'],
-  [OPENING_HOURS_COPY, '/nandos-opening-hours/', 'Opening hours'],
+  [OPENING_HOURS_COPY, '/hours/', 'Opening hours'],
   [CALCULATOR_COPY, '/nutrition-calculator/', 'Nutrition calculator'],
 ];
 

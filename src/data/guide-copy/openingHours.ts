@@ -124,6 +124,10 @@ export const OPENING_HOURS_COPY: CategoryCopy = {
       answer: `On a Monday, ${mon.closeCount} branches in our guide close at ${fmt12(mon.close)}. ${midweekSame ? 'From Wednesday to Friday' : 'On a Friday'}, the most common closing time is ${fmt12(fri.close)}. ${S.lateCount} branches stay open until 11pm or later on some nights.`,
     },
     {
+      question: "What are Nando's lunch and dinner times?",
+      answer: `Lunch starts when your branch opens, at ${open} at most branches. Dinner runs until closing, usually ${weekdayClose} on weekdays. We found no separate lunch or dinner menu at Nando's UK branches.`,
+    },
+    {
       question: "Is Nando's open on Sundays?",
       answer: `Yes, ${sun.count} of the ${S.total} branches in our guide list Sunday hours. Many close earlier, with ${S.sunEarly} closing at 6pm or before. Check the Sunday time for your branch before you go.`,
     },

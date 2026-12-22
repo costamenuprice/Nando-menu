@@ -16,10 +16,13 @@ interface Props {
   /** Featured image entry from src/data/featured.json (sets og:image, its alt text and size). */
   featured?: { src: string; alt: string; width: number; height: number };
   noindex?: boolean;
+  /** Above-the-fold image (the LCP) to preload in the head, so it starts downloading before the CSS is parsed. */
+  preloadImage?: string;
 }
 
 const {
   noindex = false,
+  preloadImage,
   title: rawTitle = `${SITE_INFO.brandName} ${SITE_INFO.year} | Menu Prices Calories and Nutrition Guide`,
   description: rawDescription = 'An independent guide to the Nando\'s UK menu with prices and calories for every dish. Check protein and allergens or find halal and gluten free choices.',
   canonicalPath = '/',
@@ -125,12 +128,10 @@ const siteLd =
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Self-hosted Poppins (see tokens.css): preload the two weights used above the fold -->
+    <link rel="preload" href="/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin />
+    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
 
     {noindex && <meta name="robots" content="noindex, follow" />}
     <meta name="theme-color" content="#C8102E" />
